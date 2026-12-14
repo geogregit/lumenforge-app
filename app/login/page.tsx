@@ -2,6 +2,8 @@
 import { createClient } from '@/lib/supabase'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import BrandMark from '@/components/BrandMark'
+import { business } from '@/config/business'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -25,16 +27,16 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <div className="flex justify-center mb-6">
-          <img src="/logo.png" alt="ALLAYABODE" className="h-16 w-auto object-contain" />
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
+        <div className="mb-2 flex justify-center">
+          <BrandMark prominent />
         </div>
-        <h1 className="text-2xl font-semibold text-gray-900 mb-6 text-center">ALLAYABODE</h1>
+        <p className="mb-6 text-center text-sm text-stone-600">{business.tagline}</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" className="w-full p-3 border rounded text-gray-900" required />
           <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" className="w-full p-3 border rounded text-gray-900" required />
-          <button type="submit" className="w-full bg-black text-white p-3 rounded font-medium">
+          <button type="submit" className="w-full rounded bg-brand p-3 font-medium text-brand-foreground">
             {mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
