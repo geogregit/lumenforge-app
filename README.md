@@ -1,38 +1,48 @@
 # ALLAYABODE
 
-ALLAYABODE is the app for Allay Abode LLC. This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+ALLAYABODE is a sign-in dashboard for a business. After people sign in, they get a page of quick links to the web apps they use for work: email, calendar, chat, CRM, accounting, files, projects, and HR. The same app still includes scheduling, clients, routes, notifications, and settings.
 
-## Getting Started
+The copy shipped here is set up for Allay Abode LLC. Another business can rebrand it by editing one file.
 
-First, run the development server:
+## Run it
+
+Install dependencies, then add secrets locally:
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Open `.env.local` and fill in the Supabase URL and anon key. The other values are only needed for Microsoft sign-in and drive-time estimates. Do not commit `.env.local`.
+
+Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Sign in, and the home page is the app dashboard.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To check a production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Customize it for another business
 
-To learn more about Next.js, take a look at the following resources:
+Edit `config/business.ts` only. You do not need to change the page components.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `name`, `shortName`, `legalName`, and `tagline` are the words people see.
+- `colors` set the sidebar, buttons, and page background.
+- `logo.src` is optional. Leave it as an empty string to show the business name as a text wordmark. If you set a path such as `/logo.png` and that image is missing or blank, the wordmark is used instead.
+- `categories` are the groups on the dashboard.
+- `apps` are the tiles. A link that starts with `http` opens in a new tab. A link that starts with `/` stays inside this app (scheduling, clients, and the other built-in pages).
+- `icon` picks a simple built-in symbol. The names are listed at the top of the file. `logo` on an app is an optional image; if it fails, the icon is shown.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Do not put passwords or API keys in `config/business.ts`.
 
-## Deploy on Vercel
+## What stays in the menu
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The side menu still reaches Dashboard, Schedule Appointment, Clients, Import Spreadsheet, Routes, Notifications, and Settings. Sign-in and sign-out are unchanged.
