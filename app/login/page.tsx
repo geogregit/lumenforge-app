@@ -28,7 +28,7 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
         <div className="flex justify-center mb-6">
-          <img src="/logo.png" alt="Allayabode" className="h-16 w-auto object-contain" />
+          <img src="/logo.png" alt="ALLAYABODE" className="h-16 w-auto object-contain" />
         </div>
         <h1 className="text-2xl font-semibold text-gray-900 mb-6 text-center">ALLAYABODE</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
