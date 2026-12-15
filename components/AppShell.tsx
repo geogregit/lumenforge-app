@@ -21,7 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 function SignedInShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const router = useRouter()
-  const { workspace, isPlatformOwner } = useWorkspace()
+  const { workspace } = useWorkspace()
   const supabase = createClient()
   const modules = new Set(workspace?.modules || [])
   const admin = workspace?.role === 'admin'
@@ -61,7 +61,6 @@ function SignedInShell({ children }: { children: React.ReactNode }) {
             {modules.has('notifications') && <NavLink href="/notifications" open={open} icon="bell" label="Notifications" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {admin && <NavLink href="/apps" open={open} icon="spark" label="Edit apps" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {admin && <NavLink href="/branding" open={open} icon="palette" label="Branding" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
-            {isPlatformOwner && <NavLink href="/owner" open={open} icon="owner" label="Owner" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             <NavLink href="/settings" open={open} icon="settings" label="Settings" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />
           </nav>
           <button onClick={handleLogout} className="flex shrink-0 items-center gap-3 border-t border-white/15 px-3 py-3 hover:bg-white/10">

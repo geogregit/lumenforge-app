@@ -221,26 +221,26 @@ export default function Book() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10">
+    <div className="py-6">
       <div className="max-w-lg mx-auto px-4">
-        <h1 className="text-3xl font-semibold text-gray-900 mb-8">Schedule Appointment</h1>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink mb-8">Schedule Appointment</h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Clients */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Clients</label>
+            <label className="block text-sm font-medium text-ink mb-2">Clients</label>
 
             <input
               type="text"
               placeholder="Search clients..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full mb-3 p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full mb-3 p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
 
-            <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-gray-200 rounded-2xl p-3 bg-white">
+            <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
               {filteredClients.length === 0 ? (
-                <p className="text-sm text-gray-500 text-center py-6">No clients found</p>
+                <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
               ) : (
                 filteredClients.map(client => {
                   const selected = selectedClients.includes(client.ID)
@@ -253,13 +253,13 @@ export default function Book() {
                       onClick={() => toggleClient(client.ID)}
                       className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 ${
                         selected
-                          ? 'border-blue-500 bg-blue-50 shadow-md'
-                          : 'border-gray-200 bg-white shadow-sm hover:shadow-md'
+                          ? 'border-brand bg-brand/10 shadow-sm'
+                          : 'border-stone-200 bg-white shadow-sm hover:shadow-md'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-gray-900">{client.name}</p>
+                          <p className="font-medium text-ink">{client.name}</p>
                           {missingPhone && (
                             <p className="text-sm text-red-600 mt-0.5">Missing phone number</p>
                           )}
@@ -268,10 +268,10 @@ export default function Book() {
                           )}
                         </div>
                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                          selected ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
+                          selected ? 'border-brand bg-brand' : 'border-stone-300'
                         }`}>
                           {selected && (
-                            <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <svg className="w-3 h-3 text-brand-foreground" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                             </svg>
                           )}
@@ -286,22 +286,22 @@ export default function Book() {
 
           {/* Date */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+            <label className="block text-sm font-medium text-ink mb-2">Date</label>
             <input
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           {/* Time */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Start time</label>
+            <label className="block text-sm font-medium text-ink mb-2">Start time</label>
             <select
               value={time}
               onChange={e => setTime(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="">Select time</option>
               {timeSlots.map(slot => (
@@ -314,11 +314,11 @@ export default function Book() {
 
           {/* Confirmation */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Send confirmation by</label>
+            <label className="block text-sm font-medium text-ink mb-2">Send confirmation by</label>
             <select
               value={confirmation}
               onChange={e => setConfirmation(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="email">Email only</option>
               <option value="sms">SMS only</option>
@@ -328,34 +328,34 @@ export default function Book() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition"
+            className="w-full bg-brand text-brand-foreground hover:opacity-90 font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-sm transition"
           >
             Generate Recommendation
           </button>
 
-          {status && <p className="text-sm text-center text-gray-600">{status}</p>}
+          {status && <p className="text-sm text-center text-stone-600">{status}</p>}
         </form>
 
         {/* Recommendation preview + confirm button */}
         {stops.length > 0 && (
-          <div className="mt-8 p-6 bg-white rounded-2xl shadow-lg border border-gray-100">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Recommended Route</h2>
+          <div className="mt-8 p-6 bg-white rounded-2xl shadow-sm border border-stone-200">
+            <h2 className="mb-4 font-serif text-xl font-semibold text-ink">Recommended Route</h2>
             {stops.map((s, i) => (
               <div key={i} className="mb-4 pb-4 border-b last:border-0 last:mb-0 last:pb-0">
-                <p className="font-medium text-gray-900">{i + 1}. {s.name}</p>
-                <p className="text-sm text-gray-900 font-medium mt-1">Appointment: {s.appointmentTime}</p>
-                <p className="text-sm text-gray-600">Drive: {format(s.driveMin)}</p>
-                <p className="text-sm text-gray-600">
+                <p className="font-medium text-ink">{i + 1}. {s.name}</p>
+                <p className="text-sm text-ink font-medium mt-1">Appointment: {s.appointmentTime}</p>
+                <p className="text-sm text-stone-600">Drive: {format(s.driveMin)}</p>
+                <p className="text-sm text-stone-600">
                   {s.isFirst ? 'Leave office by' : 'Leave by'}: {s.leaveBy}
                 </p>
-                <p className="text-sm text-gray-600">Arrive: {s.arriveAt}</p>
+                <p className="text-sm text-stone-600">Arrive: {s.arriveAt}</p>
               </div>
             ))}
 
             {showConfirm && (
               <button
                 onClick={confirmSchedule}
-                className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition"
+                className="w-full mt-6 bg-brand text-brand-foreground hover:opacity-90 font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-sm transition"
               >
                 Confirm & Schedule Appointments
               </button>

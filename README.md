@@ -46,13 +46,13 @@ Local demo sign-ins (only after `db reset`, never use these in production):
 
 To check a production build: `npm run build` then `npm start`.
 
-## How George adds a business
+## How George sets up a business
 
 1. Sign in as the platform owner.
-2. Open **Owner**.
-3. Enter the business name and the email of its first admin, then create it.
+2. Open **Settings**, then **Platform tools**. The sidebar does not list this page.
+3. Enter the business name and the email of its first admin, then add the workspace.
 4. Copy the invite link and send it to that person. They sign in with that same email and accept the invite.
-5. Open the business, then use **Edit apps** and **Branding** to tailor it, or turn Scheduling, Clients, Import, Routes, and Notifications on or off from the owner panel.
+5. Open the business, then use **Edit apps** and **Branding** to tailor it, or turn Scheduling, Clients, Import, Routes, and Notifications on or off from Platform tools.
 6. An action tile runs an automation address stored only on the server. Admins paste that address when they create the tile. People using the tile see success or failure, not the address.
 
 ## Going live on Supabase and Vercel
@@ -81,6 +81,6 @@ on conflict do nothing;
 ```
 
 4. On Vercel, set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` from the Supabase API settings. The service role key is server-only.
-5. Redeploy. Sign in, open Owner, and create the next business from there.
+5. Redeploy. Sign in, open Settings, then Platform tools, and add the next business from there.
 
 `config/business.ts` is only the fallback name, colors, and logo when a workspace has not loaded. Day-to-day apps and branding are edited in the app, not in that file.

@@ -46,16 +46,16 @@ export default function Routes() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10">
+    <div className="py-6">
       <div className="max-w-lg mx-auto px-4">
-        <h1 className="text-3xl font-semibold text-gray-900 mb-8">Routes</h1>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink mb-8">Routes</h1>
 
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-sm font-medium text-gray-700">Clients</label>
+            <label className="block text-sm font-medium text-ink">Clients</label>
             <Link
               href="/clients"
-              className="text-sm bg-blue-600 hover:bg-blue-700 text-white font-medium py-1.5 px-3 rounded-lg shadow transition"
+              className="text-sm bg-brand text-brand-foreground hover:opacity-90 font-medium py-1.5 px-3 rounded-lg shadow transition"
             >
               Add Client
             </Link>
@@ -66,12 +66,12 @@ export default function Routes() {
             placeholder="Search clients..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full mb-3 p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full mb-3 p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
 
-          <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-gray-200 rounded-2xl p-3 bg-white">
+          <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
             {filteredClients.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No clients found</p>
+              <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
             ) : (
               filteredClients.map(client => {
                 const isSelected = selected.includes(client.ID)
@@ -84,13 +84,13 @@ export default function Routes() {
                     onClick={() => toggleClient(client.ID)}
                     className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 ${
                       isSelected
-                        ? 'border-blue-500 bg-blue-50 shadow-md'
-                        : 'border-gray-200 bg-white shadow-sm hover:shadow-md'
+                        ? 'border-brand bg-brand/10 shadow-sm'
+                        : 'border-stone-200 bg-white shadow-sm hover:shadow-md'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-gray-900">{client.name}</p>
+                        <p className="font-medium text-ink">{client.name}</p>
                         {missingPhone && (
                           <p className="text-sm text-red-600 mt-0.5">Missing phone number</p>
                         )}
@@ -99,10 +99,10 @@ export default function Routes() {
                         )}
                       </div>
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
+                        isSelected ? 'border-brand bg-brand' : 'border-stone-300'
                       }`}>
                         {isSelected && (
-                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <svg className="w-3 h-3 text-brand-foreground" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
                         )}
@@ -115,30 +115,30 @@ export default function Routes() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Appointments</h2>
-          <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-sm text-gray-500">
+        <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6">
+          <h2 className="text-lg font-medium text-ink mb-4">Appointments</h2>
+          <div className="p-4 bg-canvas rounded-xl border border-stone-200 text-sm text-stone-500">
             No booked appointments yet
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6 space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Start time</label>
+            <label className="block text-sm font-medium text-ink mb-1">Start time</label>
             <input
               type="time"
               value={startTime}
               onChange={e => setStartTime(e.target.value)}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Sort route by</label>
+            <label className="block text-sm font-medium text-ink mb-1">Sort route by</label>
             <select
               value={sortBy}
               onChange={e => setSortBy(e.target.value as 'closest' | 'furthest')}
-              className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="closest">Closest to office first</option>
               <option value="furthest">Furthest from office first</option>
@@ -148,20 +148,20 @@ export default function Routes() {
           <button
             onClick={generateRoute}
             disabled={selected.length === 0 || loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-3 rounded-xl shadow-md transition"
+            className="w-full bg-brand text-brand-foreground hover:opacity-90 disabled:opacity-50 font-medium py-3 rounded-xl shadow-md transition"
           >
             {loading ? 'Generating...' : 'Generate Route'}
           </button>
         </div>
 
         {preview.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Route Preview</h2>
+          <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+            <h2 className="text-lg font-medium text-ink mb-4">Route Preview</h2>
             <div className="space-y-3">
               {preview.map((stop, i) => (
-                <div key={stop.ID} className="p-4 bg-gray-50 rounded-xl border border-gray-200">
-                  <p className="font-semibold text-gray-900">{i + 1}. {stop.name}</p>
-                  <p className="text-sm text-gray-500">{stop.address}</p>
+                <div key={stop.ID} className="p-4 bg-canvas rounded-xl border border-stone-200">
+                  <p className="font-semibold text-ink">{i + 1}. {stop.name}</p>
+                  <p className="text-sm text-stone-500">{stop.address}</p>
                 </div>
               ))}
             </div>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { Button, Card, Page, PageHeader } from '@/components/ui'
 
 export default function InviteClient() {
   const params = useParams<{ token: string }>()
@@ -30,11 +31,12 @@ export default function InviteClient() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="font-serif text-3xl text-ink">Join this business</h1>
-      <p className="mt-3 text-stone-600">Accepting adds your account to the workspace with the role on the invite.</p>
-      <button type="button" className="mt-6 rounded-lg bg-brand px-4 py-2 text-brand-foreground" onClick={accept}>Accept invite</button>
-      {message && <p className="mt-4 text-sm text-red-700">{message}</p>}
-    </div>
+    <Page width="max-w-md">
+      <Card className="text-center">
+        <PageHeader title="Join this business" description="Accepting adds your account to the workspace with the role on the invite." />
+        <Button type="button" className="mt-6" onClick={accept}>Accept invite</Button>
+        {message && <p className="mt-4 text-sm text-red-700">{message}</p>}
+      </Card>
+    </Page>
   )
 }

@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { APP_ICONS } from '@/components/AppIcon'
 import { useWorkspace, type WorkspaceApp } from '@/components/WorkspaceProvider'
-
-const ICONS = ['mail', 'calendar', 'chat', 'users', 'folder', 'calculator', 'kanban', 'badge', 'building', 'bell', 'settings', 'map', 'table', 'home']
+import { Button, Page, PageHeader, inputClass } from '@/components/ui'
 
 const empty = {
   id: '',
@@ -83,37 +83,36 @@ export default function AppEditor() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
-      <h1 className="font-serif text-3xl text-ink">Apps</h1>
-      <p className="mt-2 text-stone-600">Add the websites and automations this business uses. Members will see them on the homepage.</p>
+    <Page width="max-w-5xl">
+      <PageHeader title="Edit apps" description="Change, reorder, or remove the apps on the dashboard. To add one, use Add app on the dashboard." />
       {message && <p className="mt-4 rounded-xl bg-white px-4 py-3 text-sm shadow-sm">{message}</p>}
 
       <form onSubmit={save} className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-2">
-        <input className="rounded-lg border px-3 py-2" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-        <input className="rounded-lg border px-3 py-2" placeholder="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <input className="rounded-lg border px-3 py-2 sm:col-span-2" placeholder="https://… or /book" value={form.href} onChange={(e) => setForm({ ...form, href: e.target.value })} />
-        <select className="rounded-lg border px-3 py-2" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+        <input className={inputClass} placeholder="Name" aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <input className={inputClass} placeholder="Short description" aria-label="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <input className={`${inputClass} sm:col-span-2`} placeholder="https://… or /book" aria-label="Address" value={form.href} onChange={(e) => setForm({ ...form, href: e.target.value })} />
+        <select className={inputClass} aria-label="Kind" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
           <option value="link">Link</option>
           <option value="action">Action (automation)</option>
         </select>
-        <select className="rounded-lg border px-3 py-2" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })}>
-          {ICONS.map((icon) => <option key={icon}>{icon}</option>)}
+        <select className={inputClass} aria-label="Icon" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })}>
+          {APP_ICONS.map((icon) => <option key={icon}>{icon}</option>)}
         </select>
-        <select className="rounded-lg border px-3 py-2" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
+        <select className={inputClass} aria-label="Group" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
           <option value="">No group</option>
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
         <div className="flex gap-2">
-          <input className="min-w-0 flex-1 rounded-lg border px-3 py-2" placeholder="New group name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} />
-          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={addCategory}>Add group</button>
+          <input className={`${inputClass} min-w-0 flex-1`} placeholder="New group name" aria-label="New group name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} />
+          <Button type="button" variant="secondary" onClick={addCategory}>Add group</Button>
         </div>
-        <input className="rounded-lg border px-3 py-2 sm:col-span-2" placeholder="Optional logo image address" value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
+        <input className={`${inputClass} sm:col-span-2`} placeholder="Optional logo image address" aria-label="Logo image address" value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
         {form.kind === 'action' && (
-          <input className="rounded-lg border px-3 py-2 sm:col-span-2" placeholder="Automation address (kept on the server)" value={form.webhookUrl} onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })} type="password" autoComplete="off" />
+          <input className={`${inputClass} sm:col-span-2`} placeholder="Automation address (kept on the server)" aria-label="Automation address" value={form.webhookUrl} onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })} type="password" autoComplete="off" />
         )}
         <div className="sm:col-span-2">
-          <button className="rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground" type="submit">{form.id ? 'Save changes' : 'Add app'}</button>
-          {form.id && <button type="button" className="ml-3 text-sm text-stone-500" onClick={() => setForm(empty)}>Cancel edit</button>}
+          <Button type="submit">{form.id ? 'Save changes' : 'Add app'}</Button>
+          {form.id && <Button type="button" variant="ghost" className="ml-3" onClick={() => setForm(empty)}>Cancel edit</Button>}
         </div>
       </form>
 
@@ -141,6 +140,6 @@ export default function AppEditor() {
           </li>
         ))}
       </ul>
-    </div>
+    </Page>
   )
 }

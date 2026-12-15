@@ -1,9 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
+import AddAppDialog from '@/components/AddAppDialog'
 import AppIcon from '@/components/AppIcon'
 import { useWorkspace, type WorkspaceApp, type WorkspaceCategory } from '@/components/WorkspaceProvider'
+import { Button, Chip, Modal, Page, PageHeader, buttonClass } from '@/components/ui'
 
 function domainOf(href: string) {
   try {
@@ -73,13 +75,15 @@ function TileIcon({ app, domain }: { app: WorkspaceApp; domain: string }) {
 }
 
 export default function QuickLinks() {
-  const { workspace, apps, categories, pins, refresh } = useWorkspace()
+  const { workspace, apps, categories, pins, refresh, isPlatformOwner } = useWorkspace()
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('all')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState<WorkspaceApp | null>(null)
   const [running, setRunning] = useState(false)
+  const [adding, setAdding] = useState(false)
   const query = search.trim().toLowerCase()
+  const canAdd = Boolean(workspace && (workspace.role === 'admin' || isPlatformOwner))
 
   const visible = useMemo(() => {
     return apps.filter((app) => {
@@ -117,18 +121,24 @@ export default function QuickLinks() {
     return (
       <div className="mx-auto max-w-lg p-8">
         <h1 className="font-serif text-3xl text-ink">No business yet</h1>
-        <p className="mt-3 text-stone-600">Ask an administrator for an invite, or open the owner panel if you run the platform.</p>
+        <p className="mt-3 text-stone-600">Ask an administrator for an invite. If you run the platform, open Platform tools from Settings.</p>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
-      <header className="max-w-2xl">
-        <p className="text-sm font-medium tracking-wide text-brand">{workspace.name}</p>
-        <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Apps</h1>
-        <p className="mt-2 text-base text-stone-600">{workspace.tagline}</p>
-      </header>
+    <Page>
+      <PageHeader
+        eyebrow={workspace.name}
+        title="Dashboard"
+        description={workspace.tagline}
+        actions={canAdd ? (
+          <>
+            <Button type="button" onClick={() => setAdding(true)}>Add app</Button>
+            <Link href="/apps" className={buttonClass('secondary')}>Edit apps</Link>
+          </>
+        ) : undefined}
+      />
 
       <div className="mt-6 flex flex-col gap-3">
         <label className="block max-w-xl">
@@ -142,12 +152,12 @@ export default function QuickLinks() {
           />
         </label>
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
-          <FilterChip active={categoryId === 'all'} onClick={() => setCategoryId('all')}>All</FilterChip>
-          <FilterChip active={categoryId === 'favorites'} onClick={() => setCategoryId('favorites')}>Favorites</FilterChip>
+          <Chip active={categoryId === 'all'} onClick={() => setCategoryId('all')}>All</Chip>
+          <Chip active={categoryId === 'favorites'} onClick={() => setCategoryId('favorites')}>Favorites</Chip>
           {categories.map((category) => (
-            <FilterChip key={category.id} active={categoryId === category.id} onClick={() => setCategoryId(category.id)}>
+            <Chip key={category.id} active={categoryId === category.id} onClick={() => setCategoryId(category.id)}>
               {category.name}
-            </FilterChip>
+            </Chip>
           ))}
         </div>
         <p className="text-sm text-stone-500">{visible.length} of {apps.length} apps</p>
@@ -181,21 +191,35 @@ export default function QuickLinks() {
         </div>
       )}
 
-      {pending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="font-serif text-2xl text-ink">Run {pending.name}?</h2>
-            <p className="mt-2 text-sm text-stone-600">{pending.description || 'This sends a request to the automation configured for this business.'}</p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button type="button" className="rounded-lg px-4 py-2 text-sm text-stone-600" onClick={() => setPending(null)}>Cancel</button>
-              <button type="button" className="rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground" onClick={runAction} disabled={running}>
-                {running ? 'Running…' : 'Run action'}
-              </button>
-            </div>
-          </div>
+      {canAdd && (
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="flex h-full min-h-24 gap-4 rounded-2xl border border-dashed border-stone-300 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-2xl text-brand" aria-hidden="true">+</span>
+            <span>
+              <span className="font-semibold text-ink">Add app</span>
+              <span className="mt-1 block text-sm leading-5 text-stone-600">Choose a suggested app or add your own.</span>
+            </span>
+          </button>
         </div>
       )}
-    </div>
+
+      <Modal
+        open={Boolean(pending)}
+        title={pending ? `Run ${pending.name}?` : 'Run action?'}
+        description={pending?.description || 'This sends a request to the automation configured for this business.'}
+        onDismiss={() => setPending(null)}
+      >
+        <div className="flex justify-end gap-3">
+          <Button type="button" variant="ghost" onClick={() => setPending(null)}>Cancel</Button>
+          <Button type="button" onClick={runAction} disabled={running}>{running ? 'Running…' : 'Run action'}</Button>
+        </div>
+      </Modal>
+      <AddAppDialog open={adding} onClose={() => setAdding(false)} />
+    </Page>
   )
 }
 
@@ -218,21 +242,6 @@ function AppGroup({ id, title, description, apps, pins, onPin, onRun }: {
         ))}
       </div>
     </section>
-  )
-}
-
-function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${
-        active ? 'bg-brand text-brand-foreground' : 'border border-stone-300 bg-white text-stone-700 hover:border-brand/40'
-      }`}
-    >
-      {children}
-    </button>
   )
 }
 

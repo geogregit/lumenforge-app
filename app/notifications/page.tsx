@@ -1,5 +1,6 @@
 'use client'
 import { business } from '@/config/business'
+import { Card, Page, PageHeader } from '@/components/ui'
 
 export default function Notifications() {
   const notifications = [
@@ -9,19 +10,19 @@ export default function Notifications() {
   ]
 
   return (
-    <div className="max-w-2xl mx-auto mt-10 p-6">
-      <h1 className="text-2xl font-semibold mb-6 text-gray-900">Notifications</h1>
-      <div className="space-y-4">
-        {notifications.map(n => (
-          <div key={n.id} className="bg-white border rounded-lg p-4">
-            <div className="flex justify-between items-start">
-              <h2 className="font-medium text-gray-900">{n.title}</h2>
-              <span className="text-xs text-gray-500">{n.time}</span>
+    <Page width="max-w-2xl">
+      <PageHeader title="Notifications" description="Updates and requests for this workspace." />
+      <div className="mt-8 space-y-4">
+        {notifications.map((item) => (
+          <Card key={item.id}>
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="font-medium text-ink">{item.title}</h2>
+              <span className="shrink-0 rounded-full bg-accent/30 px-2 py-0.5 text-xs font-medium text-ink">{item.time}</span>
             </div>
-            <p className="text-sm text-gray-600 mt-1">{n.message}</p>
-          </div>
+            <p className="mt-1 text-sm text-stone-600">{item.message}</p>
+          </Card>
         ))}
       </div>
-    </div>
+    </Page>
   )
 }

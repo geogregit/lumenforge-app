@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     })
     .select('id, name, slug')
     .single()
-  if (error || !workspace) return NextResponse.json({ error: error?.message || 'Could not create the business.' }, { status: 400 })
+  if (error || !workspace) return NextResponse.json({ error: error?.message || 'Could not add the workspace.' }, { status: 400 })
 
   await admin.from('workspace_modules').insert(
     ['booking', 'clients', 'import', 'routes', 'notifications'].map((module_key) => ({
