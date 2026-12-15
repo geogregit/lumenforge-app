@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useWorkspace } from '@/components/WorkspaceProvider'
+import { formatClientAddress } from '@/lib/address'
 
 export default function ClientList() {
   const [clients, setClients] = useState<any[]>([])
@@ -44,8 +45,8 @@ export default function ClientList() {
                   {client.phone && ` • ${client.phone}`}
                   {!client.phone && client.email && <span className="text-red-600"> • Missing phone</span>}
                 </p>
-                {client.address && (
-                  <p className="text-sm text-gray-500 mt-1">{client.address}</p>
+                {formatClientAddress(client) && (
+                  <p className="text-sm text-gray-500 mt-1">{formatClientAddress(client)}</p>
                 )}
               </div>
             </Link>

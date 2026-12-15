@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { formatClientAddress } from '@/lib/address'
 
 export default function ClientDetail({ id }: { id: string }) {
   const [client, setClient] = useState<any>(null)
@@ -167,7 +168,7 @@ export default function ClientDetail({ id }: { id: string }) {
                   {client.phone || <span className="text-red-600">Missing</span>}
                 </p>
                 <p>
-                  <span className="font-medium">Address:</span> {client.address || '—'}
+                  <span className="font-medium">Address:</span> {formatClientAddress(client) || '—'}
                 </p>
               </div>
             </>

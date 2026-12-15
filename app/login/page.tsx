@@ -11,10 +11,13 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [status, setStatus] = useState('')
   const [unreachable, setUnreachable] = useState(false)
+  const [inactive, setInactive] = useState(false)
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const supabase = createClient()
   useEffect(() => {
-    setUnreachable(new URLSearchParams(window.location.search).get('error') === 'unreachable')
+    const params = new URLSearchParams(window.location.search)
+    setUnreachable(params.get('error') === 'unreachable')
+    setInactive(params.get('reason') === 'inactive')
   }, [])
   const router = useRouter()
 
@@ -56,6 +59,9 @@ export default function Login() {
         <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="w-full mt-4 text-sm text-gray-600">
           {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
         </button>
+        {inactive && !status && (
+          <p className="mt-4 text-sm text-center text-stone-700">You were signed out because there was no activity for 30 minutes.</p>
+        )}
         {unreachable && !status && (
           <p className="mt-4 text-sm text-center text-stone-700">We could not reach the sign-in service. It may be paused. Try again, or ask the owner to start it.</p>
         )}

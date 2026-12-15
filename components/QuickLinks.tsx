@@ -95,6 +95,7 @@ export default function QuickLinks() {
   const groups = categories
     .map((category) => ({ category, apps: visible.filter((app) => app.category_id === category.id) }))
     .filter((group) => group.apps.length > 0)
+  const ungrouped = visible.filter((app) => !categories.some((category) => category.id === app.category_id))
 
   async function togglePin(app: WorkspaceApp) {
     await fetch(`/api/apps/${app.id}`, { method: 'POST' })
@@ -161,6 +162,9 @@ export default function QuickLinks() {
         <div className="mt-8 space-y-10">
           {favoriteApps.length > 0 && categoryId !== 'favorites' && (
             <AppGroup id="favorites" title="Favorites" description="Apps you pinned for quick access." apps={favoriteApps} pins={pins} onPin={togglePin} onRun={setPending} />
+          )}
+          {ungrouped.length > 0 && (
+            <AppGroup id="other" title="Other" description="Apps that are not in a group yet." apps={ungrouped} pins={pins} onPin={togglePin} onRun={setPending} />
           )}
           {groups.map((group) => (
             <AppGroup

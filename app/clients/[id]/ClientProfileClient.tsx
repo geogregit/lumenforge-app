@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { formatClientAddress } from '@/lib/address'
 
 export default function ClientProfileClient() {
   const params = useParams()
@@ -78,7 +79,7 @@ export default function ClientProfileClient() {
         <div className="space-y-2 text-gray-700">
           <p><strong>Email:</strong> {client.email || '—'}</p>
           <p><strong>Phone:</strong> {client.phone || '—'}</p>
-          <p><strong>Address:</strong> {client.address || '—'}</p>
+          <p><strong>Address:</strong> {formatClientAddress(client) || '—'}</p>
           <div className="mt-4">
             <p className="font-medium">Visit notes, special requests, etc.</p>
             <p className="whitespace-pre-wrap text-sm mt-1">{client.notes || 'No notes yet.'}</p>
