@@ -102,14 +102,14 @@ export const business = {
     {
       name: 'Clients',
       description: 'Look up people you work with.',
-      href: '/clients/list',
+      href: '/clients',
       category: 'workspace',
       icon: 'users',
     },
     {
       name: 'Import spreadsheet',
       description: 'Bring in a client list from a file.',
-      href: '/clients',
+      href: '/clients/import',
       category: 'workspace',
       icon: 'table',
     },

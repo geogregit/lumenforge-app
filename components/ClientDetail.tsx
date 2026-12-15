@@ -4,11 +4,23 @@ import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { formatClientAddress } from '@/lib/address'
+
+type Visit = { id: string; visit_date: string; visit_time: string | null }
+type Doc = { id: string; file_name: string; created_at: string }
+type Contact = { id: string; channel: string; created_at: string }
 
 export default function ClientDetail({ id }: { id: string }) {
-  const [client, setClient] = useState<any>(null)
+  const [locked, setLocked] = useState(true)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [client, setClient] = useState<any>(null)
+  const [visits, setVisits] = useState<Visit[]>([])
+  const [documents, setDocuments] = useState<Doc[]>([])
+  const [contacts, setContacts] = useState<Contact[]>([])
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [needsCode, setNeedsCode] = useState(false)
+  const [status, setStatus] = useState('')
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -17,173 +29,215 @@ export default function ClientDetail({ id }: { id: string }) {
   const supabase = createClient()
   const router = useRouter()
 
-  useEffect(() => {
-    if (!id) return
-    loadClient()
-  }, [id])
-
-  async function loadClient() {
-    const { data, error } = await supabase
-      .from('Clients')
-      .select('*')
-      .eq('ID', id)
-      .single()
-
-    if (error) {
-      console.error(error)
-      setError(error.message)
+  async function load() {
+    const response = await fetch(`/api/clients/${id}`)
+    const data = await response.json()
+    if (data.locked) {
+      setLocked(true)
+      setClient(null)
+    } else if (data.client) {
+      setLocked(false)
+      setClient(data.client)
+      setVisits(data.visits || [])
+      setDocuments(data.documents || [])
+      setContacts(data.contacts || [])
+      setName(data.client.name || '')
+      setEmail(data.client.email || '')
+      setPhone(data.client.phone || '')
+      setAddress(data.client.address || '')
     } else {
-      setClient(data)
-      setName(data.name || '')
-      setEmail(data.email || '')
-      setPhone(data.phone || '')
-      setAddress(data.address || '')
+      setStatus(data.error || 'Client not found.')
     }
     setLoading(false)
   }
 
-  async function updateClient(e: React.FormEvent) {
-    e.preventDefault()
-    const { error } = await supabase
-      .from('Clients')
-      .update({ name, email, phone, address })
-      .eq('ID', id)
-    if (error) {
-      alert(error.message)
-    } else {
+  useEffect(() => { if (id) load() }, [id])
+
+  async function unlock(event: React.FormEvent) {
+    event.preventDefault()
+    setStatus('Checking…')
+    const response = await fetch('/api/clients/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, code }),
+    })
+    const data = await response.json()
+    if (data.needsCode) {
+      setNeedsCode(true)
+      setStatus('Enter the code from your authenticator app.')
+      return
+    }
+    if (!response.ok) {
+      setStatus(data.error || 'Could not unlock this profile.')
+      return
+    }
+    setPassword('')
+    setCode('')
+    setStatus('')
+    await load()
+  }
+
+  async function updateClient(event: React.FormEvent) {
+    event.preventDefault()
+    const { error } = await supabase.from('Clients').update({ name, email, phone, address }).eq('ID', id)
+    if (error) setStatus(error.message)
+    else {
       setEditing(false)
-      loadClient()
+      await load()
     }
   }
 
   async function deleteClient() {
     if (!confirm('Delete this client?')) return
     const { error } = await supabase.from('Clients').delete().eq('ID', id)
-    if (error) alert(error.message)
-    else router.push('/clients/list')
+    if (error) setStatus(error.message)
+    else router.push('/clients')
   }
 
-  if (loading) {
+  async function upload(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const input = event.currentTarget.elements.namedItem('file') as HTMLInputElement
+    if (!input.files?.[0]) return
+    const body = new FormData()
+    body.set('file', input.files[0])
+    const response = await fetch(`/api/clients/${id}/documents`, { method: 'POST', body })
+    const data = await response.json()
+    setStatus(data.error || 'File saved.')
+    input.value = ''
+    await load()
+  }
+
+  async function removeDoc(docId: string) {
+    if (!confirm('Delete this file?')) return
+    await fetch(`/api/clients/${id}/documents/${docId}`, { method: 'DELETE' })
+    await load()
+  }
+
+  function send(channel: 'email' | 'sms') {
+    if (channel === 'email' && client.email) {
+      window.location.href = `mailto:${client.email}?subject=${encodeURIComponent('Message from Allay Abode')}`
+    }
+    if (channel === 'sms' && client.phone) {
+      window.location.href = `sms:${client.phone}`
+    }
+    fetch(`/api/clients/${id}/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel }),
+    }).then(() => load())
+  }
+
+  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
+
+  if (locked) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500">Loading...</p>
+      <div className="mx-auto max-w-md px-4 py-16">
+        <h1 className="font-serif text-3xl text-ink">Profile locked</h1>
+        <p className="mt-2 text-sm text-stone-600">Enter your password to view this client. It stays open for 10 minutes, then locks again.</p>
+        <form onSubmit={unlock} className="mt-6 space-y-3 rounded-2xl bg-white p-6 shadow">
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className="w-full rounded border p-3" required />
+          {needsCode && <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Authenticator code" className="w-full rounded border p-3" inputMode="numeric" />}
+          <button className="w-full rounded bg-brand p-3 text-brand-foreground" type="submit">Unlock profile</button>
+          {status && <p className="text-sm text-stone-600">{status}</p>}
+        </form>
+        <Link href="/clients" className="mt-4 inline-block text-sm text-blue-600">Back to clients</Link>
       </div>
     )
   }
 
-  if (error || !client) {
-    return (
-      <div className="min-h-screen bg-gray-50 py-10">
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <p className="text-gray-500">Client not found.</p>
-          {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
-          <Link href="/clients/list" className="text-blue-600 mt-4 inline-block">
-            Back to clients
-          </Link>
-        </div>
-      </div>
-    )
+  if (!client) {
+    return <div className="p-8"><p>Client not found.</p><Link href="/clients" className="text-blue-600">Back to clients</Link></div>
   }
+
+  const now = new Date()
+  const upcoming = visits.filter((visit) => new Date(`${visit.visit_date}T${visit.visit_time || '23:59'}`) >= now)
+  const past = visits.filter((visit) => new Date(`${visit.visit_date}T${visit.visit_time || '00:00'}`) < now)
 
   return (
     <div className="min-h-screen bg-gray-50 py-10">
       <div className="max-w-2xl mx-auto px-4">
-        <Link href="/clients/list" className="text-sm text-blue-600 hover:underline mb-6 inline-block">
-          ← Back to clients
-        </Link>
-
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
+        <Link href="/clients" className="mb-6 inline-block text-sm text-blue-600">← Back to clients</Link>
+        <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-lg">
           {editing ? (
             <form onSubmit={updateClient} className="space-y-4">
-              <h1 className="text-2xl font-semibold text-gray-900">Edit Client</h1>
-              <input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="Name"
-                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
-                required
-              />
-              <input
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="Email"
-                type="email"
-                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                value={phone}
-                onChange={e => setPhone(e.target.value)}
-                placeholder="Phone"
-                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                value={address}
-                onChange={e => setAddress(e.target.value)}
-                placeholder="Address"
-                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500"
-              />
-              <div className="flex gap-3">
-                <button
-                  type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-xl shadow-md transition"
-                >
-                  Save
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(false)}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-6 rounded-xl transition"
-                >
-                  Cancel
-                </button>
-              </div>
+              <h1 className="text-2xl font-semibold">Edit client</h1>
+              <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border p-3" required />
+              <input value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border p-3" />
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-xl border p-3" />
+              <input value={address} onChange={(e) => setAddress(e.target.value)} className="w-full rounded-xl border p-3" />
+              <button className="rounded-xl bg-blue-600 px-4 py-2 text-white" type="submit">Save</button>
+              <button type="button" className="ml-2 rounded-xl bg-gray-200 px-4 py-2" onClick={() => setEditing(false)}>Cancel</button>
             </form>
           ) : (
             <>
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <h1 className="text-3xl font-semibold text-gray-900">{client.name}</h1>
                 <div className="flex gap-3 text-sm">
-                  <button
-                    onClick={() => setEditing(true)}
-                    className="text-blue-600 hover:text-blue-800 font-medium"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={deleteClient}
-                    className="text-red-600 hover:text-red-800 font-medium"
-                  >
-                    Delete
-                  </button>
+                  <button type="button" className="text-blue-600" onClick={() => setEditing(true)}>Edit</button>
+                  <button type="button" className="text-red-600" onClick={deleteClient}>Delete</button>
                 </div>
               </div>
-              <div className="space-y-2 text-sm text-gray-700 mt-4">
-                <p>
-                  <span className="font-medium">Email:</span>{' '}
-                  {client.email || <span className="text-red-600">Missing</span>}
-                </p>
-                <p>
-                  <span className="font-medium">Phone:</span>{' '}
-                  {client.phone || <span className="text-red-600">Missing</span>}
-                </p>
-                <p>
-                  <span className="font-medium">Address:</span> {client.address || '—'}
-                </p>
+              <div className="mt-4 space-y-2 text-sm text-gray-700">
+                <p><span className="font-medium">Email:</span> {client.email || 'Missing'}</p>
+                <p><span className="font-medium">Phone:</span> {client.phone || 'Missing'}</p>
+                <p><span className="font-medium">Address:</span> {formatClientAddress(client) || '—'}</p>
               </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={!client.email} onClick={() => send('email')}>Send email</button>
+                <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={!client.phone} onClick={() => send('sms')}>Send text</button>
+              </div>
+              <p className="mt-2 text-xs text-stone-500">Email and text open your own mail or messages app. In-app sending needs Resend and Twilio, which are not connected yet.</p>
             </>
           )}
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Future Visits</h2>
-          <p className="text-sm text-gray-500">No upcoming visits yet.</p>
-        </div>
+        <section className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-lg">
+          <h2 className="text-xl font-semibold">Document center</h2>
+          <form onSubmit={upload} className="mt-3 flex flex-wrap items-center gap-2">
+            <input name="file" type="file" className="text-sm" />
+            <button className="rounded-lg bg-brand px-3 py-2 text-sm text-brand-foreground" type="submit">Upload</button>
+          </form>
+          <ul className="mt-4 space-y-2">
+            {documents.length === 0 && <li className="text-sm text-gray-500">No files yet.</li>}
+            {documents.map((doc) => (
+              <li key={doc.id} className="flex items-center justify-between text-sm">
+                <a className="text-blue-600" href={`/api/clients/${id}/documents/${doc.id}`}>{doc.file_name}</a>
+                <button type="button" className="text-red-600" onClick={() => removeDoc(doc.id)}>Delete</button>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Past Visits</h2>
-          <p className="text-sm text-gray-500">No past visits yet.</p>
-        </div>
+        <VisitList title="Future Visits" visits={upcoming} empty="No upcoming visits yet." />
+        <VisitList title="Past Visits" visits={past} empty="No past visits yet." />
+
+        {contacts.length > 0 && (
+          <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-lg">
+            <h2 className="text-xl font-semibold">Recent messages</h2>
+            <ul className="mt-3 space-y-1 text-sm text-gray-600">
+              {contacts.map((item) => (
+                <li key={item.id}>{item.channel === 'sms' ? 'Text' : 'Email'} · {new Date(item.created_at).toLocaleString()}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {status && <p className="mt-4 text-sm">{status}</p>}
       </div>
     </div>
+  )
+}
+
+function VisitList({ title, visits, empty }: { title: string; visits: Visit[]; empty: string }) {
+  return (
+    <section className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-lg">
+      <h2 className="mb-4 text-xl font-semibold text-gray-900">{title}</h2>
+      {visits.length === 0 ? <p className="text-sm text-gray-500">{empty}</p> : (
+        <ul className="space-y-2 text-sm text-gray-700">
+          {visits.map((visit) => (
+            <li key={visit.id}>{visit.visit_date}{visit.visit_time ? ` at ${visit.visit_time}` : ''}</li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

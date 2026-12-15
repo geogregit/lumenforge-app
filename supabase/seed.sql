@@ -97,7 +97,7 @@ select a.id, w.id, a.category_id, a.name, a.description, a.href, a.icon, a.kind,
 from public.workspaces w
 cross join (values
   ('b1000000-0000-4000-8000-000000000001'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Schedule appointment', 'Book a visit and check the day.', '/book', 'calendar', 'link', null, 0),
-  ('b1000000-0000-4000-8000-000000000002'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Clients', 'Look up people you work with.', '/clients/list', 'users', 'link', null, 1),
+  ('b1000000-0000-4000-8000-000000000002'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Clients', 'Look up people you work with.', '/clients', 'users', 'link', null, 1),
   ('b1000000-0000-4000-8000-000000000003'::uuid, 'a1000000-0000-4000-8000-000000000001'::uuid, 'Outlook', 'Company email in Microsoft 365.', 'https://outlook.office.com/mail/', 'mail', 'link', null, 0),
   ('b1000000-0000-4000-8000-000000000004'::uuid, 'a1000000-0000-4000-8000-000000000001'::uuid, 'Gmail', 'Google email.', 'https://mail.google.com/', 'mail', 'link', null, 1),
   ('b1000000-0000-4000-8000-000000000005'::uuid, 'a1000000-0000-4000-8000-000000000002'::uuid, 'Google Calendar', 'Shared Google calendar.', 'https://calendar.google.com/', 'calendar', 'link', null, 0),
