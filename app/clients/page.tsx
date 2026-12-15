@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import { formatClientAddress } from '@/lib/address'
+import { Button, Card, Modal, Page, PageHeader, TextField, buttonClass } from '@/components/ui'
 
 export default function Clients() {
   const [clients, setClients] = useState<any[]>([])
@@ -35,57 +36,53 @@ export default function Clients() {
   )
 
   return (
-    <div className="p-6 max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Clients</h1>
-        <div className="flex gap-2">
-          {workspace?.modules.includes('import') && (
-            <Link href="/clients/import" className="border border-brand text-brand px-4 py-2 rounded-lg">
-              Import clients
-            </Link>
-          )}
-          <Link href="/clients/add" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-            Add Client
-          </Link>
-        </div>
-      </div>
-
-      <input
-        type="text"
-        placeholder="Search clients..."
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        className="w-full max-w-sm p-2 border rounded-lg mb-6"
+    <Page width="max-w-4xl">
+      <PageHeader
+        title="Clients"
+        description="Check on your clients and their details."
+        actions={(
+          <>
+            {workspace?.modules.includes('import') && (
+              <Link href="/clients/import" className={buttonClass('secondary')}>Import clients</Link>
+            )}
+            <Link href="/clients/add" className={buttonClass()}>Add client</Link>
+          </>
+        )}
       />
 
-      <div className="space-y-3">
-        {filtered.map(client => (
-          <div key={client.ID} className="flex items-start gap-3 bg-white border rounded-xl p-4">
-            <Link href={`/clients/${client.ID}`} className="min-w-0 flex-1 hover:opacity-80">
-              <div className="font-medium text-gray-900">{client.name}</div>
-              <div className="text-sm text-gray-600">
+      <div className="mt-6 max-w-sm">
+        <TextField type="search" placeholder="Search clients" aria-label="Search clients" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </div>
+
+      <div className="mt-6 space-y-3">
+        {filtered.map((client) => (
+          <Card key={client.ID} className="flex items-start gap-3 p-4">
+            <Link href={`/clients/${client.ID}`} className="min-w-0 flex-1">
+              <div className="font-medium text-ink">{client.name}</div>
+              <div className="text-sm text-stone-600">
                 {client.email} {client.phone && `• ${client.phone}`}
               </div>
-              {formatClientAddress(client) && <div className="text-sm text-gray-500 mt-1">{formatClientAddress(client)}</div>}
+              {formatClientAddress(client) && <div className="mt-1 text-sm text-stone-500">{formatClientAddress(client)}</div>}
             </Link>
-            <button type="button" className="text-sm text-red-600" onClick={() => setPendingDelete(client)}>Delete</button>
-          </div>
+            <Button type="button" variant="danger" onClick={() => setPendingDelete(client)}>Delete</Button>
+          </Card>
         ))}
         {filtered.length === 0 && (
-          <p className="text-gray-500">No clients found.</p>
+          <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">No clients found.</p>
         )}
       </div>
-      {pendingDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
-            <p className="text-gray-900">Delete {pendingDelete.name}? This cannot be undone.</p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="rounded border px-4 py-2" onClick={() => setPendingDelete(null)}>Cancel</button>
-              <button type="button" className="rounded bg-red-600 px-4 py-2 text-white" onClick={deleteClient}>Delete</button>
-            </div>
-          </div>
+
+      <Modal
+        open={Boolean(pendingDelete)}
+        title="Delete this client?"
+        description={pendingDelete ? `${pendingDelete.name} will be removed. This cannot be undone.` : undefined}
+        onDismiss={() => setPendingDelete(null)}
+      >
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => setPendingDelete(null)}>Cancel</Button>
+          <Button type="button" variant="danger" onClick={deleteClient}>Delete</Button>
         </div>
-      )}
-    </div>
+      </Modal>
+    </Page>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useWorkspace } from '@/components/WorkspaceProvider'
+import { Button, Card, Page, PageHeader, TextField } from '@/components/ui'
 
 export default function Branding() {
   const { loading, workspace, refresh } = useWorkspace()
@@ -27,7 +28,7 @@ export default function Branding() {
   }, [workspace])
 
   if (loading) return <p className="p-8 text-stone-500">Loading…</p>
-  if (!workspace || workspace.role !== 'admin') return <p className="p-8">Only a business admin can change the look.</p>
+  if (!workspace || workspace.role !== 'admin') return <p className="p-8 text-stone-600">Only a business admin can change the look.</p>
   const current = workspace
 
   async function save(event: React.FormEvent) {
@@ -43,32 +44,33 @@ export default function Branding() {
   }
 
   return (
-    <form onSubmit={save} className="mx-auto max-w-xl px-4 py-8 sm:px-8">
-      <h1 className="font-serif text-3xl text-ink">Branding</h1>
-      <p className="mt-2 text-stone-600">The name, logo, and colors people see for this business.</p>
-      <div className="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-5">
-        <label className="block text-sm">Business name<input className="mt-1 w-full rounded-lg border px-3 py-2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-        <label className="block text-sm">Tagline<input className="mt-1 w-full rounded-lg border px-3 py-2" value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} /></label>
-        <label className="block text-sm">Logo for dark backgrounds<input className="mt-1 w-full rounded-lg border px-3 py-2" value={form.logoOnDark} onChange={(e) => setForm({ ...form, logoOnDark: e.target.value })} /></label>
-        <label className="block text-sm">Logo for light backgrounds<input className="mt-1 w-full rounded-lg border px-3 py-2" value={form.logoOnLight} onChange={(e) => setForm({ ...form, logoOnLight: e.target.value })} /></label>
-        <div className="grid grid-cols-2 gap-3">
-          <Color label="Brand" value={form.colorBrand} onChange={(value) => setForm({ ...form, colorBrand: value })} />
-          <Color label="Brand text" value={form.colorBrandForeground} onChange={(value) => setForm({ ...form, colorBrandForeground: value })} />
-          <Color label="Accent" value={form.colorAccent} onChange={(value) => setForm({ ...form, colorAccent: value })} />
-          <Color label="Page" value={form.colorCanvas} onChange={(value) => setForm({ ...form, colorCanvas: value })} />
-        </div>
-        <button className="rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground" type="submit">Save branding</button>
-        {message && <p className="text-sm text-stone-600">{message}</p>}
-      </div>
-    </form>
+    <Page width="max-w-xl">
+      <PageHeader title="Branding" description="The name, logo, and colors people see for this business." />
+      <form onSubmit={save} className="mt-6">
+        <Card className="space-y-3">
+          <TextField label="Business name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <TextField label="Tagline" value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} />
+          <TextField label="Logo for dark backgrounds" value={form.logoOnDark} onChange={(e) => setForm({ ...form, logoOnDark: e.target.value })} />
+          <TextField label="Logo for light backgrounds" value={form.logoOnLight} onChange={(e) => setForm({ ...form, logoOnLight: e.target.value })} />
+          <div className="grid grid-cols-2 gap-3">
+            <Color label="Brand" value={form.colorBrand} onChange={(value) => setForm({ ...form, colorBrand: value })} />
+            <Color label="Brand text" value={form.colorBrandForeground} onChange={(value) => setForm({ ...form, colorBrandForeground: value })} />
+            <Color label="Accent" value={form.colorAccent} onChange={(value) => setForm({ ...form, colorAccent: value })} />
+            <Color label="Page" value={form.colorCanvas} onChange={(value) => setForm({ ...form, colorCanvas: value })} />
+          </div>
+          <Button type="submit">Save branding</Button>
+          {message && <p className="text-sm text-stone-600">{message}</p>}
+        </Card>
+      </form>
+    </Page>
   )
 }
 
 function Color({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
-    <label className="block text-sm">
+    <label className="block text-sm font-medium text-ink">
       {label}
-      <input type="color" className="mt-1 h-10 w-full" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input type="color" className="mt-1 h-10 w-full rounded-lg border border-stone-300 bg-white" value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }

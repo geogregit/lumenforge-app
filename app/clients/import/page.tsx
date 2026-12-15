@@ -134,7 +134,7 @@ export default function ImportClients() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <Link href="/clients" className="text-sm text-blue-600">← Clients</Link>
+      <Link href="/clients" className="text-sm text-brand">← Clients</Link>
       <h1 className="mt-2 font-serif text-3xl text-ink">Import clients</h1>
       <p className="mt-2 text-stone-600">Bring in a spreadsheet, a document, or pasted text. Nothing is saved until you confirm the review.</p>
       {status && <p className="mt-4 rounded-xl bg-white px-4 py-3 text-sm">{status}</p>}

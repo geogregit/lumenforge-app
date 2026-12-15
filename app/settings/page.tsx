@@ -1,8 +1,12 @@
 'use client'
 import { createClient } from '@/lib/supabase'
 import { business } from '@/config/business'
-import { useEffect, useState } from 'react'
+import { enrollAuthenticator } from '@/lib/mfa'
+import { useEffect, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useWorkspace } from '@/components/WorkspaceProvider'
+import { Button, Card, Page, PageHeader, TextField, buttonClass } from '@/components/ui'
 
 export default function Settings() {
   const [firstName, setFirstName] = useState('')
@@ -11,9 +15,9 @@ export default function Settings() {
   const [office, setOffice] = useState('')
   const [status, setStatus] = useState('')
   const [editing, setEditing] = useState(false)
-  const [connected, setConnected] = useState<Record<string, boolean>>({})
   const supabase = createClient()
   const router = useRouter()
+  const { isPlatformOwner } = useWorkspace()
 
   useEffect(() => {
     loadProfile()
@@ -39,7 +43,7 @@ export default function Settings() {
     const { error } = await supabase.from('profiles').upsert({
       id: user.id,
       full_name: fullName,
-      office_address: office
+      office_address: office,
     })
     setStatus(error ? error.message : 'Saved')
     setEditing(false)
@@ -51,103 +55,89 @@ export default function Settings() {
     router.push('/login')
   }
 
-  function connectApp(app: string) {
-    const urls: Record<string, string> = {
-      'Outlook': 'https://login.microsoftonline.com/',
-      'Google Calendar': 'https://accounts.google.com/',
-      'Slack': 'https://slack.com/signin',
-      'Teams': 'https://login.microsoftonline.com/',
-      'Zoom': 'https://zoom.us/signin'
-    }
-    window.open(urls[app] || 'https://www.office.com', '_blank')
-    setConnected(prev => ({ ...prev, [app]: true }))
-  }
-
   return (
-    <div className="max-w-4xl mx-auto mt-10 p-6">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-semibold text-gray-900">Account</h1>
-        {!editing ? (
-          <button onClick={() => setEditing(true)} className="bg-green-600 text-white px-4 py-2 rounded text-sm">Edit Profile</button>
+    <Page width="max-w-4xl">
+      <PageHeader
+        eyebrow={business.name}
+        title="Account"
+        description="Your profile and how you sign in."
+        actions={editing ? (
+          <Button type="button" onClick={saveProfile}>Save changes</Button>
         ) : (
-          <button onClick={saveProfile} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">Save Changes</button>
+          <Button type="button" onClick={() => setEditing(true)}>Edit profile</Button>
         )}
-      </div>
+      />
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <section className="bg-white border rounded-lg overflow-hidden">
-          <div className="bg-gray-700 text-white px-4 py-3 font-medium">Personal Information</div>
-          <div className="p-5 space-y-4 text-sm">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">First name</span>
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <Card>
+          <h2 className="font-serif text-xl text-ink">Personal information</h2>
+          <div className="mt-4 space-y-4 text-sm">
+            <ProfileRow label="First name">
               {editing ? (
-                <input value={firstName} onChange={e => setFirstName(e.target.value)} className="border rounded px-2 py-1 w-40 text-gray-900" />
+                <TextField value={firstName} onChange={(event) => setFirstName(event.target.value)} aria-label="First name" className="w-44 py-2" />
               ) : (
-                <span className="text-gray-900">{firstName || '—'}</span>
+                <span className="text-ink">{firstName || '—'}</span>
               )}
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Last name</span>
+            </ProfileRow>
+            <ProfileRow label="Last name">
               {editing ? (
-                <input value={lastName} onChange={e => setLastName(e.target.value)} className="border rounded px-2 py-1 w-40 text-gray-900" />
+                <TextField value={lastName} onChange={(event) => setLastName(event.target.value)} aria-label="Last name" className="w-44 py-2" />
               ) : (
-                <span className="text-gray-900">{lastName || '—'}</span>
+                <span className="text-ink">{lastName || '—'}</span>
               )}
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Primary email</span>
-              <span className="text-gray-900">{email}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Office address</span>
+            </ProfileRow>
+            <ProfileRow label="Primary email">
+              <span className="text-ink">{email}</span>
+            </ProfileRow>
+            <ProfileRow label="Office address">
               {editing ? (
-                <input value={office} onChange={e => setOffice(e.target.value)} className="border rounded px-2 py-1 w-40 text-gray-900" />
+                <TextField value={office} onChange={(event) => setOffice(event.target.value)} aria-label="Office address" className="w-44 py-2" />
               ) : (
-                <span className="text-gray-900 text-right max-w-[160px] truncate">{office || '—'}</span>
+                <span className="max-w-[12rem] truncate text-right text-ink">{office || '—'}</span>
               )}
-            </div>
+            </ProfileRow>
           </div>
-        </section>
+        </Card>
 
-        <section className="bg-white border rounded-lg overflow-hidden">
-          <div className="bg-gray-700 text-white px-4 py-3 font-medium">Security Methods</div>
-          <div className="p-5 space-y-4 text-sm">
-            <p className="text-gray-600">Manage how you sign in to {business.name}</p>
-            <div className="flex justify-between items-center border-t pt-3">
-              <span>Password</span>
-              <button onClick={() => window.location.href = 'mailto:green.george@live.com?subject=Password Reset'} className="border px-3 py-1 rounded text-xs">Reset</button>
+        <Card>
+          <h2 className="font-serif text-xl text-ink">Security</h2>
+          <p className="mt-1 text-sm text-stone-600">Manage how you sign in to {business.name}</p>
+          <div className="mt-4 space-y-4 text-sm">
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-3">
+              <span className="text-ink">Password</span>
+              <a className={buttonClass('secondary', 'px-3 py-1 text-xs')} href="mailto:green.george@live.com?subject=Password%20Reset">Reset</a>
             </div>
-            <div className="flex justify-between items-center border-t pt-3">
-              <span>Email verification</span>
-              <span className="text-green-600 text-xs">Verified</span>
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-3">
+              <span className="text-ink">Email verification</span>
+              <span className="text-xs font-medium text-brand">Verified</span>
             </div>
-            <div className="border-t pt-3" id="mfa">
+            <div className="border-t border-stone-200 pt-3" id="mfa">
               <MfaSetup />
             </div>
-            <div className="border-t pt-3">
-              <button onClick={endAllSessions} className="text-red-600 text-sm">End all sessions</button>
+            <div className="border-t border-stone-200 pt-3">
+              <Button type="button" variant="danger" onClick={endAllSessions}>End all sessions</Button>
             </div>
           </div>
-        </section>
+        </Card>
       </div>
 
-      <section className="bg-white border rounded-lg mt-6 overflow-hidden">
-        <div className="bg-gray-700 text-white px-4 py-3 font-medium">Apps to Integrate</div>
-        <div className="p-5 text-sm space-y-3">
-          {['Outlook', 'Google Calendar', 'Slack', 'Teams', 'Zoom'].map(app => (
-            <div key={app} className="flex justify-between items-center">
-              <span>{app === 'Outlook' ? 'Outlook / Microsoft 365' : app}</span>
-              {connected[app] ? (
-                <span className="text-green-600 text-xs">Connected</span>
-              ) : (
-                <button onClick={() => connectApp(app)} className="border px-3 py-1 rounded text-xs">Connect</button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
+      {isPlatformOwner && (
+        <p className="mt-6 text-sm text-stone-600">
+          <Link href="/owner" className="font-medium text-brand underline-offset-2 hover:underline">Platform tools</Link>
+          {' '}— switch businesses, turn tools on or off, and invite people.
+        </p>
+      )}
 
-      {status && <p className="text-sm text-green-600 mt-4">{status}</p>}
+      {status && <p className="mt-4 text-sm text-brand">{status}</p>}
+    </Page>
+  )
+}
+
+function ProfileRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-stone-600">{label}</span>
+      {children}
     </div>
   )
 }
@@ -156,6 +146,7 @@ function MfaSetup() {
   const supabase = createClient()
   const [factors, setFactors] = useState<{ id: string; status: string }[]>([])
   const [qr, setQr] = useState('')
+  const [secret, setSecret] = useState('')
   const [factorId, setFactorId] = useState('')
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
@@ -171,9 +162,9 @@ function MfaSetup() {
 
   return (
     <div className="space-y-3">
-      <p className="font-medium text-gray-900">Authenticator app</p>
+      <p className="font-medium text-ink">Authenticator app</p>
       {verified ? (
-        <button type="button" className="border px-3 py-1 rounded text-xs" onClick={async () => {
+        <Button type="button" variant="secondary" className="px-3 py-1 text-xs" onClick={async () => {
           const { data: challenge } = await supabase.auth.mfa.challenge({ factorId: verified.id })
           const entered = window.prompt('Enter a current authenticator code to turn it off')
           if (!entered || !challenge) return
@@ -185,19 +176,21 @@ function MfaSetup() {
           const { error } = await supabase.auth.mfa.unenroll({ factorId: verified.id })
           setMessage(error ? error.message : 'Authenticator turned off.')
           setQr('')
+          setSecret('')
           refresh()
-        }}>Turn off</button>
+        }}>Turn off</Button>
       ) : (
-        <button type="button" className="border px-3 py-1 rounded text-xs" onClick={async () => {
-          const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Authenticator' })
-          if (error || !data) {
-            setMessage(error?.message || 'Turn on TOTP in the Supabase project before this can be used.')
+        <Button type="button" variant="secondary" className="px-3 py-1 text-xs" onClick={async () => {
+          const result = await enrollAuthenticator(supabase)
+          if (!result.ok) {
+            setMessage(result.message)
             return
           }
-          setFactorId(data.id)
-          setQr(data.totp.qr_code)
-          setMessage(`Secret: ${data.totp.secret}`)
-        }}>Set up</button>
+          setFactorId(result.id)
+          setQr(result.qr)
+          setSecret(result.secret)
+          setMessage('')
+        }}>Set up</Button>
       )}
       {qr && (
         <form className="space-y-2" onSubmit={async (event) => {
@@ -211,15 +204,21 @@ function MfaSetup() {
           setMessage(verifyError ? 'That code did not match.' : 'Authenticator is on. You will need a code the next time you sign in.')
           if (!verifyError) {
             setQr('')
+            setSecret('')
             refresh()
           }
         }}>
           <img src={qr} alt="Authenticator QR code" className="h-36 w-36" />
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code" className="w-full border rounded px-2 py-1" />
-          <button className="border px-3 py-1 rounded text-xs" type="submit">Confirm code</button>
+          {secret && (
+            <p className="text-xs text-stone-600">
+              Manual secret: <span className="break-all text-ink">{secret}</span>
+            </p>
+          )}
+          <TextField value={code} onChange={(event) => setCode(event.target.value)} placeholder="6-digit code" aria-label="6-digit code" inputMode="numeric" className="py-2" />
+          <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">Confirm code</Button>
         </form>
       )}
-      {message && <p className="text-xs text-gray-600">{message}</p>}
+      {message && <p className="text-xs text-stone-600">{message}</p>}
     </div>
   )
 }

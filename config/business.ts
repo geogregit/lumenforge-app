@@ -65,31 +65,6 @@ export const business = {
       name: 'Chat',
       description: 'Talk with the team.',
     },
-    {
-      id: 'crm',
-      name: 'CRM',
-      description: 'Customers, leads, and follow-ups.',
-    },
-    {
-      id: 'accounting',
-      name: 'Accounting',
-      description: 'Invoices, bills, and the books.',
-    },
-    {
-      id: 'files',
-      name: 'File storage',
-      description: 'Shared documents and photos.',
-    },
-    {
-      id: 'projects',
-      name: 'Project tools',
-      description: 'Tasks and work in progress.',
-    },
-    {
-      id: 'hr',
-      name: 'HR',
-      description: 'People, pay, and time off.',
-    },
   ] satisfies BusinessCategory[],
   apps: [
     {
@@ -101,7 +76,7 @@ export const business = {
     },
     {
       name: 'Clients',
-      description: 'Look up people you work with.',
+      description: 'Check on your clients and their details.',
       href: '/clients',
       category: 'workspace',
       icon: 'users',
@@ -175,62 +150,6 @@ export const business = {
       href: 'https://slack.com/signin',
       category: 'chat',
       icon: 'chat',
-    },
-    {
-      name: 'HubSpot',
-      description: 'Contacts, deals, and follow-ups.',
-      href: 'https://app.hubspot.com/',
-      category: 'crm',
-      icon: 'building',
-    },
-    {
-      name: 'Salesforce',
-      description: 'Customer records and pipeline.',
-      href: 'https://login.salesforce.com/',
-      category: 'crm',
-      icon: 'building',
-    },
-    {
-      name: 'QuickBooks',
-      description: 'Invoices, expenses, and reports.',
-      href: 'https://qbo.intuit.com/',
-      category: 'accounting',
-      icon: 'calculator',
-    },
-    {
-      name: 'OneDrive',
-      description: 'Microsoft files for the business.',
-      href: 'https://www.microsoft365.com/onedrive',
-      category: 'files',
-      icon: 'folder',
-    },
-    {
-      name: 'Google Drive',
-      description: 'Shared Google files.',
-      href: 'https://drive.google.com/',
-      category: 'files',
-      icon: 'folder',
-    },
-    {
-      name: 'Trello',
-      description: 'Boards for jobs in progress.',
-      href: 'https://trello.com/',
-      category: 'projects',
-      icon: 'kanban',
-    },
-    {
-      name: 'Asana',
-      description: 'Tasks and project timelines.',
-      href: 'https://app.asana.com/',
-      category: 'projects',
-      icon: 'kanban',
-    },
-    {
-      name: 'Gusto',
-      description: 'Payroll, benefits, and time off.',
-      href: 'https://app.gusto.com/',
-      category: 'hr',
-      icon: 'badge',
     },
   ] satisfies BusinessApp[],
 }

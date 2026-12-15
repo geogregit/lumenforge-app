@@ -1,10 +1,12 @@
 'use client'
 import { createClient } from '@/lib/supabase'
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import AddressFields from '@/components/AddressFields'
 import { composeAddress, isValidZip } from '@/lib/address'
+import { Button, Card, Page, PageHeader, TextField } from '@/components/ui'
 
 export default function AddClient() {
   const [name, setName] = useState('')
@@ -19,8 +21,8 @@ export default function AddClient() {
   const { workspace } = useWorkspace()
   const router = useRouter()
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
     if (zip && !isValidZip(zip)) {
       setStatus('Enter a valid ZIP code, like 39401 or 39401-1234.')
       return
@@ -43,27 +45,30 @@ export default function AddClient() {
   }
 
   return (
-    <div className="p-6 max-w-lg">
-      <h1 className="text-2xl font-bold mb-6">Add Client</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input type="text" placeholder="Name" value={name} onChange={e => setName(e.target.value)} required className="w-full p-2 border rounded" />
-        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full p-2 border rounded" />
-        <input type="tel" placeholder="Phone" value={phone} onChange={e => setPhone(e.target.value)} className="w-full p-2 border rounded" />
-        <AddressFields
-          street={street}
-          city={city}
-          state={state}
-          zip={zip}
-          onChange={(next) => {
-            setStreet(next.street)
-            setCity(next.city)
-            setState(next.state)
-            setZip(next.zip)
-          }}
-        />
-        <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded">Add Client</button>
-        {status && <p className="text-sm text-red-600">{status}</p>}
+    <Page width="max-w-lg">
+      <PageHeader title="Add client" description="Save someone you check on, with the details you need for a visit." />
+      <form onSubmit={handleSubmit} className="mt-6">
+        <Card className="space-y-4">
+          <TextField label="Name" value={name} onChange={(event) => setName(event.target.value)} required />
+          <TextField label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <TextField label="Phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
+          <AddressFields
+            street={street}
+            city={city}
+            state={state}
+            zip={zip}
+            onChange={(next) => {
+              setStreet(next.street)
+              setCity(next.city)
+              setState(next.state)
+              setZip(next.zip)
+            }}
+          />
+          <Button type="submit" className="w-full">Add client</Button>
+          {status && <p className="text-sm text-red-700">{status}</p>}
+          <Link href="/clients" className="inline-block text-sm text-brand">Back to clients</Link>
+        </Card>
       </form>
-    </div>
+    </Page>
   )
 }

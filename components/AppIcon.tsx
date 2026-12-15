@@ -18,6 +18,8 @@ const paths: Record<string, string | string[]> = {
   home: 'M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9z',
 }
 
+export const APP_ICONS = Object.keys(paths)
+
 export default function AppIcon({ name, className = 'h-6 w-6' }: { name: string; className?: string }) {
   const d = paths[name] ?? paths.home
   const parts = Array.isArray(d) ? d : [d]

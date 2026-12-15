@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { US_STATES, isValidZip } from '@/lib/address'
+import { inputClass } from '@/components/ui'
 
 type Suggestion = { description: string; placeId: string }
 
@@ -82,7 +83,7 @@ export default function AddressFields({ street, city, state, zip, onChange }: Pr
           value={street}
           onChange={(e) => onChange({ street: e.target.value, city, state, zip })}
           placeholder="Street address"
-          className="w-full rounded border p-2"
+          className={inputClass}
           autoComplete="off"
         />
         {suggestions.length > 0 && (
@@ -98,13 +99,13 @@ export default function AddressFields({ street, city, state, zip, onChange }: Pr
         )}
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
-        <input className="rounded border p-2 sm:col-span-2" placeholder="City" value={city} onChange={(e) => onChange({ street, city: e.target.value, state, zip })} />
-        <select className="rounded border p-2" value={state} onChange={(e) => onChange({ street, city, state: e.target.value, zip })}>
+        <input className={`${inputClass} sm:col-span-2`} placeholder="City" aria-label="City" value={city} onChange={(e) => onChange({ street, city: e.target.value, state, zip })} />
+        <select className={inputClass} aria-label="State" value={state} onChange={(e) => onChange({ street, city, state: e.target.value, zip })}>
           <option value="">State</option>
           {US_STATES.map((code) => <option key={code} value={code}>{code}</option>)}
         </select>
         <input
-          className="rounded border p-2 sm:col-span-2"
+          className={`${inputClass} sm:col-span-2`}
           placeholder="ZIP code"
           value={zip}
           inputMode="numeric"
