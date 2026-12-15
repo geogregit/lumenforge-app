@@ -5,29 +5,36 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import BrandMark from '@/components/BrandMark'
 import SessionTimeout from '@/components/SessionTimeout'
+import { WorkspaceProvider, useWorkspace } from '@/components/WorkspaceProvider'
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const [user, setUser] = useState<any>(null)
-  const router = useRouter()
   const pathname = usePathname()
+  if (pathname === '/login') return <>{children}</>
+  return (
+    <WorkspaceProvider>
+      <SignedInShell>{children}</SignedInShell>
+    </WorkspaceProvider>
+  )
+}
+
+function SignedInShell({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const router = useRouter()
+  const { workspace, isPlatformOwner } = useWorkspace()
   const supabase = createClient()
+  const modules = new Set(workspace?.modules || [])
+  const admin = workspace?.role === 'admin'
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user)
-      if (!data.user && pathname !== '/login') router.push('/login')
+      if (!data.user) router.push('/login')
     })
     if (window.innerWidth >= 768) setOpen(true)
-  }, [])
+  }, [router, supabase])
 
   async function handleLogout() {
     await supabase.auth.signOut()
     router.push('/login')
-  }
-
-  if (pathname === '/login') {
-    return <>{children}</>
   }
 
   return (
@@ -37,7 +44,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <aside className={`bg-brand text-brand-foreground flex flex-col h-full fixed md:relative z-40 transition-all duration-200 ${open ? 'w-64' : 'w-14'}`}>
           <div className={`flex shrink-0 items-center border-b border-white/15 ${open ? 'justify-between px-3 py-4' : 'flex-col gap-3 px-1 py-3'}`}>
             <div className="flex min-w-0 items-center gap-2">
-              <BrandMark compact={!open} />
+              <BrandMark compact={!open} src={workspace?.logo_on_dark} />
             </div>
             <button onClick={() => setOpen(!open)} className="rounded p-1 hover:bg-white/10" aria-label={open ? 'Collapse menu' : 'Expand menu'}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,27 +53,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <nav className="flex-1 overflow-y-auto py-2">
-            <Link href="/" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">🏠</span>{open && <span className="text-sm">Dashboard</span>}
-            </Link>
-            <Link href="/book" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">📅</span>{open && <span className="text-sm">Schedule Appointment</span>}
-            </Link>
-            <Link href="/clients/list" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">👥</span>{open && <span className="text-sm">Clients</span>}
-            </Link>
-            <Link href="/clients" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">📄</span>{open && <span className="text-sm">Import Spreadsheet</span>}
-            </Link>
-            <Link href="/routes" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">🗺️</span>{open && <span className="text-sm">Routes</span>}
-            </Link>
-            <Link href="/notifications" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">🔔</span>{open && <span className="text-sm">Notifications</span>}
-            </Link>
-            <Link href="/settings" className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={() => window.innerWidth < 768 && setOpen(false)}>
-              <span className="w-6 text-center text-lg">⚙️</span>{open && <span className="text-sm">Settings</span>}
-            </Link>
+            <NavLink href="/" open={open} icon="🏠" label="Dashboard" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />
+            {modules.has('booking') && <NavLink href="/book" open={open} icon="📅" label="Schedule Appointment" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {modules.has('clients') && <NavLink href="/clients/list" open={open} icon="👥" label="Clients" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {modules.has('import') && <NavLink href="/clients" open={open} icon="📄" label="Import Spreadsheet" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {modules.has('routes') && <NavLink href="/routes" open={open} icon="🗺️" label="Routes" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {modules.has('notifications') && <NavLink href="/notifications" open={open} icon="🔔" label="Notifications" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {admin && <NavLink href="/apps" open={open} icon="✦" label="Edit apps" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {admin && <NavLink href="/branding" open={open} icon="🎨" label="Branding" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {isPlatformOwner && <NavLink href="/owner" open={open} icon="✦" label="Owner" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            <NavLink href="/settings" open={open} icon="⚙️" label="Settings" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />
           </nav>
           <button onClick={handleLogout} className="flex shrink-0 items-center gap-3 border-t border-white/15 px-3 py-3 hover:bg-white/10">
             <span className="w-6 text-center text-lg">🚪</span>{open && <span className="text-sm">Logout</span>}
@@ -75,5 +71,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1 overflow-y-auto pl-14 md:pl-0">{children}</main>
       </div>
     </>
+  )
+}
+
+function NavLink({ href, open, icon, label, onNavigate }: { href: string; open: boolean; icon: string; label: string; onNavigate: () => void }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 px-3 py-2 hover:bg-white/10" onClick={onNavigate}>
+      <span className="w-6 text-center text-lg">{icon}</span>{open && <span className="text-sm">{label}</span>}
+    </Link>
   )
 }

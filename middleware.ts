@@ -19,10 +19,23 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  let user = null
+  try {
+    const result = await supabase.auth.getUser()
+    user = result.data.user
+  } catch {
+    const login = new URL('/login', request.url)
+    login.searchParams.set('error', 'unreachable')
+    if (!request.nextUrl.pathname.startsWith('/login')) {
+      return NextResponse.redirect(login)
+    }
+    return response
+  }
 
   if (!user && !request.nextUrl.pathname.startsWith('/login')) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const login = new URL('/login', request.url)
+    login.searchParams.set('next', request.nextUrl.pathname)
+    return NextResponse.redirect(login)
   }
 
   return response

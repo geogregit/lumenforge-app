@@ -2,16 +2,18 @@
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useWorkspace } from '@/components/WorkspaceProvider'
 
 export default function Clients() {
   const [clients, setClients] = useState<any[]>([])
   const [search, setSearch] = useState('')
   const supabase = createClient()
+  const { workspace } = useWorkspace()
 
-  useEffect(() => { loadClients() }, [])
+  useEffect(() => { if (workspace?.id) loadClients() }, [workspace?.id])
 
   async function loadClients() {
-    const { data } = await supabase.from('Clients').select('*').order('name')
+    const { data } = await supabase.from('Clients').select('*').eq('workspace_id', workspace?.id).order('name')
     setClients(data || [])
   }
 

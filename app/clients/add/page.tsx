@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useWorkspace } from '@/components/WorkspaceProvider'
 
 export default function AddClient() {
   const [name, setName] = useState('')
@@ -10,13 +11,14 @@ export default function AddClient() {
   const [address, setAddress] = useState('')
   const [status, setStatus] = useState('')
   const supabase = createClient()
+  const { workspace } = useWorkspace()
   const router = useRouter()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const { data: { user } } = await supabase.auth.getUser()
     const { error } = await supabase.from('Clients').insert({
-      name, email, phone, address, user_ID: user?.id
+      name, email, phone, address, user_ID: user?.id, workspace_id: workspace?.id
     })
     if (error) {
       setStatus('Error: ' + error.message)

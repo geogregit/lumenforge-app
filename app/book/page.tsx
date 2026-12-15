@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
+import { useWorkspace } from '@/components/WorkspaceProvider'
 
 export default function Book() {
   const [clients, setClients] = useState<any[]>([])
@@ -16,6 +17,7 @@ export default function Book() {
   const [officeAddress, setOfficeAddress] = useState('')
   const [showConfirm, setShowConfirm] = useState(false)
   const supabase = createClient()
+  const { workspace } = useWorkspace()
 
   const timeSlots: { label: string; value: string }[] = []
   for (let hour = 8; hour <= 16; hour++) {
@@ -36,9 +38,10 @@ export default function Book() {
   )
 
   useEffect(() => {
+    if (!workspace?.id) return
     loadClients()
     loadOffice()
-  }, [])
+  }, [workspace?.id])
 
   useEffect(() => {
     if (date) checkAvailability(date)
@@ -52,7 +55,7 @@ export default function Book() {
   }
 
   async function loadClients() {
-    const { data } = await supabase.from('Clients').select('*')
+    const { data } = await supabase.from('Clients').select('*').eq('workspace_id', workspace?.id)
     setClients(data || [])
   }
 

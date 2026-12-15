@@ -10,11 +10,13 @@ type BrandMarkProps = {
   prominent?: boolean
   /** Dark surfaces use the light mark. Light surfaces use the dark mark. */
   surface?: 'dark' | 'light'
+  /** Optional logo from the current business. Falls back to the shared config, then the name. */
+  src?: string | null
 }
 
-export default function BrandMark({ compact = false, prominent = false, surface = 'dark' }: BrandMarkProps) {
+export default function BrandMark({ compact = false, prominent = false, surface = 'dark', src: srcOverride }: BrandMarkProps) {
   const [failed, setFailed] = useState(false)
-  const src = surface === 'light' ? business.logo.onLight : business.logo.onDark
+  const src = srcOverride || (surface === 'light' ? business.logo.onLight : business.logo.onDark)
   const showImage = Boolean(src) && !failed
   const nameClass = prominent
     ? 'font-serif text-2xl font-semibold tracking-[0.16em] text-brand'

@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useWorkspace } from '@/components/WorkspaceProvider'
 
 export default function Routes() {
   const [clients, setClients] = useState<any[]>([])
@@ -13,13 +14,14 @@ export default function Routes() {
   const [preview, setPreview] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const supabase = createClient()
+  const { workspace } = useWorkspace()
 
   useEffect(() => {
-    loadClients()
-  }, [])
+    if (workspace?.id) loadClients()
+  }, [workspace?.id])
 
   async function loadClients() {
-    const { data } = await supabase.from('Clients').select('*')
+    const { data } = await supabase.from('Clients').select('*').eq('workspace_id', workspace?.id)
     setClients(data || [])
   }
 
