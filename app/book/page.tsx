@@ -185,6 +185,14 @@ export default function Book() {
             confirmation
           })
         })
+        if (workspace?.id && stop.clientId) {
+          await supabase.from('appointments').insert({
+            workspace_id: workspace.id,
+            client_id: stop.clientId,
+            visit_date: date,
+            visit_time: stop.rawTime,
+          })
+        }
       }
       setStatus('Appointments scheduled successfully')
       setShowConfirm(false)
