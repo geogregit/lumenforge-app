@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import type { CSSProperties, ReactNode } from 'react'
+import { Suspense, type CSSProperties, type ReactNode } from 'react'
 import AppShell from '@/components/AppShell'
 import { business } from '@/config/business'
 import './globals.css'
@@ -22,7 +22,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="bg-canvas text-ink" style={brandStyle}>
-        <AppShell>{children}</AppShell>
+        <Suspense fallback={null}>
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   )

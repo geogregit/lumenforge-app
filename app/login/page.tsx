@@ -1,28 +1,41 @@
 'use client'
 import { createClient } from '@/lib/supabase'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BrandMark from '@/components/BrandMark'
 import { business } from '@/config/business'
+import { friendlyAuthError } from '@/lib/auth-message'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [status, setStatus] = useState('')
+  const [unreachable, setUnreachable] = useState(false)
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const supabase = createClient()
+  useEffect(() => {
+    setUnreachable(new URLSearchParams(window.location.search).get('error') === 'unreachable')
+  }, [])
   const router = useRouter()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setStatus('Loading...')
-    if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({ email, password })
-      setStatus(error ? error.message : 'Check your email to confirm')
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setStatus(error.message)
-      else router.push('/')
+    const next = new URLSearchParams(window.location.search).get('next')
+    const destination = next && next.startsWith('/') ? next : '/'
+    try {
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({ email, password })
+        if (error) setStatus(friendlyAuthError(error))
+        else if (data.session) router.push(destination)
+        else setStatus('Account created. Check your email to confirm it, then sign in.')
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) setStatus(friendlyAuthError(error))
+        else router.push(destination)
+      }
+    } catch (caught) {
+      setStatus(friendlyAuthError(null, caught))
     }
   }
 
@@ -43,6 +56,9 @@ export default function Login() {
         <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="w-full mt-4 text-sm text-gray-600">
           {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
         </button>
+        {unreachable && !status && (
+          <p className="mt-4 text-sm text-center text-stone-700">We could not reach the sign-in service. It may be paused. Try again, or ask the owner to start it.</p>
+        )}
         {status && <p className="mt-4 text-sm text-center text-gray-700">{status}</p>}
       </div>
     </div>
