@@ -26,8 +26,8 @@ select a.id, w.id, a.category_id, a.name, a.description, a.href, a.icon, 'link',
 from public.workspaces w
 cross join (values
   ('b1000000-0000-4000-8000-000000000001'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Schedule appointment', 'Book a visit and check the day.', '/book', 'calendar', 0),
-  ('b1000000-0000-4000-8000-000000000002'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Clients', 'Look up people you work with.', '/clients/list', 'users', 1),
-  ('b1000000-0000-4000-8000-000000000008'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Import spreadsheet', 'Bring in a client list from a file.', '/clients', 'table', 2),
+  ('b1000000-0000-4000-8000-000000000002'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Clients', 'Look up people you work with.', '/clients', 'users', 1),
+  ('b1000000-0000-4000-8000-000000000008'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Import spreadsheet', 'Bring in a client list from a file.', '/clients/import', 'table', 2),
   ('b1000000-0000-4000-8000-000000000009'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Routes', 'Plan the order of visits.', '/routes', 'map', 3),
   ('b1000000-0000-4000-8000-000000000010'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Notifications', 'Updates and requests.', '/notifications', 'bell', 4),
   ('b1000000-0000-4000-8000-000000000011'::uuid, 'a1000000-0000-4000-8000-000000000004'::uuid, 'Settings', 'Account, sign-in, and connected apps.', '/settings', 'settings', 5),
@@ -48,3 +48,11 @@ cross join (values
 ) as a(id, category_id, name, description, href, icon, sort_order)
 where w.slug = 'allay-abode'
   and not exists (select 1 from public.workspace_apps existing where existing.workspace_id = w.id);
+
+update public.workspace_apps
+set href = '/clients/import'
+where name = 'Import spreadsheet' and href = '/clients';
+
+update public.workspace_apps
+set href = '/clients'
+where name = 'Clients' and href = '/clients/list';

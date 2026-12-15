@@ -56,8 +56,7 @@ function SignedInShell({ children }: { children: React.ReactNode }) {
           <nav className="flex-1 overflow-y-auto py-2">
             <NavLink href="/" open={open} icon="home" label="Dashboard" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />
             {modules.has('booking') && <NavLink href="/book" open={open} icon="calendar" label="Schedule Appointment" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
-            {modules.has('clients') && <NavLink href="/clients/list" open={open} icon="users" label="Clients" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
-            {modules.has('import') && <NavLink href="/clients" open={open} icon="file" label="Import Spreadsheet" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {modules.has('clients') && <NavLink href="/clients" open={open} icon="users" label="Clients" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {modules.has('routes') && <NavLink href="/routes" open={open} icon="map" label="Routes" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {modules.has('notifications') && <NavLink href="/notifications" open={open} icon="bell" label="Notifications" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {admin && <NavLink href="/apps" open={open} icon="spark" label="Edit apps" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}

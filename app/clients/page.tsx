@@ -36,11 +36,18 @@ export default function Clients() {
 
   return (
     <div className="p-6 max-w-4xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Clients</h1>
-        <Link href="/clients/add" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-          Add Client
-        </Link>
+        <div className="flex gap-2">
+          {workspace?.modules.includes('import') && (
+            <Link href="/clients/import" className="border border-brand text-brand px-4 py-2 rounded-lg">
+              Import clients
+            </Link>
+          )}
+          <Link href="/clients/add" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+            Add Client
+          </Link>
+        </div>
       </div>
 
       <input

@@ -7,7 +7,7 @@ import { useWorkspace } from '@/components/WorkspaceProvider'
 const MODULES = [
   ['booking', 'Scheduling'],
   ['clients', 'Clients'],
-  ['import', 'Spreadsheet import'],
+  ['import', 'Import clients'],
   ['routes', 'Routes'],
   ['notifications', 'Notifications'],
 ] as const
