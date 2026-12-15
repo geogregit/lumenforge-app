@@ -3,8 +3,9 @@
  *
  * - Links that start with http open in a new browser tab.
  * - Links that start with / stay inside this app.
- * - Leave logo.src empty to show the business name as a text wordmark.
- * - If logo.src is set and the image fails to load, the wordmark is shown instead.
+ * - logo.onDark is the mark on dark backgrounds (the sidebar). logo.onLight is the mark on light backgrounds (sign-in).
+ * - Leave a logo path empty to show the business name as a text wordmark.
+ * - If a logo image fails to load, the wordmark is shown instead.
  * - icon is one of: mail, calendar, chat, users, folder, calculator, kanban,
  *   badge, building, bell, settings, map, table, home.
  * - Do not put passwords or API keys in this file. Those belong in .env.local.
@@ -32,7 +33,8 @@ export const business = {
   legalName: 'Allay Abode LLC',
   tagline: 'The work apps your team uses, in one place.',
   logo: {
-    src: '',
+    onDark: '/logo-on-dark.png',
+    onLight: '/logo-on-light.png',
     alt: 'ALLAYABODE',
   },
   colors: {
