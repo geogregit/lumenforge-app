@@ -1,17 +1,9 @@
 import { NextResponse } from 'next/server'
-import { currentUser } from '@/lib/access'
+import { unlockedClient } from '@/lib/client-gate'
 import { createAdminSupabase } from '@/lib/supabase-server'
 
 async function gate(id: string) {
-  const { supabase, user } = await currentUser()
-  if (!user) return { error: NextResponse.json({ error: 'Sign in to continue.' }, { status: 401 }) }
-  const { data: unlock } = await supabase.from('profile_unlocks').select('expires_at').eq('user_id', user.id).maybeSingle()
-  if (!unlock || new Date(unlock.expires_at).getTime() <= Date.now()) {
-    return { error: NextResponse.json({ error: 'Enter your password to open this profile.' }, { status: 403 }) }
-  }
-  const { data: client } = await supabase.from('Clients').select('ID, workspace_id').eq('ID', id).maybeSingle()
-  if (!client) return { error: NextResponse.json({ error: 'Client not found.' }, { status: 404 }) }
-  return { supabase, user, client }
+  return unlockedClient(id)
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {

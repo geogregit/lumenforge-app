@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { APP_ICONS } from '@/components/AppIcon'
 import { useWorkspace, type WorkspaceApp, type WorkspaceCategory } from '@/components/WorkspaceProvider'
 import { suggestedApps, type SuggestedApp } from '@/config/catalog'
@@ -12,7 +12,17 @@ function sameApp(existing: WorkspaceApp, app: { name: string; href: string }) {
   return existing.name.trim().toLowerCase() === name || (href.length > 0 && existing.href.trim().toLowerCase() === href)
 }
 
-export default function AddAppDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function AddAppDialog({
+  open,
+  onClose,
+  initial,
+  onCreated,
+}: {
+  open: boolean
+  onClose: () => void
+  initial?: { name: string; href: string }
+  onCreated?: (app: { id: string; name: string; href: string }) => void
+}) {
   const { workspace, apps, categories, refresh } = useWorkspace()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('All')
@@ -131,6 +141,7 @@ export default function AddAppDialog({ open, onClose }: { open: boolean; onClose
       if (!response.ok) throw new Error(data.error || 'Could not add that app.')
       setAdded((current) => [...current, app.name.toLowerCase()])
       setMessage(`${app.name} added.`)
+      onCreated?.({ id: data.id, name: app.name, href: app.href })
       setName('')
       setHref('')
       setCategoryName('')
@@ -141,6 +152,16 @@ export default function AddAppDialog({ open, onClose }: { open: boolean; onClose
       setBusy('')
     }
   }
+
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (open && !wasOpen.current && initial) {
+      setCustom(true)
+      setName(initial.name)
+      setHref(initial.href)
+    }
+    wasOpen.current = open
+  }, [open, initial])
 
   const categoryOptions: WorkspaceCategory[] = categories
 

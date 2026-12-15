@@ -6,6 +6,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useWorkspace } from '@/components/WorkspaceProvider'
+import OutlookConnection from '@/components/OutlookConnection'
+import { useOnboarding } from '@/components/FirstRun'
 import { Button, Card, Page, PageHeader, TextField, buttonClass } from '@/components/ui'
 
 export default function Settings() {
@@ -18,6 +20,7 @@ export default function Settings() {
   const supabase = createClient()
   const router = useRouter()
   const { isPlatformOwner } = useWorkspace()
+  const { replayTour, openGuide } = useOnboarding()
 
   useEffect(() => {
     loadProfile()
@@ -117,6 +120,21 @@ export default function Settings() {
             <div className="border-t border-stone-200 pt-3">
               <Button type="button" variant="danger" onClick={endAllSessions}>End all sessions</Button>
             </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <Card>
+          <OutlookConnection />
+        </Card>
+        <Card>
+          <h2 className="font-serif text-xl text-ink">Help</h2>
+          <p className="mt-1 text-sm text-stone-600">Walk through the sidebar again, or open the get-started guide.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={replayTour}>Replay the tour</Button>
+            <Button type="button" onClick={openGuide}>Get-started guide</Button>
+            <Link href="/help" className={buttonClass('secondary')}>Help page</Link>
           </div>
         </Card>
       </div>

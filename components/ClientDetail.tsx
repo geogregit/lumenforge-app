@@ -5,11 +5,13 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { formatClientAddress } from '@/lib/address'
-import { inputClass } from '@/components/ui'
+import { smsHref } from '@/lib/booking'
+import VisitNotes, { type VisitNote } from '@/components/VisitNotes'
+import { Button, EmptyState, Modal, TextArea, TextField, buttonClass, inputClass } from '@/components/ui'
 
 type Visit = { id: string; visit_date: string; visit_time: string | null }
 type Doc = { id: string; file_name: string; created_at: string }
-type Contact = { id: string; channel: string; created_at: string }
+type Contact = { id: string; channel: string; status?: string | null; created_at: string }
 
 export default function ClientDetail({ id }: { id: string }) {
   const [locked, setLocked] = useState(true)
@@ -18,6 +20,11 @@ export default function ClientDetail({ id }: { id: string }) {
   const [visits, setVisits] = useState<Visit[]>([])
   const [documents, setDocuments] = useState<Doc[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
+  const [notes, setNotes] = useState<VisitNote[]>([])
+  const [outlook, setOutlook] = useState(false)
+  const [composer, setComposer] = useState(false)
+  const [subject, setSubject] = useState('A note for you')
+  const [message, setMessage] = useState('Hello,\n\n')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [needsCode, setNeedsCode] = useState(false)
@@ -42,6 +49,7 @@ export default function ClientDetail({ id }: { id: string }) {
       setVisits(data.visits || [])
       setDocuments(data.documents || [])
       setContacts(data.contacts || [])
+      setNotes(data.notes || [])
       setName(data.client.name || '')
       setEmail(data.client.email || '')
       setPhone(data.client.phone || '')
@@ -53,6 +61,14 @@ export default function ClientDetail({ id }: { id: string }) {
   }
 
   useEffect(() => { if (id) load() }, [id])
+
+  useEffect(() => {
+    if (locked) return
+    fetch('/api/auth/microsoft')
+      .then((response) => response.json())
+      .then((data) => setOutlook(Boolean(data.connected)))
+      .catch(() => setOutlook(false))
+  }, [locked])
 
   async function unlock(event: React.FormEvent) {
     event.preventDefault()
@@ -114,18 +130,43 @@ export default function ClientDetail({ id }: { id: string }) {
     await load()
   }
 
-  function send(channel: 'email' | 'sms') {
-    if (channel === 'email' && client.email) {
-      window.location.href = `mailto:${client.email}?subject=${encodeURIComponent('Message from Allay Abode')}`
-    }
-    if (channel === 'sms' && client.phone) {
-      window.location.href = `sms:${client.phone}`
-    }
+  function recordOpened(channel: 'email' | 'sms') {
     fetch(`/api/clients/${id}/contact`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ channel }),
     }).then(() => load())
+  }
+
+  function openMailApp() {
+    if (!client.email) return
+    recordOpened('email')
+    window.location.href = `mailto:${client.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
+  }
+
+  function openTextApp() {
+    if (!client.phone) return
+    recordOpened('sms')
+    window.location.href = smsHref(client.phone, message.trim() || `Hello ${client.name || ''},`)
+  }
+
+  async function sendOutlookEmail(event: React.FormEvent) {
+    event.preventDefault()
+    setStatus('Sending…')
+    const response = await fetch(`/api/clients/${id}/email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, text: message }),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      setStatus(data.error || 'The email was not sent.')
+      await load()
+      return
+    }
+    setComposer(false)
+    setStatus(data.from ? `Email sent from ${data.from}.` : 'Email sent.')
+    await load()
   }
 
   if (loading) return <p className="p-8 text-stone-500">Loading…</p>
@@ -184,10 +225,18 @@ export default function ClientDetail({ id }: { id: string }) {
                 <p><span className="font-medium">Address:</span> {formatClientAddress(client) || '—'}</p>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={!client.email} onClick={() => send('email')}>Send email</button>
-                <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={!client.phone} onClick={() => send('sms')}>Send text</button>
+                {outlook ? (
+                  <Button type="button" variant="secondary" disabled={!client.email} onClick={() => setComposer(true)}>Send email</Button>
+                ) : (
+                  <Button type="button" variant="secondary" disabled={!client.email} onClick={openMailApp}>Open email</Button>
+                )}
+                <Button type="button" variant="secondary" disabled={!client.phone} onClick={openTextApp}>Text from your phone</Button>
               </div>
-              <p className="mt-2 text-xs text-stone-500">Email and text open your own mail or messages app. In-app sending needs Resend and Twilio, which are not connected yet.</p>
+              <p className="mt-2 text-xs text-stone-500">
+                {outlook
+                  ? 'Email sends from your Outlook mailbox after you review it. Text opens your phone’s messaging app and is not sent until you send it there.'
+                  : 'Email opens your own mail app until Outlook is connected in Settings. Text opens your phone’s messaging app and is not sent until you send it there.'}
+              </p>
             </>
           )}
         </div>
@@ -198,41 +247,78 @@ export default function ClientDetail({ id }: { id: string }) {
             <input name="file" type="file" className="text-sm" />
             <button className="rounded-lg bg-brand px-3 py-2 text-sm text-brand-foreground" type="submit">Upload</button>
           </form>
-          <ul className="mt-4 space-y-2">
-            {documents.length === 0 && <li className="text-sm text-stone-500">No files yet.</li>}
+          <div className="mt-4">
+            {documents.length === 0 ? (
+              <EmptyState>
+                No documents yet. Upload a file to keep it with this client.
+              </EmptyState>
+            ) : (
+              <ul className="space-y-2">
             {documents.map((doc) => (
               <li key={doc.id} className="flex items-center justify-between text-sm">
                 <a className="text-brand" href={`/api/clients/${id}/documents/${doc.id}`}>{doc.file_name}</a>
                 <button type="button" className="text-red-600" onClick={() => removeDoc(doc.id)}>Delete</button>
               </li>
             ))}
-          </ul>
+              </ul>
+            )}
+          </div>
         </section>
 
-        <VisitList title="Future Visits" visits={upcoming} empty="No upcoming visits yet." />
-        <VisitList title="Past Visits" visits={past} empty="No past visits yet." />
+        <VisitNotes clientId={id} notes={notes} onSaved={load} />
 
-        {contacts.length > 0 && (
-          <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-            <h2 className="font-serif text-xl font-semibold text-ink">Recent messages</h2>
+        <VisitList title="Future visits" visits={upcoming} empty="No upcoming visits yet. Schedule the next one." actionHref="/book" actionLabel="Schedule" />
+        <VisitList title="Past visits" visits={past} empty="No past visits yet. A visit shows up here after the day has passed." actionHref="#visit-notes" actionLabel="Write a note" />
+
+        <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <h2 className="font-serif text-xl font-semibold text-ink">Recent messages</h2>
+          {contacts.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState action={client.email ? <Button type="button" onClick={outlook ? () => setComposer(true) : openMailApp}>{outlook ? 'Send email' : 'Open email'}</Button> : undefined}>
+                No messages yet. Email from here, or text them from your phone.
+              </EmptyState>
+            </div>
+          ) : (
             <ul className="mt-3 space-y-1 text-sm text-stone-600">
               {contacts.map((item) => (
-                <li key={item.id}>{item.channel === 'sms' ? 'Text' : 'Email'} · {new Date(item.created_at).toLocaleString()}</li>
+                <li key={item.id}>{contactLabel(item)} · {new Date(item.created_at).toLocaleString()}</li>
               ))}
             </ul>
-          </section>
-        )}
+          )}
+        </section>
         {status && <p className="mt-4 text-sm">{status}</p>}
+        <Modal open={composer} title="Review email" description={outlook ? 'This sends from your Outlook mailbox.' : undefined} onDismiss={() => setComposer(false)}>
+          <form onSubmit={sendOutlookEmail} className="space-y-3">
+            <TextField label="To" value={client.email || ''} readOnly />
+            <TextField label="Subject" value={subject} onChange={(event) => setSubject(event.target.value)} required />
+            <TextArea label="Message" value={message} onChange={(event) => setMessage(event.target.value)} rows={6} required />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setComposer(false)}>Cancel</Button>
+              <Button type="submit">Send from Outlook</Button>
+            </div>
+          </form>
+        </Modal>
       </div>
     </div>
   )
 }
 
-function VisitList({ title, visits, empty }: { title: string; visits: Visit[]; empty: string }) {
+function contactLabel(item: Contact) {
+  if (item.channel === 'sms') return 'Text opened on your phone'
+  if (item.status === 'sent') return 'Email sent'
+  if (item.status === 'failed') return 'Email failed'
+  return 'Email opened in your mail app'
+}
+
+function VisitList({ title, visits, empty, actionHref, actionLabel }: { title: string; visits: Visit[]; empty: string; actionHref: string; actionLabel: string }) {
   return (
     <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h2 className="mb-4 font-serif text-xl font-semibold text-ink">{title}</h2>
-      {visits.length === 0 ? <p className="text-sm text-stone-500">{empty}</p> : (
+      {visits.length === 0 ? (
+        <EmptyState action={<Link href={actionHref} className={buttonClass()}>{actionLabel}</Link>}>
+          {empty}
+        </EmptyState>
+      ) : (
         <ul className="space-y-2 text-sm text-stone-700">
           {visits.map((visit) => (
             <li key={visit.id}>{visit.visit_date}{visit.visit_time ? ` at ${visit.visit_time}` : ''}</li>

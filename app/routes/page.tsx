@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useWorkspace } from '@/components/WorkspaceProvider'
+import { EmptyState, buttonClass } from '@/components/ui'
 
 export default function Routes() {
   const [clients, setClients] = useState<any[]>([])
@@ -70,7 +71,16 @@ export default function Routes() {
           />
 
           <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
-            {filteredClients.length === 0 ? (
+            {clients.length === 0 ? (
+              <EmptyState action={(
+                <>
+                  <Link href="/clients/add" className={buttonClass()}>Add client</Link>
+                  {workspace?.modules.includes('import') && <Link href="/clients/import" className={buttonClass('secondary')}>Import a list</Link>}
+                </>
+              )}>
+                No clients yet. Add your first client or import a list.
+              </EmptyState>
+            ) : filteredClients.length === 0 ? (
               <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
             ) : (
               filteredClients.map(client => {
@@ -117,9 +127,9 @@ export default function Routes() {
 
         <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6">
           <h2 className="text-lg font-medium text-ink mb-4">Appointments</h2>
-          <div className="p-4 bg-canvas rounded-xl border border-stone-200 text-sm text-stone-500">
-            No booked appointments yet
-          </div>
+          <EmptyState action={<Link href="/book" className={buttonClass()}>Schedule a visit</Link>}>
+            No appointments on this page yet. Schedule a visit when you are ready.
+          </EmptyState>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6 space-y-4">
