@@ -36,7 +36,7 @@ Edit `config/business.ts` only. You do not need to change the page components.
 
 - `name`, `shortName`, `legalName`, and `tagline` are the words people see.
 - `colors` set the sidebar, buttons, and page background.
-- `logo.src` is optional. Leave it as an empty string to show the business name as a text wordmark. If you set a path such as `/logo.png` and that image is missing or blank, the wordmark is used instead.
+- `logo.onDark` is used on dark backgrounds, such as the sidebar. `logo.onLight` is used on light backgrounds, such as the sign-in page. Leave a path empty to show the business name as text. If an image is missing, the name is shown instead.
 - `categories` are the groups on the dashboard.
 - `apps` are the tiles. A link that starts with `http` opens in a new tab. A link that starts with `/` stays inside this app (scheduling, clients, and the other built-in pages).
 - `icon` picks a simple built-in symbol. The names are listed at the top of the file. `logo` on an app is an optional image; if it fails, the icon is shown.
