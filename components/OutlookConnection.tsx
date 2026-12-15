@@ -64,8 +64,9 @@ export default function OutlookConnection({ returnPath = '/settings' }: { return
     <div>
       <h2 className="font-serif text-xl text-ink">Outlook</h2>
       <p className="mt-1 text-sm text-stone-600">
-        Connect the mailbox you want email to come from. Texts are not sent here — they open the messaging app on your phone.
+        Connect the mailbox you want email to come from.
       </p>
+      <TextingStatus />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {connected ? (
           <>
@@ -81,5 +82,29 @@ export default function OutlookConnection({ returnPath = '/settings' }: { return
       </div>
       {(localMessage || message) && <p className="mt-3 text-sm text-stone-600" role="status">{localMessage || message}</p>}
     </div>
+  )
+}
+
+function TextingStatus() {
+  const [configured, setConfigured] = useState<boolean | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/sms')
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setConfigured(Boolean(data.configured))
+      })
+      .catch(() => {
+        if (!cancelled) setConfigured(false)
+      })
+    return () => { cancelled = true }
+  }, [])
+  if (configured === null) return null
+  return (
+    <p className="mt-2 text-sm text-stone-600">
+      {configured
+        ? 'Automatic texting is on. Those texts come from the texting service, not your phone.'
+        : 'Automatic texting is not set up yet. A text opens your phone’s messaging app and is not sent until you send it there.'}
+    </p>
   )
 }

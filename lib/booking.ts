@@ -5,7 +5,7 @@ export type BookResult = {
   appointmentId?: string
   error?: string
   email?: { status: 'sent' | 'failed' | 'skipped'; detail: string }
-  text?: { status: 'ready' | 'skipped' | 'unavailable'; detail: string; href?: string }
+  text?: { status: 'sent' | 'failed' | 'ready' | 'unavailable'; detail: string; href?: string }
 }
 
 type MailSender = {
@@ -54,6 +54,10 @@ export async function bookAppointment(
   deps: {
     insert: () => Promise<{ id: string } | { error: string }>
     outlook: () => Promise<MailSender>
+    texting?: () => Promise<{
+      configured: boolean
+      send: (to: string, body: string) => Promise<{ ok: true } | { ok: false; error: string }>
+    }>
     log: (entry: { channel: 'email' | 'sms'; status: 'sent' | 'failed' | 'opened' }) => Promise<void>
   },
 ): Promise<BookResult> {
@@ -100,18 +104,39 @@ export async function bookAppointment(
     }
   }
 
-  if (wantsText) {
+  async function deliverText(requested: boolean) {
     const phone = input.client.phone?.trim() || ''
     if (!phone) {
-      result.text = { status: 'unavailable', detail: 'This client has no phone number, so a text was not prepared.' }
-    } else {
+      if (requested) {
+        result.text = { status: 'unavailable', detail: 'This client has no phone number, so a text was not sent.' }
+      }
+      return
+    }
+    const texting = deps.texting
+      ? await deps.texting()
+      : { configured: false, send: async () => ({ ok: false as const, error: 'Automatic texting is not set up yet.' }) }
+    if (!texting.configured) {
+      if (!requested) return
       result.text = {
         status: 'ready',
-        detail: 'Not sent from here. Open it in your phone’s messaging app, then send it yourself.',
+        detail: 'Automatic texting is not set up yet. This opens your phone’s messaging app. Not sent until you send it there.',
         href: smsHref(phone, message),
       }
       await record({ channel: 'sms', status: 'opened' })
+      return
     }
+    const sent = await texting.send(phone, message)
+    if (sent.ok) {
+      result.text = { status: 'sent', detail: 'Text sent.' }
+      await record({ channel: 'sms', status: 'sent' })
+      return
+    }
+    result.text = { status: 'failed', detail: sent.error || 'The text was not sent.' }
+    await record({ channel: 'sms', status: 'failed' })
+  }
+
+  if (wantsText || result.email?.status === 'sent') {
+    await deliverText(wantsText)
   }
 
   return result

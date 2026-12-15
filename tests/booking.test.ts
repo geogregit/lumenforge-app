@@ -122,6 +122,91 @@ test('a text confirmation opens the phone and is logged as opened', async () => 
   assert.deepEqual(logs, [{ channel: 'sms', status: 'opened' }])
 })
 
+test('booking both sends a text when texting is configured', async () => {
+  const logs: { channel: string; status: string }[] = []
+  let texted = ''
+  const result = await bookAppointment({
+    client,
+    date: '2026-12-16',
+    timeLabel: '9:00 AM',
+    confirmation: 'both',
+  }, {
+    insert: async () => ({ id: 'appt-5' }),
+    outlook: async () => ({
+      connected: true,
+      from: 'counselor@example.com',
+      send: async () => ({ ok: true as const }),
+    }),
+    texting: async () => ({
+      configured: true,
+      send: async (to) => {
+        texted = to
+        return { ok: true as const }
+      },
+    }),
+    log: async (entry) => { logs.push(entry) },
+  })
+  assert.equal(result.saved, true)
+  assert.equal(result.email?.status, 'sent')
+  assert.equal(result.text?.status, 'sent')
+  assert.equal(result.text?.href, undefined)
+  assert.equal(texted, '555-0100')
+  assert.deepEqual(logs.map((entry) => entry.status), ['sent', 'sent'])
+})
+
+test('a text the provider rejects is not reported as sent', async () => {
+  const logs: { channel: string; status: string }[] = []
+  const result = await bookAppointment({
+    client,
+    date: '2026-12-16',
+    timeLabel: '9:00 AM',
+    confirmation: 'sms',
+  }, {
+    insert: async () => ({ id: 'appt-6' }),
+    outlook: async () => {
+      throw new Error('Outlook should not be asked for a text')
+    },
+    texting: async () => ({
+      configured: true,
+      send: async () => ({ ok: false as const, error: 'The text was not accepted.' }),
+    }),
+    log: async (entry) => { logs.push(entry) },
+  })
+  assert.equal(result.saved, true)
+  assert.equal(result.text?.status, 'failed')
+  assert.match(result.text?.detail || '', /not accepted/)
+  assert.equal(result.text?.href, undefined)
+  assert.deepEqual(logs, [{ channel: 'sms', status: 'failed' }])
+})
+
+test('a sent confirmation email also texts when texting is configured', async () => {
+  let texts = 0
+  const result = await bookAppointment({
+    client,
+    date: '2026-12-16',
+    timeLabel: '9:00 AM',
+    confirmation: 'email',
+  }, {
+    insert: async () => ({ id: 'appt-7' }),
+    outlook: async () => ({
+      connected: true,
+      from: 'counselor@example.com',
+      send: async () => ({ ok: true as const }),
+    }),
+    texting: async () => ({
+      configured: true,
+      send: async () => {
+        texts += 1
+        return { ok: true as const }
+      },
+    }),
+    log: async () => {},
+  })
+  assert.equal(result.email?.status, 'sent')
+  assert.equal(result.text?.status, 'sent')
+  assert.equal(texts, 1)
+})
+
 test('email and text failures stay separate after the appointment is saved', async () => {
   const result = await bookAppointment({
     client: { ...client, email: '' },

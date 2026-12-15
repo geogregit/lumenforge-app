@@ -8,6 +8,7 @@ import { EmptyState, buttonClass } from '@/components/ui'
 
 type BookingOutcome = {
   name: string
+  clientId?: string
   saved: boolean
   error?: string
   email?: { detail: string }
@@ -208,6 +209,7 @@ export default function Book() {
         const data = await response.json().catch(() => ({ saved: false, error: 'Could not read the server response.' }))
         next.push({
           name: stop.name,
+          clientId: stop.clientId,
           saved: Boolean(data.saved) && response.ok,
           error: data.error,
           email: data.email,
@@ -218,13 +220,13 @@ export default function Book() {
       }
     }
     setOutcomes(next)
+    const savedIds = new Set(next.filter((item) => item.saved && item.clientId).map((item) => item.clientId as string))
+    const remaining = stops.filter((stop) => !savedIds.has(stop.clientId))
+    setStops(remaining)
+    setSelectedClients((current) => current.filter((clientId) => !savedIds.has(clientId)))
+    setShowConfirm(remaining.length > 0)
     const allSaved = next.length > 0 && next.every((item) => item.saved)
-    setStatus(allSaved ? 'Appointments saved.' : 'Some appointments were not saved.')
-    if (allSaved) {
-      setShowConfirm(false)
-      setStops([])
-      setSelectedClients([])
-    }
+    setStatus(allSaved ? 'Appointments saved.' : 'Some appointments were not saved. Saved visits were taken off this list so they are not booked again.')
     setSaving(false)
   }
 

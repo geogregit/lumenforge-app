@@ -72,6 +72,7 @@ drop policy if exists visit_notes_delete on public.visit_notes;
 create policy visit_notes_delete on public.visit_notes
   for delete to authenticated
   using (
-    public.has_profile_unlock()
+    author_id = (select auth.uid())
+    and public.has_profile_unlock()
     and (public.is_platform_owner() or public.workspace_role(workspace_id) is not null)
   );

@@ -18,6 +18,12 @@ export function encryptToken(plain: string) {
   return ['v1', iv.toString('base64url'), tag.toString('base64url'), encrypted.toString('base64url')].join('.')
 }
 
+export function isEncryptedToken(stored: string | null | undefined) {
+  if (!stored) return false
+  const [version, ivPart, tagPart, dataPart] = stored.split('.')
+  return version === 'v1' && Boolean(ivPart && tagPart && dataPart)
+}
+
 export function decryptToken(stored: string | null | undefined) {
   if (!stored) return null
   const key = tokenEncryptionKey()

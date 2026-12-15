@@ -30,7 +30,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     raw_text: rawText || finalText,
     final_text: finalText,
     ai_used: aiUsed,
-  }).select('id, visit_date, final_text, ai_used, created_at').single()
+  }).select('id, visit_date, final_text, ai_used, author_id, created_at').single()
   if (error) return NextResponse.json({ error: 'Could not save the note.' }, { status: 400 })
   return NextResponse.json({ note: data })
 }

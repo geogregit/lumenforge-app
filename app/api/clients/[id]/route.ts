@@ -17,7 +17,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     supabase.from('appointments').select('id, visit_date, visit_time').eq('client_id', id).order('visit_date'),
     supabase.from('client_documents').select('id, file_name, created_at').eq('client_id', id).order('created_at', { ascending: false }),
     supabase.from('client_contacts').select('id, channel, status, created_at').eq('client_id', id).order('created_at', { ascending: false }).limit(8),
-    supabase.from('visit_notes').select('id, visit_date, final_text, ai_used, created_at').eq('client_id', id).order('visit_date', { ascending: false }),
+    supabase.from('visit_notes').select('id, visit_date, final_text, ai_used, author_id, created_at').eq('client_id', id).order('visit_date', { ascending: false }),
   ])
   let contacts = contactQuery.data || []
   if (contactQuery.error) {
@@ -33,6 +33,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     documents: documents || [],
     contacts,
     notes,
+    viewerId: user.id,
     unlocksUntil: unlock?.expires_at,
   })
 }

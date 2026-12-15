@@ -8,6 +8,7 @@ export type VisitNote = {
   visit_date: string
   final_text: string
   ai_used: boolean
+  author_id?: string
   created_at: string
 }
 
@@ -27,11 +28,13 @@ async function rewriteOnServer(clientId: string, draft: string, useDocuments: bo
 export default function VisitNotes({
   clientId,
   notes,
+  viewerId,
   onSaved,
   rewriteNote,
 }: {
   clientId: string
   notes: VisitNote[]
+  viewerId?: string
   onSaved: () => void
   rewriteNote?: (draft: string, useDocuments: boolean) => Promise<RewriteResult>
 }) {
@@ -42,6 +45,8 @@ export default function VisitNotes({
   const [review, setReview] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState('')
+  const [editingId, setEditingId] = useState('')
+  const [editText, setEditText] = useState('')
 
   async function rewrite() {
     if (!draft.trim()) {
@@ -91,10 +96,46 @@ export default function VisitNotes({
     onSaved()
   }
 
+  async function saveEdit(noteId: string) {
+    setBusy('edit')
+    setNotice('')
+    const response = await fetch(`/api/clients/${clientId}/notes/${noteId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ finalText: editText.trim() }),
+    })
+    const data = await response.json().catch(() => ({}))
+    setBusy('')
+    if (!response.ok) {
+      setNotice(data.error || 'Could not save the note.')
+      return
+    }
+    setEditingId('')
+    setEditText('')
+    setNotice('Note saved.')
+    onSaved()
+  }
+
+  async function remove(noteId: string) {
+    if (!confirm('Delete this note?')) return
+    setBusy('delete')
+    setNotice('')
+    const response = await fetch(`/api/clients/${clientId}/notes/${noteId}`, { method: 'DELETE' })
+    const data = await response.json().catch(() => ({}))
+    setBusy('')
+    if (!response.ok) {
+      setNotice(data.error || 'Could not delete the note.')
+      return
+    }
+    setNotice('Note deleted.')
+    onSaved()
+  }
+
   return (
     <section id="visit-notes" className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h2 className="font-serif text-xl font-semibold text-ink">Visit notes</h2>
-      <p className="mt-1 text-sm text-stone-600">Write what happened, then save it. A rewrite is only a suggestion until you accept it.</p>
+        <p className="mt-1 text-sm text-stone-600">Write what happened, then save it. A rewrite is only a suggestion until you accept it.</p>
+        <p className="mt-2 text-sm text-stone-600">Rewrite sends this note to an outside AI service so it can match your writing. Nothing is saved until you accept a suggestion.</p>
       <div className="mt-4 space-y-3">
         <TextField label="Visit date" type="date" value={visitDate} onChange={(event) => setVisitDate(event.target.value)} />
         <TextArea id="visit-note-draft" label="Note" value={draft} onChange={(event) => setDraft(event.target.value)} rows={5} placeholder="What did you cover on this visit?" />
@@ -131,12 +172,33 @@ export default function VisitNotes({
           </EmptyState>
         ) : (
           <ul className="space-y-3">
-            {notes.map((note) => (
-              <li key={note.id} className="rounded-xl border border-stone-200 p-3">
-                <p className="text-sm font-medium text-ink">{note.visit_date}{note.ai_used ? ' · rewritten, then saved' : ''}</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">{note.final_text}</p>
-              </li>
-            ))}
+            {notes.map((note) => {
+              const mine = Boolean(viewerId && note.author_id === viewerId)
+              return (
+                <li key={note.id} className="rounded-xl border border-stone-200 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-medium text-ink">{note.visit_date}{note.ai_used ? ' · rewritten, then saved' : ''}</p>
+                    {mine && editingId !== note.id && (
+                      <div className="flex gap-3 text-sm">
+                        <button type="button" className="text-brand" onClick={() => { setEditingId(note.id); setEditText(note.final_text) }}>Edit</button>
+                        <button type="button" className="text-red-600" onClick={() => remove(note.id)} disabled={busy !== ''}>Delete</button>
+                      </div>
+                    )}
+                  </div>
+                  {editingId === note.id ? (
+                    <div className="mt-2 space-y-2">
+                      <TextArea aria-label="Edit note" rows={4} value={editText} onChange={(event) => setEditText(event.target.value)} />
+                      <div className="flex gap-2">
+                        <Button type="button" onClick={() => saveEdit(note.id)} disabled={busy !== '' || !editText.trim()}>{busy === 'edit' ? 'Saving…' : 'Save'}</Button>
+                        <Button type="button" variant="secondary" onClick={() => setEditingId('')}>Cancel</Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">{note.final_text}</p>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

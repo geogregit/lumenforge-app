@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/access'
 import { bookAppointment, bookingAccessError, parseConfirmation } from '@/lib/booking'
 import { logClientContact } from '@/lib/contact-log'
 import { outlookStatus, sendMailAsUser } from '@/lib/outlook-mailbox'
+import { sendSms, smsCredentials } from '@/lib/sms'
 import { createAdminSupabase } from '@/lib/supabase-server'
 
 export async function POST(request: Request) {
@@ -68,6 +69,14 @@ export async function POST(request: Request) {
         },
       }
     },
+    texting: async () => ({
+      configured: smsCredentials().configured,
+      send: async (to: string, textBody: string) => {
+        const sent = await sendSms(to, textBody)
+        if (!sent.ok) return { ok: false as const, error: sent.error }
+        return { ok: true as const }
+      },
+    }),
     log: async (entry) => {
       const db = admin ?? supabase
       await logClientContact(db, {

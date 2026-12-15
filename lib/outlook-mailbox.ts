@@ -1,6 +1,6 @@
 import { sendOutlookMail } from '@/lib/microsoft-oauth'
 import { createAdminSupabase } from '@/lib/supabase-server'
-import { decryptToken, encryptToken } from '@/lib/token-crypto'
+import { decryptToken, encryptToken, isEncryptedToken } from '@/lib/token-crypto'
 
 export async function outlookStatus(userId: string) {
   const admin = createAdminSupabase()
@@ -10,7 +10,7 @@ export async function outlookStatus(userId: string) {
     .select('account_email, access_token')
     .eq('user_id', userId)
     .maybeSingle()
-  if (error || !data?.access_token) return { configured: true, connected: false, email: null as string | null }
+  if (error || !data || !isEncryptedToken(data.access_token)) return { configured: true, connected: false, email: null as string | null }
   return { configured: true, connected: true, email: (data.account_email as string | null) || null }
 }
 
@@ -56,7 +56,7 @@ export async function sendMailAsUser(userId: string, message: { to: string; subj
     .select('account_email, access_token, refresh_token, expires_at')
     .eq('user_id', userId)
     .maybeSingle()
-  if (!data?.access_token) return { ok: false as const, error: 'Outlook is not connected, so this email was not sent.' }
+  if (!data || !isEncryptedToken(data.access_token)) return { ok: false as const, error: 'Outlook is not connected, so this email was not sent.' }
   const accessToken = decryptToken(data.access_token)
   const refreshToken = decryptToken(data.refresh_token)
   if (!accessToken) return { ok: false as const, error: 'Outlook needs to be connected again before email can send.' }

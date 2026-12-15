@@ -173,7 +173,7 @@ export default function FirstRun({ children }: { children: ReactNode }) {
             ? 'Add people one at a time with the form, or bring in a list or a document with import.'
             : guideStep === 1
               ? 'You can store files here, or keep them in a system you already use.'
-              : 'Email can send from your own Outlook mailbox. Texts open the messaging app on your phone.'
+              : 'Email can send from your own Outlook mailbox. When texting is set up, a text can go out with that email. Otherwise a text opens the messaging app on your phone.'
         }
         onDismiss={() => {
           if (!guideCompleted) void save({ guideStatus: 'skipped' })
