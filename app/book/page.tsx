@@ -2,7 +2,18 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useWorkspace } from '@/components/WorkspaceProvider'
+import { EmptyState, buttonClass } from '@/components/ui'
+
+type BookingOutcome = {
+  name: string
+  clientId?: string
+  saved: boolean
+  error?: string
+  email?: { detail: string }
+  text?: { detail: string; href?: string }
+}
 
 export default function Book() {
   const [clients, setClients] = useState<any[]>([])
@@ -16,6 +27,8 @@ export default function Book() {
   const [stops, setStops] = useState<any[]>([])
   const [officeAddress, setOfficeAddress] = useState('')
   const [showConfirm, setShowConfirm] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [outcomes, setOutcomes] = useState<BookingOutcome[]>([])
   const supabase = createClient()
   const { workspace } = useWorkspace()
 
@@ -61,6 +74,7 @@ export default function Book() {
 
   async function checkAvailability(selectedDate: string) {
     try {
+      // Shared calendar check. The body is only the date, so it is not limited to one business.
       const res = await fetch('https://lumenforge-prod.app.n8n.cloud/webhook/bab90c6e-d5b9-49b2-8271-ca3029af1eee', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -171,36 +185,49 @@ export default function Book() {
   }
 
   async function confirmSchedule() {
-    setStatus('Scheduling appointments...')
-    try {
-      // Send each appointment to your booking webhook
-      for (const stop of stops) {
-        await fetch('https://lumenforge-prod.app.n8n.cloud/webhook/ed413225-6b24-4ccf-8f52-b1f2db33e41b', {
+    if (!workspace?.id) {
+      setStatus('Choose a business first.')
+      return
+    }
+    setSaving(true)
+    setStatus('Saving appointments…')
+    const next: BookingOutcome[] = []
+    for (const stop of stops) {
+      try {
+        const response = await fetch('/api/appointments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            workspaceId: workspace.id,
             clientId: stop.clientId,
             date,
             time: stop.rawTime,
-            confirmation
-          })
+            timeLabel: stop.appointmentTime,
+            confirmation,
+          }),
         })
-        if (workspace?.id && stop.clientId) {
-          await supabase.from('appointments').insert({
-            workspace_id: workspace.id,
-            client_id: stop.clientId,
-            visit_date: date,
-            visit_time: stop.rawTime,
-          })
-        }
+        const data = await response.json().catch(() => ({ saved: false, error: 'Could not read the server response.' }))
+        next.push({
+          name: stop.name,
+          clientId: stop.clientId,
+          saved: Boolean(data.saved) && response.ok,
+          error: data.error,
+          email: data.email,
+          text: data.text,
+        })
+      } catch {
+        next.push({ name: stop.name, saved: false, error: 'Could not reach the server. This appointment was not saved.' })
       }
-      setStatus('Appointments scheduled successfully')
-      setShowConfirm(false)
-      setStops([])
-      setSelectedClients([])
-    } catch (err) {
-      setStatus('Failed to schedule. Try again.')
     }
+    setOutcomes(next)
+    const savedIds = new Set(next.filter((item) => item.saved && item.clientId).map((item) => item.clientId as string))
+    const remaining = stops.filter((stop) => !savedIds.has(stop.clientId))
+    setStops(remaining)
+    setSelectedClients((current) => current.filter((clientId) => !savedIds.has(clientId)))
+    setShowConfirm(remaining.length > 0)
+    const allSaved = next.length > 0 && next.every((item) => item.saved)
+    setStatus(allSaved ? 'Appointments saved.' : 'Some appointments were not saved. Saved visits were taken off this list so they are not booked again.')
+    setSaving(false)
   }
 
   function addMinutes(timeStr: string, mins: number) {
@@ -239,7 +266,16 @@ export default function Book() {
             />
 
             <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
-              {filteredClients.length === 0 ? (
+              {clients.length === 0 ? (
+                <EmptyState action={(
+                  <>
+                    <Link href="/clients/add" className={buttonClass()}>Add client</Link>
+                    {workspace?.modules.includes('import') && <Link href="/clients/import" className={buttonClass('secondary')}>Import a list</Link>}
+                  </>
+                )}>
+                  No clients yet. Add your first client or import a list.
+                </EmptyState>
+              ) : filteredClients.length === 0 ? (
                 <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
               ) : (
                 filteredClients.map(client => {
@@ -355,11 +391,30 @@ export default function Book() {
             {showConfirm && (
               <button
                 onClick={confirmSchedule}
-                className="w-full mt-6 bg-brand text-brand-foreground hover:opacity-90 font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-sm transition"
+                disabled={saving}
+                className="w-full mt-6 bg-brand text-brand-foreground hover:opacity-90 disabled:opacity-50 font-medium py-3 px-4 rounded-xl shadow-md hover:shadow-sm transition"
               >
-                Confirm & Schedule Appointments
+                {saving ? 'Saving…' : 'Confirm & Schedule Appointments'}
               </button>
             )}
+          </div>
+        )}
+
+        {outcomes.length > 0 && (
+          <div className="mt-6 space-y-3">
+            {outcomes.map((item, index) => (
+              <div key={`${item.name}-${index}`} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm shadow-sm">
+                <p className="font-medium text-ink">{item.name}</p>
+                <p className={item.saved ? 'text-brand' : 'text-red-700'}>{item.saved ? 'Appointment saved.' : (item.error || 'Not saved.')}</p>
+                {item.email && <p className="text-stone-600">Email: {item.email.detail}</p>}
+                {item.text && (
+                  <p className="text-stone-600">
+                    Text: {item.text.detail}{' '}
+                    {item.text.href && <a className="font-medium text-brand" href={item.text.href}>Open in your messages app</a>}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         )}
       </div>

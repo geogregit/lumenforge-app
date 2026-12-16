@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AddAppDialog from '@/components/AddAppDialog'
 import AppIcon from '@/components/AppIcon'
 import { useWorkspace, type WorkspaceApp, type WorkspaceCategory } from '@/components/WorkspaceProvider'
-import { Button, Chip, Modal, Page, PageHeader, buttonClass } from '@/components/ui'
+import { Button, Chip, EmptyState, Modal, Page, PageHeader, buttonClass } from '@/components/ui'
 
 function domainOf(href: string) {
   try {
@@ -82,6 +82,19 @@ export default function QuickLinks() {
   const [pending, setPending] = useState<WorkspaceApp | null>(null)
   const [running, setRunning] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [quickLink, setQuickLink] = useState<{ label: string; url: string } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/onboarding')
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled || !data.ready || data.documentChoice !== 'own' || !data.quickLinkUrl) return
+        setQuickLink({ label: data.quickLinkLabel || 'Your files', url: data.quickLinkUrl })
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [workspace?.id])
   const query = search.trim().toLowerCase()
   const canAdd = Boolean(workspace && (workspace.role === 'admin' || isPlatformOwner))
 
@@ -164,7 +177,23 @@ export default function QuickLinks() {
         {notice && <p className="sticky top-4 z-20 rounded-xl border border-brand/20 bg-white px-4 py-3 text-sm text-ink shadow-md">{notice}</p>}
       </div>
 
-      {visible.length === 0 ? (
+      {quickLink && !apps.some((app) => app.href === quickLink.url) && (
+        <a href={quickLink.url} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <span>
+            <span className="block font-semibold text-ink">{quickLink.label}</span>
+            <span className="mt-1 block text-sm text-stone-600">Your file system, kept outside this app.</span>
+          </span>
+          <span className="text-sm font-medium text-brand">Open</span>
+        </a>
+      )}
+
+      {apps.length === 0 ? (
+        <div className="mt-10">
+          <EmptyState action={canAdd ? <Button type="button" onClick={() => setAdding(true)}>Add app</Button> : undefined}>
+            {canAdd ? 'No apps yet. Add a website or tool you already use.' : 'No apps yet. An admin can add the tools your team uses.'}
+          </EmptyState>
+        </div>
+      ) : visible.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">
           No apps match that search.
         </p>

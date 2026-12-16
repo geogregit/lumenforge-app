@@ -2,6 +2,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { NextResponse } from 'next/server'
 import { currentUser } from '@/lib/access'
+import { docxText, pdfText } from '@/lib/document-text'
 import { extractClientsFromText } from '@/lib/import-clients'
 
 export async function POST(request: Request) {
@@ -38,22 +39,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'No text was found. If this is a scanned PDF, upload a photo of the page instead.' }, { status: 400 })
   }
   return NextResponse.json({ clients: extractClientsFromText(text), textPreview: text.slice(0, 1500) })
-}
-
-async function docxText(bytes: Uint8Array) {
-  const JSZip = (await import('jszip')).default
-  const zip = await JSZip.loadAsync(bytes)
-  const xml = await zip.file('word/document.xml')?.async('string')
-  if (!xml) throw new Error('That Word file has no readable text.')
-  return xml.replace(/<w:p[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+\n/g, '\n')
-}
-
-async function pdfText(bytes: Uint8Array) {
-  const { extractText, getDocumentProxy } = await import('unpdf')
-  const pdf = await getDocumentProxy(bytes)
-  const result = await extractText(pdf, { mergePages: true })
-  const text = Array.isArray(result.text) ? result.text.join('\n') : result.text
-  return text || ''
 }
 
 async function imageText(bytes: Uint8Array) {

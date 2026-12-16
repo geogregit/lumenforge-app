@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import { formatClientAddress } from '@/lib/address'
-import { Button, Card, Modal, Page, PageHeader, TextField, buttonClass } from '@/components/ui'
+import { Button, Card, EmptyState, Modal, Page, PageHeader, TextField, buttonClass } from '@/components/ui'
 
 export default function Clients() {
   const [clients, setClients] = useState<any[]>([])
@@ -67,8 +67,22 @@ export default function Clients() {
             <Button type="button" variant="danger" onClick={() => setPendingDelete(client)}>Delete</Button>
           </Card>
         ))}
-        {filtered.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">No clients found.</p>
+        {clients.length === 0 && (
+          <EmptyState action={(
+            <>
+              <Link href="/clients/add" className={buttonClass()}>Add client</Link>
+              {workspace?.modules.includes('import') && (
+                <Link href="/clients/import" className={buttonClass('secondary')}>Import a list</Link>
+              )}
+            </>
+          )}>
+            {workspace?.modules.includes('import')
+              ? 'No clients yet. Add your first client or import a list.'
+              : 'No clients yet. Add your first client.'}
+          </EmptyState>
+        )}
+        {clients.length > 0 && filtered.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">No clients match that search.</p>
         )}
       </div>
 
