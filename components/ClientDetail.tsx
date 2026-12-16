@@ -23,8 +23,6 @@ export default function ClientDetail({ id }: { id: string }) {
   const [notes, setNotes] = useState<VisitNote[]>([])
   const [viewerId, setViewerId] = useState('')
   const [outlook, setOutlook] = useState(false)
-  const [texting, setTexting] = useState(false)
-  const [alsoText, setAlsoText] = useState(true)
   const [composer, setComposer] = useState(false)
   const [subject, setSubject] = useState('A note for you')
   const [message, setMessage] = useState('Hello,\n\n')
@@ -72,10 +70,6 @@ export default function ClientDetail({ id }: { id: string }) {
       .then((response) => response.json())
       .then((data) => setOutlook(Boolean(data.connected)))
       .catch(() => setOutlook(false))
-    fetch('/api/sms')
-      .then((response) => response.json())
-      .then((data) => setTexting(Boolean(data.configured)))
-      .catch(() => setTexting(false))
   }, [locked])
 
   async function unlock(event: React.FormEvent) {
@@ -164,7 +158,7 @@ export default function ClientDetail({ id }: { id: string }) {
     const response = await fetch(`/api/clients/${id}/email`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subject, text: message, alsoText: Boolean(texting && alsoText && client.phone) }),
+      body: JSON.stringify({ subject, text: message }),
     })
     const data = await response.json().catch(() => ({}))
     if (!response.ok) {
@@ -173,8 +167,7 @@ export default function ClientDetail({ id }: { id: string }) {
       return
     }
     setComposer(false)
-    const textNote = data.text?.detail ? ` ${data.text.detail}` : ''
-    setStatus(`${data.from ? `Email sent from ${data.from}.` : 'Email sent.'}${textNote}`)
+    setStatus(data.from ? `Email sent from ${data.from}.` : 'Email sent.')
     await load()
   }
 
@@ -235,21 +228,17 @@ export default function ClientDetail({ id }: { id: string }) {
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 {outlook ? (
-                  <Button type="button" variant="secondary" disabled={!client.email} onClick={() => { setAlsoText(true); setComposer(true) }}>
-                    {texting && client.phone ? 'Send email and text' : 'Send email'}
-                  </Button>
+                  <Button type="button" variant="secondary" disabled={!client.email} onClick={() => setComposer(true)}>Send email</Button>
                 ) : (
                   <Button type="button" variant="secondary" disabled={!client.email} onClick={openMailApp}>Open email</Button>
                 )}
-                {!texting && (
-                  <Button type="button" variant="secondary" disabled={!client.phone} onClick={openTextApp}>Open text on your phone</Button>
-                )}
+                <Button type="button" variant="secondary" disabled={!client.phone} onClick={openTextApp}>Open text on your phone</Button>
               </div>
               <p className="mt-2 text-xs text-stone-500">
-                {texting
-                  ? 'When texting is on, sending an email also texts this client if they have a phone number. The text comes from the texting service.'
-                  : 'Automatic texting is not set up yet. Open text on your phone starts a message there. It is not sent until you send it.'}
-                {outlook ? ' Email sends from your Outlook mailbox after you review it.' : ' Email opens your own mail app until Outlook is connected in Settings.'}
+                {outlook
+                  ? 'Email sends from your Outlook mailbox after you review it. It does not send a text.'
+                  : 'Email opens your own mail app until Outlook is connected in Settings.'}
+                {' '}Open text on your phone starts a message there. It is not sent until you send it.
               </p>
             </>
           )}
@@ -288,8 +277,8 @@ export default function ClientDetail({ id }: { id: string }) {
           <h2 className="font-serif text-xl font-semibold text-ink">Recent messages</h2>
           {contacts.length === 0 ? (
             <div className="mt-4">
-              <EmptyState action={client.email ? <Button type="button" onClick={outlook ? () => { setAlsoText(true); setComposer(true) } : openMailApp}>{outlook ? (texting && client.phone ? 'Send email and text' : 'Send email') : 'Open email'}</Button> : undefined}>
-                No messages yet. Email from here{texting ? ', and a text can go with it.' : ', or open a text on your phone.'}
+              <EmptyState action={client.email ? <Button type="button" onClick={outlook ? () => setComposer(true) : openMailApp}>{outlook ? 'Send email' : 'Open email'}</Button> : undefined}>
+                No messages yet. Email from here, or open a text on your phone.
               </EmptyState>
             </div>
           ) : (
@@ -301,22 +290,14 @@ export default function ClientDetail({ id }: { id: string }) {
           )}
         </section>
         {status && <p className="mt-4 text-sm">{status}</p>}
-        <Modal open={composer} title={texting && alsoText && client.phone ? 'Review email and text' : 'Review email'} description="Email sends from your Outlook mailbox." onDismiss={() => setComposer(false)}>
+        <Modal open={composer} title="Review email" description="This sends from your Outlook mailbox. It does not send a text." onDismiss={() => setComposer(false)}>
           <form onSubmit={sendOutlookEmail} className="space-y-3">
             <TextField label="To" value={client.email || ''} readOnly />
             <TextField label="Subject" value={subject} onChange={(event) => setSubject(event.target.value)} required />
             <TextArea label="Message" value={message} onChange={(event) => setMessage(event.target.value)} rows={6} required />
-            {texting && client.phone ? (
-              <label className="flex items-start gap-2 text-sm text-stone-600">
-                <input type="checkbox" className="mt-1" checked={alsoText} onChange={(event) => setAlsoText(event.target.checked)} />
-                <span>Also send this message as a text. The text comes from the texting service, not your phone.</span>
-              </label>
-            ) : (
-              <p className="text-sm text-stone-600">Automatic texting is not set up yet, so this will not send a text.</p>
-            )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setComposer(false)}>Cancel</Button>
-              <Button type="submit">{texting && alsoText && client.phone ? 'Send email and text' : 'Send from Outlook'}</Button>
+              <Button type="submit">Send from Outlook</Button>
             </div>
           </form>
         </Modal>

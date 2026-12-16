@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { sendSms, smsCredentials, toE164, TEXTING_OFF } from '../lib/sms.ts'
 import { isEncryptedToken } from '../lib/token-crypto.ts'
 
@@ -64,6 +66,12 @@ test('a text is sent only when the provider accepts it', async () => {
     delete process.env.TWILIO_AUTH_TOKEN
     delete process.env.TWILIO_FROM_NUMBER
   }
+})
+
+test('sending an email from a client profile does not send a text', () => {
+  const source = readFileSync(fileURLToPath(new URL('../app/api/clients/[id]/email/route.ts', import.meta.url)), 'utf8')
+  assert.equal(source.includes('sendSms'), false)
+  assert.equal(source.includes('alsoText'), false)
 })
 
 test('a plaintext mailbox token is not treated as encrypted', () => {

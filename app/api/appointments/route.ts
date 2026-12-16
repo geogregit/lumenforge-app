@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   const { supabase, user } = await currentUser()
   const { data: profile } = user
-    ? await supabase.from('profiles').select('is_platform_owner').eq('id', user.id).maybeSingle()
+    ? await supabase.from('profiles').select('is_platform_owner, full_name').eq('id', user.id).maybeSingle()
     : { data: null }
   const { data: member } = user
     ? await supabase.from('workspace_members').select('role').eq('workspace_id', workspaceId).eq('user_id', user.id).maybeSingle()
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
   if (accessError) return NextResponse.json({ saved: false, error: accessError.error }, { status: accessError.status })
   if (!user || !client) return NextResponse.json({ saved: false, error: 'Client not found.' }, { status: 404 })
 
+  const { data: workspace } = await supabase.from('workspaces').select('name').eq('id', workspaceId).maybeSingle()
   const admin = createAdminSupabase()
   const result = await bookAppointment({
     client: {
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
       email: client.email,
       phone: client.phone,
     },
+    businessName: workspace?.name || '',
+    senderName: profile?.full_name || '',
     date,
     timeLabel: String(body.timeLabel || time),
     confirmation,

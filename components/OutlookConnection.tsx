@@ -103,8 +103,8 @@ function TextingStatus() {
   return (
     <p className="mt-2 text-sm text-stone-600">
       {configured
-        ? 'Automatic texting is on. Those texts come from the texting service, not your phone.'
-        : 'Automatic texting is not set up yet. A text opens your phone’s messaging app and is not sent until you send it there.'}
+        ? 'Appointment confirmation texts are on. They come from the texting service, not your phone.'
+        : 'Automatic appointment texts are not set up yet. A confirmation opens your phone’s messaging app and is not sent until you send it there.'}
     </p>
   )
 }

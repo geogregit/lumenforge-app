@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bookAppointment, bookingAccessError } from '../lib/booking.ts'
+import { bookAppointment, bookingAccessError, confirmationCopy, confirmationText } from '../lib/booking.ts'
 import { sendOutlookMail } from '../lib/microsoft-oauth.ts'
 
 const client = { name: 'Ada', email: 'ada@example.com', phone: '555-0100' }
@@ -179,32 +179,86 @@ test('a text the provider rejects is not reported as sent', async () => {
   assert.deepEqual(logs, [{ channel: 'sms', status: 'failed' }])
 })
 
-test('a sent confirmation email also texts when texting is configured', async () => {
-  let texts = 0
+test('a sent confirmation email also texts the visit confirmation', async () => {
+  let emailBody = ''
+  let textBody = ''
   const result = await bookAppointment({
-    client,
-    date: '2026-12-16',
-    timeLabel: '9:00 AM',
+    client: { name: 'George', email: 'george@example.com', phone: '555-0100' },
+    businessName: 'Northside Counseling',
+    senderName: 'Jane Smith',
+    date: 'March 3',
+    timeLabel: '2:00 PM',
     confirmation: 'email',
   }, {
     insert: async () => ({ id: 'appt-7' }),
     outlook: async () => ({
       connected: true,
       from: 'counselor@example.com',
-      send: async () => ({ ok: true as const }),
+      send: async (message) => {
+        emailBody = message.body
+        return { ok: true as const }
+      },
     }),
     texting: async () => ({
       configured: true,
-      send: async () => {
-        texts += 1
+      send: async (_to, body) => {
+        textBody = body
         return { ok: true as const }
       },
     }),
     log: async () => {},
   })
+  const greeting = 'Hello George, this confirms your visit on March 3 at 2:00 PM.'
   assert.equal(result.email?.status, 'sent')
+  assert.equal(emailBody, greeting)
+  assert.equal(textBody, `Northside Counseling, Jane Smith: ${greeting}`)
   assert.equal(result.text?.status, 'sent')
-  assert.equal(texts, 1)
+})
+
+test('the confirmation text starts with the business and the sender', () => {
+  assert.equal(
+    confirmationText({
+      businessName: 'Northside Counseling',
+      senderName: 'Jane Smith',
+      clientName: 'George',
+      date: 'March 3',
+      timeLabel: '2:00 PM',
+    }),
+    'Northside Counseling, Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM.',
+  )
+})
+
+test('the confirmation text keeps whichever name is present', () => {
+  const visit = { clientName: 'George', date: 'March 3', timeLabel: '2:00 PM' }
+  const greeting = confirmationCopy('George', 'March 3', '2:00 PM')
+  assert.equal(
+    confirmationText({ ...visit, businessName: 'Northside Counseling', senderName: ' ' }),
+    `Northside Counseling: ${greeting}`,
+  )
+  assert.equal(
+    confirmationText({ ...visit, businessName: '', senderName: 'Jane Smith' }),
+    `Jane Smith: ${greeting}`,
+  )
+})
+
+test('the phone fallback uses the same confirmation prefix', async () => {
+  const result = await bookAppointment({
+    client: { name: 'George', email: 'george@example.com', phone: '555-0100' },
+    businessName: '',
+    senderName: 'Jane Smith',
+    date: 'March 3',
+    timeLabel: '2:00 PM',
+    confirmation: 'sms',
+  }, {
+    insert: async () => ({ id: 'appt-8' }),
+    outlook: async () => {
+      throw new Error('Outlook should not be asked for a text')
+    },
+    log: async () => {},
+  })
+  const body = decodeURIComponent((result.text?.href || '').split('body=')[1] || '')
+  assert.equal(body, 'Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM.')
+  assert.equal(result.text?.status, 'ready')
 })
 
 test('email and text failures stay separate after the appointment is saved', async () => {

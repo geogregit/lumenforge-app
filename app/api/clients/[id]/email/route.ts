@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { unlockedClient } from '@/lib/client-gate'
 import { logClientContact } from '@/lib/contact-log'
 import { sendMailAsUser } from '@/lib/outlook-mailbox'
-import { sendSms, smsCredentials, TEXTING_OFF } from '@/lib/sms'
 import { createAdminSupabase } from '@/lib/supabase-server'
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -18,11 +17,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const to = String(client.email || '').trim()
   if (!to) return NextResponse.json({ error: 'This client has no email address.' }, { status: 400 })
 
-  const alsoText = body.alsoText !== false
   const sent = await sendMailAsUser(user.id, { to, subject, body: text })
   const admin = createAdminSupabase()
-  const db = admin ?? supabase
-  await logClientContact(db, {
+  await logClientContact(admin ?? supabase, {
     workspace_id: client.workspace_id,
     client_id: id,
     user_id: user.id,
@@ -30,28 +27,5 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     status: sent.ok ? 'sent' : 'failed',
   })
   if (!sent.ok) return NextResponse.json({ ok: false, status: 'failed', error: sent.error }, { status: 502 })
-
-  let textResult: { status: 'sent' | 'failed' | 'skipped'; detail: string } = {
-    status: 'skipped',
-    detail: 'No text was sent with this email.',
-  }
-  const phone = String(client.phone || '').trim()
-  if (alsoText && phone) {
-    if (!smsCredentials().configured) {
-      textResult = { status: 'skipped', detail: TEXTING_OFF }
-    } else {
-      const sms = await sendSms(phone, text)
-      textResult = sms.ok
-        ? { status: 'sent', detail: 'Text sent.' }
-        : { status: 'failed', detail: sms.error || 'The text was not sent.' }
-      await logClientContact(db, {
-        workspace_id: client.workspace_id,
-        client_id: id,
-        user_id: user.id,
-        channel: 'sms',
-        status: sms.ok ? 'sent' : 'failed',
-      })
-    }
-  }
-  return NextResponse.json({ ok: true, status: 'sent', from: sent.from, text: textResult })
+  return NextResponse.json({ ok: true, status: 'sent', from: sent.from })
 }

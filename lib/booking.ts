@@ -39,6 +39,22 @@ export function confirmationCopy(name: string, date: string, timeLabel: string) 
   return `Hello ${who}, this confirms your visit on ${date} at ${timeLabel}.`
 }
 
+export function confirmationText(input: {
+  businessName?: string
+  senderName?: string
+  clientName: string
+  date: string
+  timeLabel: string
+}) {
+  const greeting = confirmationCopy(input.clientName, input.date, input.timeLabel)
+  const business = input.businessName?.trim() || ''
+  const sender = input.senderName?.trim() || ''
+  if (business && sender) return `${business}, ${sender}: ${greeting}`
+  if (business) return `${business}: ${greeting}`
+  if (sender) return `${sender}: ${greeting}`
+  return greeting
+}
+
 export function smsHref(phone: string, body: string) {
   const address = phone.trim().replace(/[^\d+]/g, '')
   return `sms:${address}?&body=${encodeURIComponent(body)}`
@@ -47,6 +63,8 @@ export function smsHref(phone: string, body: string) {
 export async function bookAppointment(
   input: {
     client: { name: string; email: string | null; phone: string | null }
+    businessName?: string
+    senderName?: string
     date: string
     timeLabel: string
     confirmation: Confirmation
@@ -69,7 +87,14 @@ export async function bookAppointment(
   const result: BookResult = { saved: true, appointmentId: inserted.id }
   const wantsEmail = input.confirmation === 'email' || input.confirmation === 'both'
   const wantsText = input.confirmation === 'sms' || input.confirmation === 'both'
-  const message = confirmationCopy(input.client.name, input.date, input.timeLabel)
+  const emailMessage = confirmationCopy(input.client.name, input.date, input.timeLabel)
+  const textMessage = confirmationText({
+    businessName: input.businessName,
+    senderName: input.senderName,
+    clientName: input.client.name,
+    date: input.date,
+    timeLabel: input.timeLabel,
+  })
   const subject = `Visit on ${input.date}`
 
   async function record(entry: { channel: 'email' | 'sms'; status: 'sent' | 'failed' | 'opened' }) {
@@ -91,7 +116,7 @@ export async function bookAppointment(
         result.email = { status: 'failed', detail: 'Outlook is not connected, so this email was not sent.' }
         await record({ channel: 'email', status: 'failed' })
       } else {
-        const sent = await outlook.send({ to: email, subject, body: message })
+        const sent = await outlook.send({ to: email, subject, body: emailMessage })
         if (sent.ok) {
           const from = outlook.from || 'your Outlook mailbox'
           result.email = { status: 'sent', detail: `Sent from ${from}.` }
@@ -120,12 +145,12 @@ export async function bookAppointment(
       result.text = {
         status: 'ready',
         detail: 'Automatic texting is not set up yet. This opens your phone’s messaging app. Not sent until you send it there.',
-        href: smsHref(phone, message),
+        href: smsHref(phone, textMessage),
       }
       await record({ channel: 'sms', status: 'opened' })
       return
     }
-    const sent = await texting.send(phone, message)
+    const sent = await texting.send(phone, textMessage)
     if (sent.ok) {
       result.text = { status: 'sent', detail: 'Text sent.' }
       await record({ channel: 'sms', status: 'sent' })
