@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bookAppointment, bookingAccessError, confirmationCopy, confirmationText } from '../lib/booking.ts'
+import { bookAppointment, bookingAccessError, confirmationCopy, confirmationText, SMS_OPT_OUT_NOTICE } from '../lib/booking.ts'
 import { sendOutlookMail } from '../lib/microsoft-oauth.ts'
 
 const client = { name: 'Ada', email: 'ada@example.com', phone: '555-0100' }
@@ -211,7 +211,7 @@ test('a sent confirmation email also texts the visit confirmation', async () => 
   const greeting = 'Hello George, this confirms your visit on March 3 at 2:00 PM.'
   assert.equal(result.email?.status, 'sent')
   assert.equal(emailBody, greeting)
-  assert.equal(textBody, `Northside Counseling, Jane Smith: ${greeting}`)
+  assert.equal(textBody, `Northside Counseling, Jane Smith: ${greeting} ${SMS_OPT_OUT_NOTICE}`)
   assert.equal(result.text?.status, 'sent')
 })
 
@@ -224,7 +224,7 @@ test('the confirmation text starts with the business and the sender', () => {
       date: 'March 3',
       timeLabel: '2:00 PM',
     }),
-    'Northside Counseling, Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM.',
+    `Northside Counseling, Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM. ${SMS_OPT_OUT_NOTICE}`,
   )
 })
 
@@ -233,11 +233,11 @@ test('the confirmation text keeps whichever name is present', () => {
   const greeting = confirmationCopy('George', 'March 3', '2:00 PM')
   assert.equal(
     confirmationText({ ...visit, businessName: 'Northside Counseling', senderName: ' ' }),
-    `Northside Counseling: ${greeting}`,
+    `Northside Counseling: ${greeting} ${SMS_OPT_OUT_NOTICE}`,
   )
   assert.equal(
     confirmationText({ ...visit, businessName: '', senderName: 'Jane Smith' }),
-    `Jane Smith: ${greeting}`,
+    `Jane Smith: ${greeting} ${SMS_OPT_OUT_NOTICE}`,
   )
 })
 
@@ -257,7 +257,7 @@ test('the phone fallback uses the same confirmation prefix', async () => {
     log: async () => {},
   })
   const body = decodeURIComponent((result.text?.href || '').split('body=')[1] || '')
-  assert.equal(body, 'Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM.')
+  assert.equal(body, `Jane Smith: Hello George, this confirms your visit on March 3 at 2:00 PM. ${SMS_OPT_OUT_NOTICE}`)
   assert.equal(result.text?.status, 'ready')
 })
 

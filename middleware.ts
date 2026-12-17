@@ -1,8 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isLegalPublicPath, isPublicPath } from './lib/public-routes'
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request })
+  if (isLegalPublicPath(request.nextUrl.pathname)) {
+    return NextResponse.next({ request })
+  }
+
+  const response = NextResponse.next({ request })
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,13 +31,13 @@ export async function middleware(request: NextRequest) {
   } catch {
     const login = new URL('/login', request.url)
     login.searchParams.set('error', 'unreachable')
-    if (!request.nextUrl.pathname.startsWith('/login')) {
+    if (!isPublicPath(request.nextUrl.pathname)) {
       return NextResponse.redirect(login)
     }
     return response
   }
 
-  if (!user && !request.nextUrl.pathname.startsWith('/login')) {
+  if (!user && !isPublicPath(request.nextUrl.pathname)) {
     const login = new URL('/login', request.url)
     login.searchParams.set('next', request.nextUrl.pathname)
     return NextResponse.redirect(login)

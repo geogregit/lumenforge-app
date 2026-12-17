@@ -39,6 +39,9 @@ export function confirmationCopy(name: string, date: string, timeLabel: string) 
   return `Hello ${who}, this confirms your visit on ${date} at ${timeLabel}.`
 }
 
+/** Included in every client-facing appointment text. The platform name is not part of this notice. */
+export const SMS_OPT_OUT_NOTICE = 'Reply STOP to opt out. Reply HELP for help.'
+
 export function confirmationText(input: {
   businessName?: string
   senderName?: string
@@ -49,10 +52,21 @@ export function confirmationText(input: {
   const greeting = confirmationCopy(input.clientName, input.date, input.timeLabel)
   const business = input.businessName?.trim() || ''
   const sender = input.senderName?.trim() || ''
-  if (business && sender) return `${business}, ${sender}: ${greeting}`
-  if (business) return `${business}: ${greeting}`
-  if (sender) return `${sender}: ${greeting}`
-  return greeting
+  let opening = greeting
+  if (business && sender) opening = `${business}, ${sender}: ${greeting}`
+  else if (business) opening = `${business}: ${greeting}`
+  else if (sender) opening = `${sender}: ${greeting}`
+  return `${opening} ${SMS_OPT_OUT_NOTICE}`
+}
+
+/** Example of the text a client receives. The business name is the service provider, not the platform. */
+export function sampleAppointmentConfirmation() {
+  return confirmationText({
+    businessName: 'Example Wellness Studio',
+    clientName: 'Jordan',
+    date: 'March 12',
+    timeLabel: '2:00 PM',
+  })
 }
 
 export function smsHref(phone: string, body: string) {

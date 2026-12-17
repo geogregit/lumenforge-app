@@ -8,10 +8,11 @@ import NavIcon from '@/components/NavIcon'
 import FirstRun, { useOnboarding } from '@/components/FirstRun'
 import SessionTimeout from '@/components/SessionTimeout'
 import { WorkspaceProvider, useWorkspace } from '@/components/WorkspaceProvider'
+import { isPublicPath } from '@/lib/public-routes'
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname === '/login') return <>{children}</>
+  if (isPublicPath(pathname)) return <>{children}</>
   return (
     <WorkspaceProvider>
       <FirstRun>

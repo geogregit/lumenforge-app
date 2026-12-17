@@ -31,6 +31,8 @@ export const business = {
   name: 'ALLAYABODE',
   shortName: 'AA',
   legalName: 'Allay Abode LLC',
+  siteUrl: 'https://www.allayabode.com',
+  contactEmail: 'contact@allayabode.com',
   tagline: 'The work apps your team uses, in one place.',
   logo: {
     onDark: '/logo-on-dark.png',
