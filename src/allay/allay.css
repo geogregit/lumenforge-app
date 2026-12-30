@@ -260,6 +260,10 @@ button.allay-core-orb:focus-visible {
     left: calc(50% - min(82vw, 56vh) / 2);
   }
   .allay-greeting { bottom: 124px; font-size: 15px; }
+  .allay-greeting:not(.is-history-open) {
+    max-height: max(72px, calc(100dvh - 34% - min(82vw, 56vh) / 2 - 124px - 20px));
+    overflow-y: auto;
+  }
   .allay-backup-note {
     top: 52px;
     width: min(280px, calc(100% - 32px));
@@ -318,7 +322,14 @@ button.allay-core-orb:focus-visible {
     letter-spacing: 0.04em;
   }
   .allay-greeting { bottom: 132px; }
+  .allay-greeting:not(.is-history-open) {
+    max-height: max(72px, calc(100dvh - 34% - min(82vw, 56vh) / 2 - 132px - 20px));
+    overflow-y: auto;
+  }
   body:has(.allay-panel-enable) .allay-greeting { bottom: 252px; }
+  body:has(.allay-panel-enable) .allay-greeting:not(.is-history-open) {
+    max-height: max(64px, calc(100dvh - 34% - min(82vw, 56vh) / 2 - 252px - 20px));
+  }
   .allay-history {
     bottom: 248px;
     max-height: min(24vh, 160px);

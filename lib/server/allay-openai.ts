@@ -1,10 +1,10 @@
-import { SPEECH_MIME, SPEECH_MODEL, SPEECH_VOICE, speechBody } from '@/lib/allayVoice'
+import { SPEECH_MIME, SPEECH_MODEL, SPEECH_VOICE, speechSession } from '@/lib/allayVoice'
 
 const CHAT_URL = 'https://api.openai.com/v1/chat/completions'
-const SPEECH_URL = 'https://api.openai.com/v1/audio/speech'
 
-export const TEXT_MODEL = 'gpt-4o-mini'
-export { SPEECH_MIME, SPEECH_MODEL, SPEECH_VOICE, speechBody }
+export const TEXT_MODEL = 'gpt-6-luna'
+export { SPEECH_MIME, SPEECH_MODEL, SPEECH_VOICE, speechSession }
+export { synthesize } from '@/lib/server/allay-tts'
 
 type FetchLike = typeof fetch
 
@@ -24,6 +24,7 @@ export async function chatReply(system: string, user: string, timeoutMs = 20_000
     headers: { authorization: `Bearer ${key()}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: TEXT_MODEL,
+      reasoning_effort: 'none',
       temperature: 0.4,
       messages: [
         { role: 'system', content: system },
@@ -37,27 +38,3 @@ export async function chatReply(system: string, user: string, timeoutMs = 20_000
   return (payload.choices?.[0]?.message?.content ?? '').trim()
 }
 
-export async function synthesize(text: string, language = 'English', fetchImpl: FetchLike = fetch): Promise<ArrayBuffer> {
-  let last = 'tts_unavailable'
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const response = await fetchImpl(SPEECH_URL, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${key()}`, 'content-type': 'application/json' },
-        body: JSON.stringify(speechBody(text, language)),
-        signal: AbortSignal.timeout(30_000),
-      })
-      if (!response.ok) {
-        last = 'tts_unavailable'
-      } else {
-        const bytes = Buffer.from(await response.arrayBuffer())
-        if (bytes.length >= 16) return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-        last = 'tts_unavailable'
-      }
-    } catch (error) {
-      last = error instanceof Error ? error.message : 'tts_unavailable'
-    }
-    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 280 * (attempt + 1)))
-  }
-  throw new Error(last)
-}

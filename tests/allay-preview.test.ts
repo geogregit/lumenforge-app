@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { allowPaid, isCrossSite, rejectCrossSite, resetAllayRateLimitForTests } from '../lib/server/allay-guard.ts'
+import { idleShouldEnd } from '../src/allay/conversation.ts'
 
 const root = join(import.meta.dirname, '..')
 
@@ -73,6 +74,26 @@ test('phone layout keeps the orb in the corner and does not narrow the body', ()
   assert.match(css, /left: calc\(100% - 132px\)/)
   assert.match(css, /width: 120px/)
   assert.match(css, /height: 120px/)
+})
+
+test('the inactivity timer pauses while Allay is speaking', () => {
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  assert.equal(idleShouldEnd(0, 40_000, true), false)
+  assert.equal(idleShouldEnd(0, 40_000, false), true)
+  assert.equal(idleShouldEnd(20_000, 40_000, false), false)
+  assert.match(overlay, /idleShouldEnd\(lastActivity\.current, Date\.now\(\), speakingRef\.current, idleMs\)/)
+  assert.match(overlay, /function finishSpeaking\(\)/)
+  assert.match(overlay, /touchActivity\(\)/)
+})
+
+test('a long phone reply stays below the orb', () => {
+  const css = readFileSync(join(root, 'src/allay/allay.css'), 'utf8')
+  assert.match(css, /\.allay-greeting:not\(\.is-history-open\)/)
+  assert.match(css, /34% - min\(82vw, 56vh\) \/ 2/)
+  assert.match(css, /overflow-y: auto/)
+  assert.match(css, /top: max\(8px, env\(safe-area-inset-top\)\)/)
+  assert.match(css, /width: 56px/)
+  assert.match(css, /height: 56px/)
 })
 
 test('open history hides the duplicate reply caption', () => {

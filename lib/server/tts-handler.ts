@@ -37,7 +37,14 @@ export async function handleTtsRequest(
         'cache-control': 'private, max-age=86400',
       },
     })
-  } catch {
+  } catch (error) {
+    const details = error && typeof error === 'object' ? error as { status?: unknown; code?: unknown; message?: unknown } : {}
+    const message = typeof details.message === 'string' ? details.message : 'tts_unavailable'
+    console.warn('[Allay speech] /api/tts failed', {
+      status: typeof details.status === 'number' ? details.status : 502,
+      code: typeof details.code === 'string' ? details.code : 'tts_unavailable',
+      message: message.replace(/sk-[A-Za-z0-9_-]+/g, '[redacted]').replace(/Bearer\s+\S+/gi, 'Bearer [redacted]').slice(0, 400),
+    })
     return Response.json({ error: 'unavailable' }, { status: 502 })
   }
 }
