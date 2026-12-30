@@ -23,9 +23,9 @@ export default function AppEditor() {
   const [message, setMessage] = useState('')
   const [categoryName, setCategoryName] = useState('')
 
-  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
+  if (loading) return <p className="p-8 text-[#8ba7c7]">Loading…</p>
   if (!workspace || workspace.role !== 'admin') {
-    return <p className="p-8 text-stone-600">Only a business admin can edit apps.</p>
+    return <p className="p-8 text-[#8ba7c7]">Only a business admin can edit apps.</p>
   }
   const current = workspace
 
@@ -85,9 +85,9 @@ export default function AppEditor() {
   return (
     <Page width="max-w-5xl">
       <PageHeader title="Edit apps" description="Change, reorder, or remove the apps on the dashboard. To add one, use Add app on the dashboard." />
-      {message && <p className="mt-4 rounded-xl bg-white px-4 py-3 text-sm shadow-sm">{message}</p>}
+      {message && <p className="mt-4 rounded-xl bg-[rgba(8,18,34,0.82)] px-4 py-3 text-sm shadow-sm">{message}</p>}
 
-      <form onSubmit={save} className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-2">
+      <form onSubmit={save} className="mt-6 grid gap-3 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-5 sm:grid-cols-2">
         <input className={inputClass} placeholder="Name" aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input className={inputClass} placeholder="Short description" aria-label="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <input className={`${inputClass} sm:col-span-2`} placeholder="https://… or /book" aria-label="Address" value={form.href} onChange={(e) => setForm({ ...form, href: e.target.value })} />
@@ -118,10 +118,10 @@ export default function AppEditor() {
 
       <ul className="mt-8 space-y-3">
         {ordered.map((app, index) => (
-          <li key={app.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+          <li key={app.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-4">
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">{app.name}</p>
-              <p className="text-sm text-stone-500">{app.kind === 'action' ? 'Action' : app.href}{app.has_webhook ? ' · automation saved' : ''}</p>
+              <p className="text-sm text-[#8ba7c7]">{app.kind === 'action' ? 'Action' : app.href}{app.has_webhook ? ' · automation saved' : ''}</p>
             </div>
             <button type="button" className="text-sm" onClick={() => move(app, -1)} disabled={index === 0}>Up</button>
             <button type="button" className="text-sm" onClick={() => move(app, 1)} disabled={index === ordered.length - 1}>Down</button>
@@ -136,7 +136,7 @@ export default function AppEditor() {
               kind: app.kind,
               webhookUrl: '',
             })}>Edit</button>
-            <button type="button" className="text-sm text-red-700" onClick={() => remove(app)}>Remove</button>
+            <button type="button" className="text-sm text-red-300" onClick={() => remove(app)}>Remove</button>
           </li>
         ))}
       </ul>

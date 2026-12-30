@@ -196,11 +196,11 @@ export default function FirstRun({ children }: { children: ReactNode }) {
               <Button type="button" variant={documentChoice === 'own' ? 'primary' : 'secondary'} onClick={() => { setDocumentChoice('own'); void save({ documentChoice: 'own' }) }}>Use my own files</Button>
             </div>
             {documentChoice === 'app' && (
-              <p className="text-sm text-stone-600">Open a client and use Document center to upload. Files stay with that client, and the profile asks for your password before it opens.</p>
+              <p className="text-sm text-[#8ba7c7]">Open a client and use Document center to upload. Files stay with that client, and the profile asks for your password before it opens.</p>
             )}
             {documentChoice === 'own' && (
               <div className="space-y-3">
-                <p className="text-sm text-stone-600">Keep basic client details here, and keep the files in your own system. You can still schedule, write notes, and message from the app.</p>
+                <p className="text-sm text-[#8ba7c7]">Keep basic client details here, and keep the files in your own system. You can still schedule, write notes, and message from the app.</p>
                 <TextField label="Name" value={linkLabel} onChange={(event) => setLinkLabel(event.target.value)} placeholder="Client files" />
                 <TextField label="Web address" value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} placeholder="https://" />
                 <div className="flex flex-wrap gap-2">
@@ -216,8 +216,8 @@ export default function FirstRun({ children }: { children: ReactNode }) {
                     <Button type="button" onClick={() => setAddingApp(true)}>Add it as an app</Button>
                   )}
                 </div>
-                {!canAddApp && <p className="text-sm text-stone-600">A quick link is just for you. An admin can also add it as an app for the whole team.</p>}
-                {linkMessage && <p className="text-sm text-stone-600" role="status">{linkMessage}</p>}
+                {!canAddApp && <p className="text-sm text-[#8ba7c7]">A quick link is just for you. An admin can also add it as an app for the whole team.</p>}
+                {linkMessage && <p className="text-sm text-[#8ba7c7]" role="status">{linkMessage}</p>}
               </div>
             )}
           </div>
@@ -262,10 +262,10 @@ export function TourPanel({
   const item = TOUR_STEPS[step]
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] p-4 md:left-64">
-      <div className="mx-auto max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
+      <div className="mx-auto max-w-lg rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-xl">
         <p className="text-sm font-medium text-brand">Step {step + 1} of {TOUR_STEPS.length}</p>
-        <h2 className="mt-1 font-serif text-2xl text-ink">{item.title}</h2>
-        <p className="mt-2 text-sm text-stone-600">{item.body}</p>
+        <h2 className="mt-1 font-sans text-2xl text-ink">{item.title}</h2>
+        <p className="mt-2 text-sm text-[#8ba7c7]">{item.body}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
           {step > 0 && <Button type="button" variant="ghost" onClick={onBack}>Back</Button>}

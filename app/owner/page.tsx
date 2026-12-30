@@ -40,7 +40,7 @@ export default function OwnerPanel() {
     if (isPlatformOwner) load()
   }, [isPlatformOwner])
 
-  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
+  if (loading) return <p className="p-8 text-[#8ba7c7]">Loading…</p>
   if (!isPlatformOwner) return <p className="p-8">This page is for the platform owner.</p>
 
   async function createBusiness(event: React.FormEvent) {
@@ -94,11 +94,11 @@ export default function OwnerPanel() {
 
       <form onSubmit={createBusiness} className="mt-6">
         <Card className="grid gap-3 sm:grid-cols-2">
-          <h2 className="font-serif text-xl text-ink sm:col-span-2">Add a workspace</h2>
+          <h2 className="font-sans text-xl text-ink sm:col-span-2">Add a workspace</h2>
           <TextField placeholder="Business name" aria-label="Business name" value={name} onChange={(e) => setName(e.target.value)} required />
           <TextField placeholder="First admin email" aria-label="First admin email" type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} />
           <Button className="sm:w-fit" type="submit">Add workspace</Button>
-          {message && <p className="text-sm text-stone-700 sm:col-span-2">{message}</p>}
+          {message && <p className="text-sm text-[#8ba7c7] sm:col-span-2">{message}</p>}
         </Card>
       </form>
 
@@ -109,7 +109,7 @@ export default function OwnerPanel() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-medium text-ink">{workspace.name}</p>
-                  <p className="text-sm text-stone-500">{workspace.slug}</p>
+                  <p className="text-sm text-[#8ba7c7]">{workspace.slug}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" variant="secondary" onClick={() => setSelected(workspace.id)}>Tailor</Button>
@@ -136,7 +136,7 @@ export default function OwnerPanel() {
                     {MODULES.map(([key, label]) => {
                       const enabled = workspace.workspace_modules?.some((item) => item.module_key === key && item.enabled) || false
                       return (
-                        <label key={key} className="flex items-center justify-between rounded-xl border border-stone-200 px-3 py-2 text-sm text-ink">
+                        <label key={key} className="flex items-center justify-between rounded-xl border border-[rgba(56,189,248,0.28)] px-3 py-2 text-sm text-ink">
                           {label}
                           <input type="checkbox" checked={enabled} onChange={(e) => toggle(workspace.id, key, e.target.checked)} />
                         </label>

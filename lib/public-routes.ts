@@ -1,5 +1,14 @@
 const LEGAL_PATHS = ['/privacy', '/terms', '/sms-consent']
 
+const ALLAY_PUBLIC_PATHS = [
+  '/api/health',
+  '/api/tts',
+  '/api/allay/help',
+  '/api/realtime/session',
+  '/api/realtime/call',
+  '/allay-wake-worklet.js',
+]
+
 function normalizePathname(pathname: string) {
   const path = pathname.split('?')[0] || '/'
   if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1)
@@ -11,8 +20,18 @@ export function isLegalPublicPath(pathname: string) {
   return LEGAL_PATHS.includes(normalizePathname(pathname))
 }
 
+/** Health is public so a host can see whether the OpenAI voice key is set. */
+export function isHealthPath(pathname: string) {
+  return normalizePathname(pathname) === '/api/health'
+}
+
+/** Allay voice, hearing, help, and the wake worklet stay reachable when signed out. */
+export function isAllayPublicPath(pathname: string) {
+  return ALLAY_PUBLIC_PATHS.includes(normalizePathname(pathname))
+}
+
 /** Routes that render for a signed-out visitor. Login stays public, including its subpaths. */
 export function isPublicPath(pathname: string) {
   const path = normalizePathname(pathname)
-  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path)
+  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path) || isAllayPublicPath(path)
 }

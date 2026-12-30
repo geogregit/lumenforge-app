@@ -62,8 +62,8 @@ export default function OutlookConnection({ returnPath = '/settings' }: { return
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-ink">Outlook</h2>
-      <p className="mt-1 text-sm text-stone-600">
+      <h2 className="font-sans text-xl text-ink">Outlook</h2>
+      <p className="mt-1 text-sm text-[#8ba7c7]">
         Connect the mailbox you want email to come from.
       </p>
       <TextingStatus />
@@ -75,12 +75,12 @@ export default function OutlookConnection({ returnPath = '/settings' }: { return
           </>
         ) : (
           <>
-            <p className="text-sm text-stone-600">Not connected.</p>
+            <p className="text-sm text-[#8ba7c7]">Not connected.</p>
             <a className={buttonClass()} href={`/api/auth/microsoft/start?next=${returnPath}`}>Connect Outlook</a>
           </>
         )}
       </div>
-      {(localMessage || message) && <p className="mt-3 text-sm text-stone-600" role="status">{localMessage || message}</p>}
+      {(localMessage || message) && <p className="mt-3 text-sm text-[#8ba7c7]" role="status">{localMessage || message}</p>}
     </div>
   )
 }
@@ -101,7 +101,7 @@ function TextingStatus() {
   }, [])
   if (configured === null) return null
   return (
-    <p className="mt-2 text-sm text-stone-600">
+    <p className="mt-2 text-sm text-[#8ba7c7]">
       {configured
         ? 'Appointment confirmation texts are on. They come from the texting service, not your phone.'
         : 'Automatic appointment texts are not set up yet. A confirmation opens your phone’s messaging app and is not sent until you send it there.'}

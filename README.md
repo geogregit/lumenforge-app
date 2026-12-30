@@ -27,6 +27,8 @@ SUPABASE_SERVICE_ROLE_KEY=<service role key from supabase start>
 
 The service role key must stay on the server. Do not put it in the browser or in `config/business.ts`.
 
+Allay voice needs `OPENAI_API_KEY` on the server. The key is never sent to the browser. Without it, Allay still shows text help and `/api/health` reports `openaiVoice: false`.
+
 Apply the database and the local demo data:
 
 ```bash

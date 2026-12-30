@@ -59,10 +59,10 @@ export default function Clients() {
           <Card key={client.ID} className="flex items-start gap-3 p-4">
             <Link href={`/clients/${client.ID}`} className="min-w-0 flex-1">
               <div className="font-medium text-ink">{client.name}</div>
-              <div className="text-sm text-stone-600">
+              <div className="text-sm text-[#8ba7c7]">
                 {client.email} {client.phone && `• ${client.phone}`}
               </div>
-              {formatClientAddress(client) && <div className="mt-1 text-sm text-stone-500">{formatClientAddress(client)}</div>}
+              {formatClientAddress(client) && <div className="mt-1 text-sm text-[#8ba7c7]">{formatClientAddress(client)}</div>}
             </Link>
             <Button type="button" variant="danger" onClick={() => setPendingDelete(client)}>Delete</Button>
           </Card>
@@ -82,7 +82,7 @@ export default function Clients() {
           </EmptyState>
         )}
         {clients.length > 0 && filtered.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">No clients match that search.</p>
+          <p className="rounded-2xl border border-dashed border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-6 py-10 text-center text-[#8ba7c7]">No clients match that search.</p>
         )}
       </div>
 

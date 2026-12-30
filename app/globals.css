@@ -1,11 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #1f4b3a;
-  --brand-foreground: #f8f5f0;
-  --accent: #c4a574;
-  --canvas: #f4f1eb;
-  --ink: #1c1917;
+  --paper: #040811;
+  --card: rgba(8, 18, 34, 0.82);
+  --brand: #22d3ee;
+  --brand-foreground: #040811;
+  --accent: #7dd3fc;
+  --canvas: #040811;
+  --ink: #e6f4ff;
+  --muted: #8ba7c7;
+  --line: rgba(56, 189, 248, 0.28);
+  --cyan: #22d3ee;
+  --cyan-soft: rgba(34, 211, 238, 0.14);
+  --glow: 0 0 18px rgba(34, 211, 238, 0.28);
+  --font-sans: var(--font-figtree), "Avenir Next", "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, Menlo, monospace;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -14,12 +24,93 @@
   --color-accent: var(--accent);
   --color-canvas: var(--canvas);
   --color-ink: var(--ink);
-  --font-sans: var(--font-source-serif), Georgia, "Times New Roman", serif;
-  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --color-muted: var(--muted);
+  --font-sans: var(--font-figtree), "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: var(--font-figtree), "Avenir Next", "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--canvas);
+  min-height: 100dvh;
   color: var(--ink);
-  font-family: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  background-color: #040811;
+  background-image:
+    radial-gradient(900px 480px at 50% -8%, rgba(34, 211, 238, 0.16), transparent 58%),
+    linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+  background-size: auto, 46px 46px, 46px 46px;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+h1, h2, h3 {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Restyle leftover light-theme utility classes without changing page behavior. */
+.bg-white,
+.bg-stone-50,
+.bg-canvas {
+  background-color: var(--card) !important;
+}
+
+.text-ink { color: var(--ink) !important; }
+.text-brand { color: var(--cyan) !important; }
+.text-brand-foreground { color: var(--ink) !important; }
+.text-stone-400,
+.text-stone-500,
+.text-stone-600,
+.text-stone-700 {
+  color: var(--muted) !important;
+}
+
+.border-stone-200,
+.border-stone-300,
+.border-white\/15,
+.decoration-stone-300 {
+  border-color: var(--line) !important;
+}
+
+.placeholder\:text-stone-400::placeholder {
+  color: rgba(139, 167, 199, 0.78);
+}
+
+.shadow-sm,
+.shadow-md,
+.shadow-xl {
+  box-shadow: var(--glow) !important;
+}
+
+.font-serif { font-family: var(--font-sans) !important; }
+
+.hover\:bg-white\/10:hover,
+.hover\:bg-red-50:hover {
+  background-color: var(--cyan-soft) !important;
+}
+
+.bg-brand\/10 { background-color: var(--cyan-soft) !important; }
+.ring-brand\/20 { --tw-ring-color: rgba(34, 211, 238, 0.2); }
+
+input, select, textarea {
+  background-color: #07101f;
+  color: var(--ink);
+  border-color: var(--line);
 }

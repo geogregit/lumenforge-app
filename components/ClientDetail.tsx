@@ -171,18 +171,18 @@ export default function ClientDetail({ id }: { id: string }) {
     await load()
   }
 
-  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
+  if (loading) return <p className="p-8 text-[#8ba7c7]">Loading…</p>
 
   if (locked) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
-        <h1 className="font-serif text-3xl text-ink">Profile locked</h1>
-        <p className="mt-2 text-sm text-stone-600">Enter your password to view this client. It stays open for 10 minutes, then locks again.</p>
-        <form onSubmit={unlock} className="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <h1 className="font-sans text-3xl text-ink">Profile locked</h1>
+        <p className="mt-2 text-sm text-[#8ba7c7]">Enter your password to view this client. It stays open for 10 minutes, then locks again.</p>
+        <form onSubmit={unlock} className="mt-6 space-y-3 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className={inputClass} required />
           {needsCode && <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Authenticator code" className={inputClass} inputMode="numeric" />}
           <button className="w-full rounded-lg bg-brand p-3 text-brand-foreground" type="submit">Unlock profile</button>
-          {status && <p className="text-sm text-stone-600">{status}</p>}
+          {status && <p className="text-sm text-[#8ba7c7]">{status}</p>}
         </form>
         <Link href="/clients" className="mt-4 inline-block text-sm text-brand">Back to clients</Link>
       </div>
@@ -201,27 +201,27 @@ export default function ClientDetail({ id }: { id: string }) {
     <div className="py-6">
       <div className="max-w-2xl mx-auto px-4">
         <Link href="/clients" className="mb-6 inline-block text-sm text-brand">← Back to clients</Link>
-        <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
           {editing ? (
             <form onSubmit={updateClient} className="space-y-4">
-              <h1 className="font-serif text-2xl font-semibold text-ink">Edit client</h1>
+              <h1 className="font-sans text-2xl font-semibold text-ink">Edit client</h1>
               <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} aria-label="Name" required />
               <input value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} aria-label="Email" />
               <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} aria-label="Phone" />
               <input value={address} onChange={(e) => setAddress(e.target.value)} className={inputClass} aria-label="Address" />
               <button className="rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground" type="submit">Save</button>
-              <button type="button" className="ml-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm text-ink" onClick={() => setEditing(false)}>Cancel</button>
+              <button type="button" className="ml-2 rounded-lg border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-4 py-2 text-sm text-ink" onClick={() => setEditing(false)}>Cancel</button>
             </form>
           ) : (
             <>
               <div className="flex items-start justify-between gap-3">
-                <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink">{client.name}</h1>
+                <h1 className="font-sans text-3xl font-semibold tracking-tight text-ink">{client.name}</h1>
                 <div className="flex gap-3 text-sm">
                   <button type="button" className="text-brand" onClick={() => setEditing(true)}>Edit</button>
                   <button type="button" className="text-red-600" onClick={deleteClient}>Delete</button>
                 </div>
               </div>
-              <div className="mt-4 space-y-2 text-sm text-stone-700">
+              <div className="mt-4 space-y-2 text-sm text-[#8ba7c7]">
                 <p><span className="font-medium">Email:</span> {client.email || 'Missing'}</p>
                 <p><span className="font-medium">Phone:</span> {client.phone || 'Missing'}</p>
                 <p><span className="font-medium">Address:</span> {formatClientAddress(client) || '—'}</p>
@@ -234,7 +234,7 @@ export default function ClientDetail({ id }: { id: string }) {
                 )}
                 <Button type="button" variant="secondary" disabled={!client.phone} onClick={openTextApp}>Open text on your phone</Button>
               </div>
-              <p className="mt-2 text-xs text-stone-500">
+              <p className="mt-2 text-xs text-[#8ba7c7]">
                 {outlook
                   ? 'Email sends from your Outlook mailbox after you review it. It does not send a text.'
                   : 'Email opens your own mail app until Outlook is connected in Settings.'}
@@ -244,8 +244,8 @@ export default function ClientDetail({ id }: { id: string }) {
           )}
         </div>
 
-        <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <h2 className="font-serif text-xl font-semibold text-ink">Document center</h2>
+        <section className="mb-6 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
+          <h2 className="font-sans text-xl font-semibold text-ink">Document center</h2>
           <form onSubmit={upload} className="mt-3 flex flex-wrap items-center gap-2">
             <input name="file" type="file" className="text-sm" />
             <button className="rounded-lg bg-brand px-3 py-2 text-sm text-brand-foreground" type="submit">Upload</button>
@@ -273,8 +273,8 @@ export default function ClientDetail({ id }: { id: string }) {
         <VisitList title="Future visits" visits={upcoming} empty="No upcoming visits yet. Schedule the next one." actionHref="/book" actionLabel="Schedule" />
         <VisitList title="Past visits" visits={past} empty="No past visits yet. A visit shows up here after the day has passed." actionHref="#visit-notes" actionLabel="Write a note" />
 
-        <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <h2 className="font-serif text-xl font-semibold text-ink">Recent messages</h2>
+        <section className="mt-6 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
+          <h2 className="font-sans text-xl font-semibold text-ink">Recent messages</h2>
           {contacts.length === 0 ? (
             <div className="mt-4">
               <EmptyState action={client.email ? <Button type="button" onClick={outlook ? () => setComposer(true) : openMailApp}>{outlook ? 'Send email' : 'Open email'}</Button> : undefined}>
@@ -282,7 +282,7 @@ export default function ClientDetail({ id }: { id: string }) {
               </EmptyState>
             </div>
           ) : (
-            <ul className="mt-3 space-y-1 text-sm text-stone-600">
+            <ul className="mt-3 space-y-1 text-sm text-[#8ba7c7]">
               {contacts.map((item) => (
                 <li key={item.id}>{contactLabel(item)} · {new Date(item.created_at).toLocaleString()}</li>
               ))}
@@ -315,14 +315,14 @@ function contactLabel(item: Contact) {
 
 function VisitList({ title, visits, empty, actionHref, actionLabel }: { title: string; visits: Visit[]; empty: string; actionHref: string; actionLabel: string }) {
   return (
-    <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 font-serif text-xl font-semibold text-ink">{title}</h2>
+    <section className="mb-6 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
+      <h2 className="mb-4 font-sans text-xl font-semibold text-ink">{title}</h2>
       {visits.length === 0 ? (
         <EmptyState action={<Link href={actionHref} className={buttonClass()}>{actionLabel}</Link>}>
           {empty}
         </EmptyState>
       ) : (
-        <ul className="space-y-2 text-sm text-stone-700">
+        <ul className="space-y-2 text-sm text-[#8ba7c7]">
           {visits.map((visit) => (
             <li key={visit.id}>{visit.visit_date}{visit.visit_time ? ` at ${visit.visit_time}` : ''}</li>
           ))}

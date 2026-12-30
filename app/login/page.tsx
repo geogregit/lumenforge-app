@@ -10,10 +10,10 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
       </div>
-      <footer className="pb-2 text-center text-sm text-stone-600">
-        <Link href="/privacy" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">Privacy Policy</Link>
-        <span className="px-2 text-stone-400" aria-hidden="true">·</span>
-        <Link href="/terms" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">Terms</Link>
+      <footer className="pb-2 text-center text-sm text-[#8ba7c7]">
+        <Link href="/privacy" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Privacy Policy</Link>
+        <span className="px-2 text-[#8ba7c7]" aria-hidden="true">·</span>
+        <Link href="/terms" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Terms</Link>
       </footer>
     </div>
   )

@@ -132,14 +132,14 @@ export default function VisitNotes({
   }
 
   return (
-    <section id="visit-notes" className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h2 className="font-serif text-xl font-semibold text-ink">Visit notes</h2>
-        <p className="mt-1 text-sm text-stone-600">Write what happened, then save it. A rewrite is only a suggestion until you accept it.</p>
-        <p className="mt-2 text-sm text-stone-600">Rewrite sends this note to an outside AI service so it can match your writing. Nothing is saved until you accept a suggestion.</p>
+    <section id="visit-notes" className="mb-6 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
+      <h2 className="font-sans text-xl font-semibold text-ink">Visit notes</h2>
+        <p className="mt-1 text-sm text-[#8ba7c7]">Write what happened, then save it. A rewrite is only a suggestion until you accept it.</p>
+        <p className="mt-2 text-sm text-[#8ba7c7]">Rewrite sends this note to an outside AI service so it can match your writing. Nothing is saved until you accept a suggestion.</p>
       <div className="mt-4 space-y-3">
         <TextField label="Visit date" type="date" value={visitDate} onChange={(event) => setVisitDate(event.target.value)} />
         <TextArea id="visit-note-draft" label="Note" value={draft} onChange={(event) => setDraft(event.target.value)} rows={5} placeholder="What did you cover on this visit?" />
-        <label className="flex items-start gap-2 text-sm text-stone-600">
+        <label className="flex items-start gap-2 text-sm text-[#8ba7c7]">
           <input type="checkbox" className="mt-1" checked={useDocuments} onChange={(event) => setUseDocuments(event.target.checked)} />
           <span>Also use Word or PDF files I uploaded for this client as style examples. Only my files are used, and nothing is saved until I accept it.</span>
         </label>
@@ -153,8 +153,8 @@ export default function VisitNotes({
 
       {review !== null && (
         <div className="mt-4 rounded-xl border border-brand/20 bg-canvas p-4">
-          <h3 className="font-serif text-lg text-ink">Suggested rewrite</h3>
-          <p className="mt-1 text-sm text-stone-600">Edit it if you want. It is not saved until you use it.</p>
+          <h3 className="font-sans text-lg text-ink">Suggested rewrite</h3>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Edit it if you want. It is not saved until you use it.</p>
           <TextArea aria-label="Suggested rewrite" className="mt-3" rows={6} value={review} onChange={(event) => setReview(event.target.value)} />
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="button" onClick={() => save(review.trim(), true)} disabled={busy !== '' || !review.trim()}>{busy === 'save' ? 'Saving…' : 'Use this note'}</Button>
@@ -163,7 +163,7 @@ export default function VisitNotes({
         </div>
       )}
 
-      {notice && <p className="mt-3 text-sm text-stone-600" role="status">{notice}</p>}
+      {notice && <p className="mt-3 text-sm text-[#8ba7c7]" role="status">{notice}</p>}
 
       <div className="mt-6">
         {notes.length === 0 ? (
@@ -175,7 +175,7 @@ export default function VisitNotes({
             {notes.map((note) => {
               const mine = Boolean(viewerId && note.author_id === viewerId)
               return (
-                <li key={note.id} className="rounded-xl border border-stone-200 p-3">
+                <li key={note.id} className="rounded-xl border border-[rgba(56,189,248,0.28)] p-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-medium text-ink">{note.visit_date}{note.ai_used ? ' · rewritten, then saved' : ''}</p>
                     {mine && editingId !== note.id && (
@@ -194,7 +194,7 @@ export default function VisitNotes({
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">{note.final_text}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-[#8ba7c7]">{note.final_text}</p>
                   )}
                 </li>
               )

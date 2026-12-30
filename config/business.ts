@@ -3,7 +3,7 @@
  *
  * - Links that start with http open in a new browser tab.
  * - Links that start with / stay inside this app.
- * - logo.onDark is the mark on dark backgrounds (the sidebar). logo.onLight is the mark on light backgrounds (sign-in).
+ * - logo.mark is George's white Allay mark. logo.onDark and logo.onLight use that same mark.
  * - Leave a logo path empty to show the business name as a text wordmark.
  * - If a logo image fails to load, the wordmark is shown instead.
  * - icon is one of: mail, calendar, chat, users, folder, calculator, kanban,
@@ -35,16 +35,17 @@ export const business = {
   contactEmail: 'contact@allayabode.com',
   tagline: 'The work apps your team uses, in one place.',
   logo: {
-    onDark: '/logo-on-dark.png',
-    onLight: '/logo-on-light.png',
+    mark: '/allay-logo-white-48.png',
+    onDark: '/allay-logo-white.png',
+    onLight: '/allay-logo-white.png',
     alt: 'ALLAYABODE',
   },
   colors: {
-    brand: '#1F4B3A',
-    brandForeground: '#F8F5F0',
-    accent: '#C4A574',
-    canvas: '#F4F1EB',
-    ink: '#1C1917',
+    brand: '#22d3ee',
+    brandForeground: '#040811',
+    accent: '#7dd3fc',
+    canvas: '#040811',
+    ink: '#e6f4ff',
   },
   categories: [
     {

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttr
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export const inputClass = 'w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-ink shadow-sm outline-none placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/20'
+export const inputClass = 'w-full rounded-xl border border-[rgba(56,189,248,0.28)] bg-[#07101f] px-4 py-3 text-ink shadow-sm outline-none placeholder:text-[#8ba7c7] focus:border-brand focus:ring-2 focus:ring-brand/20'
 export const labelClass = 'block text-sm font-medium text-ink'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -12,9 +12,9 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export function buttonClass(variant: ButtonVariant = 'primary', className = '') {
   const variants: Record<ButtonVariant, string> = {
     primary: 'bg-brand text-brand-foreground hover:opacity-90',
-    secondary: 'border border-stone-300 bg-white text-ink hover:border-brand/40',
-    ghost: 'text-stone-600 hover:text-ink',
-    danger: 'text-red-700 hover:bg-red-50',
+    secondary: 'border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink hover:border-brand/40',
+    ghost: 'text-[#8ba7c7] hover:text-ink',
+    danger: 'text-red-300 hover:bg-red-950/40',
   }
   return `inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`
 }
@@ -69,8 +69,8 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
     <div className="flex flex-wrap items-end justify-between gap-4">
       <header className="max-w-2xl">
         {eyebrow && <p className="text-sm font-medium tracking-wide text-brand">{eyebrow}</p>}
-        <h1 className={`font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl ${eyebrow ? 'mt-1' : ''}`}>{title}</h1>
-        {description && <p className="mt-2 text-base text-stone-600">{description}</p>}
+        <h1 className={`font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl ${eyebrow ? 'mt-1' : ''}`}>{title}</h1>
+        {description && <p className="mt-2 text-base text-[#8ba7c7]">{description}</p>}
       </header>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -78,13 +78,13 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-stone-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-5 shadow-sm ${className}`}>{children}</div>
 }
 
 export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center">
-      <p className="text-stone-600">{children}</p>
+    <div className="rounded-2xl border border-dashed border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-6 py-10 text-center">
+      <p className="text-[#8ba7c7]">{children}</p>
       {action && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
   )
@@ -97,7 +97,7 @@ export function Chip({ active, onClick, children }: { active?: boolean; onClick?
       onClick={onClick}
       aria-pressed={active}
       className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${
-        active ? 'bg-brand text-brand-foreground' : 'border border-stone-300 bg-white text-stone-700 hover:border-brand/40'
+        active ? 'bg-brand text-brand-foreground' : 'border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-[#8ba7c7] hover:border-brand/40'
       }`}
     >
       {children}
@@ -185,7 +185,7 @@ export function Modal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={() => dismissRef.current()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040811]/70 p-4" onMouseDown={() => dismissRef.current()}>
       <div
         ref={panelRef}
         role="dialog"
@@ -193,11 +193,11 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`max-h-[min(42rem,calc(100vh-2rem))] w-full overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl outline-none ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+        className={`max-h-[min(42rem,calc(100vh-2rem))] w-full overflow-y-auto rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.94)] p-6 shadow-xl outline-none ${wide ? 'max-w-2xl' : 'max-w-md'}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 id={titleId} className="font-serif text-2xl text-ink">{title}</h2>
-        {description && <p id={descriptionId} className="mt-2 text-sm text-stone-600">{description}</p>}
+        <h2 id={titleId} className="font-sans text-2xl text-ink">{title}</h2>
+        {description && <p id={descriptionId} className="mt-2 text-sm text-[#8ba7c7]">{description}</p>}
         <div className="mt-4">{children}</div>
       </div>
     </div>
