@@ -10,6 +10,12 @@ export const metadata: Metadata = {
   description: 'How clients opt in to transactional appointment confirmation text messages when they schedule a visit.',
 }
 
+const toc = [
+  { id: 'how-clients-opt-in', title: 'How clients opt in' },
+  { id: 'sms-disclosure', title: 'SMS consent disclosure' },
+  { id: 'sample-appointment-confirmation', title: 'Sample appointment confirmation' },
+]
+
 export default function SmsConsentPage() {
   const sample = sampleAppointmentConfirmation()
 
@@ -17,8 +23,10 @@ export default function SmsConsentPage() {
     <LegalPage
       title="SMS Opt-In & Consent"
       description="How a client agrees to receive transactional appointment confirmation texts when scheduling a visit with their service provider."
+      updated="December 17, 2026."
+      toc={toc}
     >
-      <LegalSection title="How clients opt in">
+      <LegalSection id="how-clients-opt-in" number={1} title="How clients opt in">
         <p>
           <span className="font-medium text-ink">Program. </span>
           {SMS_PROGRAM_DESCRIPTION}
@@ -41,11 +49,11 @@ export default function SmsConsentPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="sms-disclosure" title="SMS consent disclosure" prominent>
+      <LegalSection id="sms-disclosure" number={2} title="SMS consent disclosure">
         <p>
           This is the disclosure given with the opt-in, verbally or on the intake, when the client provides a mobile number for appointment confirmations:
         </p>
-        <div className="rounded-xl border border-brand/30 bg-canvas px-4 py-4 text-ink">
+        <div className="rounded-xl border border-brand/30 bg-[rgba(8,18,34,0.82)] px-4 py-4 text-ink">
           <p>
             By providing your mobile number, you agree to receive text messages for appointment confirmations only. These messages are not marketing or promotional messages. {SMS_FREQUENCY} {SMS_RATES} Reply STOP to opt out. Reply HELP for help.
           </p>
@@ -58,13 +66,13 @@ export default function SmsConsentPage() {
         <p>{SMS_OPT_OUT_HELP}</p>
       </LegalSection>
 
-      <LegalSection title="Sample appointment confirmation">
+      <LegalSection id="sample-appointment-confirmation" number={3} title="Sample appointment confirmation">
         <p>
           A client who opts in receives a confirmation in this form. The name at the start is the service provider’s business name, followed by the visit date and time, then the STOP and HELP notice.
         </p>
-        <figure className="rounded-xl border border-[rgba(56,189,248,0.28)] bg-canvas px-4 py-4">
+        <figure className="rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-4 py-4">
           <figcaption className="text-sm font-medium text-ink">Sample text message</figcaption>
-          <blockquote className="mt-3 rounded-2xl bg-[rgba(8,18,34,0.82)] px-4 py-3 text-base text-ink shadow-sm">{sample}</blockquote>
+          <blockquote className="mt-3 rounded-2xl bg-canvas px-4 py-3 text-base text-ink shadow-sm">{sample}</blockquote>
         </figure>
         <p>
           {SMS_RATES} {SMS_OPT_OUT_HELP} See the{' '}
