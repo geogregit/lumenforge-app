@@ -5,8 +5,9 @@ import { AllayProvider } from '@/src/allay'
 import { SPEECH_VOICE } from '@/lib/allayVoice'
 import { demoAllayHelpReply } from '@/lib/allay-help'
 import { fetchAllaySpeech, loadVoiceMode } from '@/lib/client/voiceMode'
-import { isPublicPath } from '@/lib/public-routes'
-import { useEffect } from 'react'
+import { isHomePath, isPublicPath } from '@/lib/public-routes'
+import { createClient } from '@/lib/supabase'
+import { useEffect, useState } from 'react'
 
 const PAGE_HELP: Record<string, { title: string; summary: string }> = {
   '/': { title: 'Dashboard', summary: 'Apps and shortcuts for this business.' },
@@ -39,10 +40,23 @@ async function synthesizeAllaySpeech(text: string): Promise<string | null> {
 
 export default function Allay() {
   const pathname = usePathname()
+  const [homeSignedIn, setHomeSignedIn] = useState(false)
   useEffect(() => {
     void loadVoiceMode()
   }, [])
-  const signedOut = isPublicPath(pathname) && pathname !== '/api/health'
+  useEffect(() => {
+    if (!isHomePath(pathname)) return
+    let cancelled = false
+    createClient().auth.getUser().then(({ data }) => {
+      if (!cancelled) setHomeSignedIn(Boolean(data.user))
+    }).catch(() => {
+      if (!cancelled) setHomeSignedIn(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [pathname])
+  const signedOut = (isPublicPath(pathname) && pathname !== '/api/health') || (isHomePath(pathname) && !homeSignedIn)
   const context = signedOut
     ? { view: 'signed-out', title: 'ALLAYABODE', summary: 'General app help for a signed-out visitor.' }
     : pageContext(pathname)

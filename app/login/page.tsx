@@ -14,6 +14,8 @@ export default function LoginPage() {
         <Link href="/privacy" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Privacy Policy</Link>
         <span className="px-2 text-[#8ba7c7]" aria-hidden="true">·</span>
         <Link href="/terms" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Terms</Link>
+        <span className="px-2 text-[#8ba7c7]" aria-hidden="true">·</span>
+        <Link href="/sms-consent" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">SMS Opt-In & Consent</Link>
       </footer>
     </div>
   )

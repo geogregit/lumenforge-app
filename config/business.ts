@@ -33,6 +33,8 @@ export const business = {
   legalName: 'Allay Abode LLC',
   siteUrl: 'https://www.allayabode.com',
   contactEmail: 'contact@allayabode.com',
+  contactPhone: '+1 (833) 805-3665',
+  contactPhoneTel: '+18338053665',
   tagline: 'The work apps your team uses, in one place.',
   logo: {
     mark: '/allay-logo-white-48.png',

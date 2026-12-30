@@ -35,3 +35,13 @@ export function isPublicPath(pathname: string) {
   const path = normalizePathname(pathname)
   return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path) || isAllayPublicPath(path)
 }
+
+/** The homepage is the public landing page when signed out, and the dashboard when signed in. */
+export function isHomePath(pathname: string) {
+  return normalizePathname(pathname) === '/'
+}
+
+/** Paths a signed-out visitor may open. `/` is included so the public homepage can render. */
+export function allowsSignedOut(pathname: string) {
+  return isPublicPath(pathname) || isHomePath(pathname)
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isAllayPublicPath, isLegalPublicPath, isPublicPath } from '../lib/public-routes.ts'
+import { allowsSignedOut, isAllayPublicPath, isHomePath, isLegalPublicPath, isPublicPath } from '../lib/public-routes.ts'
 
 test('privacy, terms, and sms consent are public without a sign-in', () => {
   for (const path of ['/privacy', '/terms', '/sms-consent', '/privacy/', '/terms/', '/sms-consent/']) {
@@ -14,6 +14,18 @@ test('nearby paths and the rest of the app stay signed in', () => {
     assert.equal(isLegalPublicPath(path), false, path)
     assert.equal(isPublicPath(path), false, path)
   }
+})
+
+test('the homepage is reachable signed out and still serves the dashboard when signed in', () => {
+  assert.equal(isHomePath('/'), true)
+  assert.equal(isHomePath('/login'), false)
+  assert.equal(allowsSignedOut('/'), true)
+  assert.equal(allowsSignedOut('/clients'), false)
+  assert.equal(allowsSignedOut('/book'), false)
+  assert.equal(allowsSignedOut('/api/sms'), false)
+  assert.equal(allowsSignedOut('/api/me'), false)
+  assert.equal(allowsSignedOut('/login'), true)
+  assert.equal(allowsSignedOut('/privacy'), true)
 })
 
 test('the login page stays public', () => {
