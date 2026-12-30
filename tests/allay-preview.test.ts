@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import { allowPaid, isCrossSite, rejectCrossSite, resetAllayRateLimitForTests } from '../lib/server/allay-guard.ts'
+
+const root = join(import.meta.dirname, '..')
+
+test('Allay paid routes enforce Origin and a per-IP rate limit', () => {
+  resetAllayRateLimitForTests()
+  const same = new Request('http://localhost/api/tts', {
+    method: 'POST',
+    headers: { origin: 'http://localhost', 'sec-fetch-site': 'same-origin', 'x-forwarded-for': '198.51.100.8' },
+  })
+  const cross = new Request('http://localhost/api/realtime/session', {
+    method: 'POST',
+    headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
+  })
+  assert.equal(isCrossSite(same), false)
+  assert.equal(rejectCrossSite(cross)?.status, 403)
+  for (let i = 0; i < 16; i += 1) assert.equal(allowPaid(same, 'realtime'), true)
+  assert.equal(allowPaid(same, 'realtime'), false)
+})
+
+test('Allay does not request speech on page load', () => {
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  const host = readFileSync(join(root, 'components/Allay.tsx'), 'utf8')
+  assert.equal(overlay.includes('void loadVoiceMode().then(() => preloadGreeting())'), false)
+  assert.match(overlay, /void loadVoiceMode\(\);/)
+  assert.match(overlay, /pointerdown/)
+  assert.match(overlay, /if \(!open\) void startConversation\(\)/)
+  assert.equal(host.includes('/api/tts'), false)
+})
+
+test('phone layout keeps the orb in the corner and does not narrow the body', () => {
+  const css = readFileSync(join(root, 'src/allay/allay.css'), 'utf8')
+  assert.equal(css.includes('body:has(.allay-core-orb) {\n    padding-right: 72px;'), false)
+  assert.match(css, /body:has\(\.allay-core-orb\) header/)
+  assert.match(css, /top: max\(8px, env\(safe-area-inset-top\)\)/)
+  assert.match(css, /left: calc\(100% - 64px\)/)
+  assert.match(css, /width: 56px/)
+  assert.match(css, /height: 56px/)
+  assert.match(css, /top: 6px/)
+  assert.match(css, /left: calc\(100% - 132px\)/)
+  assert.match(css, /width: 120px/)
+  assert.match(css, /height: 120px/)
+})

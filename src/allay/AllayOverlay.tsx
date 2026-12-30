@@ -160,7 +160,7 @@ export function AllayOverlay({
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
-    void loadVoiceMode().then(() => preloadGreeting());
+    void loadVoiceMode();
     const syncLesson = () => {
       const live = document.body.dataset.allayLesson === "live";
       setLessonActive(live);
@@ -233,7 +233,6 @@ export function AllayOverlay({
 
   useEffect(() => {
     greetingTried.current = "";
-    void preloadGreeting();
   }, [spokenGreeting]);
 
   function touchActivity() {
@@ -327,6 +326,8 @@ export function AllayOverlay({
         }
       }
     }
+    setNotice((current) => (current === VOICE_READY_NOTICE ? "" : current));
+    setStatus((current) => (current === VOICE_READY_NOTICE ? text : current));
     return "failed";
   }
 
@@ -344,6 +345,7 @@ export function AllayOverlay({
       await loadVoiceMode();
       if (token !== speakToken.current) return;
       setNotice("voice unavailable");
+      setStatus(greetingText);
     }
     setSpeaking(false);
     window.AllayCore?.setAudioLevel(0);
@@ -597,7 +599,9 @@ export function AllayOverlay({
         aria-expanded={open}
         onClick={(event) => {
           event.currentTarget.blur();
-          void unlockAllayAudio();
+          void unlockAllayAudio().then(() => {
+            if (!greetingTried.current) void preloadGreeting();
+          });
           if (!open && lessonLive()) {
             conversationRef.current = true;
             openHome("I'm Allay. Ask about Allay Talk, your plan, or practice.");

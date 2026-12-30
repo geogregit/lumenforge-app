@@ -287,7 +287,8 @@ button.allay-core-orb:focus-visible {
     width: 56px;
     height: 56px;
   }
-  body:has(.allay-core-orb) {
+  body:has(.allay-core-orb) header,
+  body:has(.allay-core-orb) .allay-header-safe {
     padding-right: 72px;
   }
   .allay-enable-pill {

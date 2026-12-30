@@ -5,6 +5,7 @@ import { AllayProvider } from '@/src/allay'
 import { SPEECH_VOICE } from '@/lib/allayVoice'
 import { demoAllayHelpReply } from '@/lib/allay-help'
 import { fetchAllaySpeech, loadVoiceMode } from '@/lib/client/voiceMode'
+import { isPublicPath } from '@/lib/public-routes'
 import { useEffect } from 'react'
 
 const PAGE_HELP: Record<string, { title: string; summary: string }> = {
@@ -41,7 +42,10 @@ export default function Allay() {
   useEffect(() => {
     void loadVoiceMode()
   }, [])
-  const context = pageContext(pathname)
+  const signedOut = isPublicPath(pathname) && pathname !== '/api/health'
+  const context = signedOut
+    ? { view: 'signed-out', title: 'ALLAYABODE', summary: 'General app help for a signed-out visitor.' }
+    : pageContext(pathname)
   return (
     <AllayProvider
       contextKey={pathname}
@@ -57,7 +61,7 @@ export default function Allay() {
               view: context.view,
               title: context.title,
               summary: context.summary,
-              history,
+              history: signedOut ? [] : history,
               message,
             }),
           })
@@ -67,7 +71,7 @@ export default function Allay() {
         } catch (error) {
           console.warn('[Allay speech] help request failed', error)
         }
-        return demoAllayHelpReply({ title: context.title, message })
+        return demoAllayHelpReply({ title: context.title, message, signedIn: !signedOut })
       }}
       synthesize={synthesizeAllaySpeech}
     />

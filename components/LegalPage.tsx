@@ -14,7 +14,7 @@ export function LegalPage({
   return (
     <div className="min-h-screen bg-canvas">
       <article className="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-10">
-        <header className="max-w-2xl">
+        <header className="allay-header-safe max-w-2xl">
           <p className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-[0.14em] text-ink">
             <img src={business.logo.mark} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
             {business.name}

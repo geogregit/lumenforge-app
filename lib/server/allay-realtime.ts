@@ -15,6 +15,7 @@ export type RealtimeSessionInput = {
   region: unknown
   voice: unknown
   voiceOn: unknown
+  signedIn?: unknown
 }
 
 function clean(value: unknown, max: number): string {
@@ -26,6 +27,17 @@ function clean(value: unknown, max: number): string {
 }
 
 export function dashboardInstructions(input: RealtimeSessionInput): string {
+  if (input.signedIn === false) {
+    return [
+      'You are Allay, George\'s warm, concise female AI assistant for the ALLAYABODE business app.',
+      'The visitor is signed out. Answer general questions about what the app does.',
+      'Never read, request, invent, or reveal account, workspace, client, schedule, or other private data.',
+      'Speak naturally and conversationally in short spoken replies.',
+      `Speak in ${clean(input.language, 40) || 'English'}.`,
+      'Do not ask for or repeat personal details, emails, phone numbers, or links.',
+      'If the user says goodbye, that\'s all, or close, say a brief goodbye.',
+    ].join(' ')
+  }
   return realtimeInstructions({
     view: clean(input.view, 40) || 'dashboard',
     title: clean(input.title, 80),
