@@ -67,10 +67,20 @@ export async function resumeAllayAudio(): Promise<boolean> {
   return context.state === "running";
 }
 
+function speechIsPlaying(): boolean {
+  if (!audio || audio.paused) return false;
+  const src = audio.currentSrc || audio.src || "";
+  return Boolean(src) && !src.startsWith("data:audio/wav");
+}
+
 export async function unlockAllayAudio(): Promise<boolean> {
   ensureGraph();
   if (!context || !audio) return false;
   const running = await resumeAllayAudio();
+  if (unlocked || speechIsPlaying()) {
+    unlocked = true;
+    return unlocked || running;
+  }
   try {
     const buffer = context.createBuffer(1, 1, context.sampleRate || 22050);
     const node = context.createBufferSource();
@@ -151,9 +161,12 @@ export function stopDecodedGreeting() {
   audio.pause();
 }
 
-export async function playDecodedGreeting(onLevel: LevelListener): Promise<"played" | "missing" | "blocked"> {
+export async function playDecodedGreeting(
+  onLevel: LevelListener,
+  onStarted?: () => void,
+): Promise<"played" | "missing" | "blocked"> {
   if (!greetingUrl) return "missing";
-  const played = await playAllayUrl(greetingUrl, onLevel);
+  const played = await playAllayUrl(greetingUrl, onLevel, onStarted);
   if (played === "played") return "played";
   if (played === "blocked") return "blocked";
   return "missing";

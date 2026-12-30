@@ -154,9 +154,7 @@ export function AllayOverlay({
     void boot();
     const stopWatch = watchAllayAudioVisibility();
     const unlock = () => {
-      void unlockAllayAudio().then(() => {
-        if (!greetingTried.current) void preloadGreeting();
-      });
+      void unlockAllayAudio();
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
@@ -297,15 +295,40 @@ export function AllayOverlay({
     return synthesize(text);
   }
 
+  function showSpokenReply(text: string) {
+    setStatus(text);
+    setSpeaking(true);
+    setListening(false);
+    setNotice("Speaking…");
+  }
+
+  function stopSpeechForNewQuestion() {
+    speakToken.current += 1;
+    stopDecodedGreeting();
+    stopAllayPlayback();
+    setSpeaking(false);
+    setNotice((current) => (current === VOICE_READY_NOTICE || current === "Speaking…" ? "" : current));
+    window.AllayCore?.setAudioLevel(0);
+  }
+
   async function playClipWithRetry(text: string, token: number, reuseDecoded: boolean): Promise<"played" | "blocked" | "failed" | "stale"> {
     let played: "played" | "missing" | "blocked" = "missing";
+    const onStarted = () => {
+      if (token !== speakToken.current) return;
+      showSpokenReply(text);
+    };
     if (reuseDecoded) {
-      played = await playDecodedGreeting((bands) => window.AllayCore?.setAudioLevel(bands.level, bands));
+      played = await playDecodedGreeting((bands) => window.AllayCore?.setAudioLevel(bands.level, bands), onStarted);
       if (token !== speakToken.current) return "stale";
-      if (played === "played" || played === "blocked") return played;
+      if (played === "played" || played === "blocked") {
+        setStatus(text);
+        setNotice((current) => (current === "Speaking…" || current === VOICE_READY_NOTICE ? "" : current));
+        return played;
+      }
     }
-    setNotice(VOICE_READY_NOTICE);
-    setStatus(VOICE_READY_NOTICE);
+    setStatus(text);
+    setSpeaking(true);
+    setNotice("Speaking…");
     const settings = currentVoice();
     const priorFailures = text === spokenGreetingRef.current
       ? recentGreetingFailures(settings.voice, settings.language, text)
@@ -317,17 +340,18 @@ export function AllayOverlay({
       if (token !== speakToken.current) return "stale";
       if (url) {
         await decodeGreetingClip(url);
-        played = await playDecodedGreeting((bands) => window.AllayCore?.setAudioLevel(bands.level, bands));
+        played = await playDecodedGreeting((bands) => window.AllayCore?.setAudioLevel(bands.level, bands), onStarted);
         if (token !== speakToken.current) return "stale";
         if (played === "played" || played === "blocked") {
-          setNotice((current) => (current === VOICE_READY_NOTICE ? "" : current));
           setStatus(text);
+          if (played === "played") setNotice((current) => (current === "Speaking…" || current === VOICE_READY_NOTICE ? "" : current));
+          else setNotice((current) => (current === VOICE_READY_NOTICE ? "" : current));
           return played;
         }
       }
     }
-    setNotice((current) => (current === VOICE_READY_NOTICE ? "" : current));
-    setStatus((current) => (current === VOICE_READY_NOTICE ? text : current));
+    setNotice((current) => (current === VOICE_READY_NOTICE || current === "Speaking…" ? "" : current));
+    setStatus(text);
     return "failed";
   }
 
@@ -492,6 +516,7 @@ export function AllayOverlay({
   }
 
   async function backupAnswer(message: string) {
+    stopSpeechForNewQuestion();
     setStatus(message);
     let reply = "";
     try {
@@ -512,7 +537,7 @@ export function AllayOverlay({
     if (played === "stale" || token !== speakToken.current) return;
     if (played === "blocked") setTapToHear(true);
     if (played === "failed") setNotice("voice unavailable");
-    else setNotice((current) => (current === VOICE_READY_NOTICE ? "" : current));
+    else setNotice((current) => (current === VOICE_READY_NOTICE || current === "Speaking…" ? "" : current));
     setSpeaking(false);
     window.AllayCore?.setAudioLevel(0);
   }
@@ -542,6 +567,7 @@ export function AllayOverlay({
       return;
     }
     touchActivity();
+    stopSpeechForNewQuestion();
     if (runCommand(message)) return;
     if (sessionRef.current) {
       answeredRef.current = true;
@@ -662,7 +688,7 @@ export function AllayOverlay({
               ))}
             </div>
           ) : null}
-          <p className="allay-greeting" data-testid="allay-status">
+          <p className={historyOpen ? "allay-greeting is-history-open" : "allay-greeting"} data-testid="allay-status">
             <strong>{caption}</strong>
             {thread.length > 0 ? (
               <button type="button" className="allay-history-toggle" onClick={() => setHistoryOpen((value) => !value)}>

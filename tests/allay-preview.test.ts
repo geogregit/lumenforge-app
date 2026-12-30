@@ -27,9 +27,38 @@ test('Allay does not request speech on page load', () => {
   const host = readFileSync(join(root, 'components/Allay.tsx'), 'utf8')
   assert.equal(overlay.includes('void loadVoiceMode().then(() => preloadGreeting())'), false)
   assert.match(overlay, /void loadVoiceMode\(\);/)
-  assert.match(overlay, /pointerdown/)
   assert.match(overlay, /if \(!open\) void startConversation\(\)/)
   assert.equal(host.includes('/api/tts'), false)
+})
+
+test('a page gesture only unlocks audio and does not fetch greeting speech', () => {
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  const unlock = overlay.slice(overlay.indexOf('const unlock = () => {'), overlay.indexOf('window.addEventListener("pointerdown", unlock)'))
+  assert.match(unlock, /unlockAllayAudio\(\)/)
+  assert.equal(unlock.includes('preloadGreeting'), false)
+  assert.match(overlay, /if \(!open\) void startConversation\(\)/)
+  assert.match(overlay, /preloadGreeting\(\)/)
+})
+
+test('a spoken reply shows its text instead of staying on getting ready', () => {
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  assert.match(overlay, /function showSpokenReply\(text: string\)/)
+  assert.match(overlay, /setStatus\(text\)/)
+  assert.match(overlay, /setNotice\("Speaking…"\)/)
+  assert.equal(overlay.includes('setStatus(VOICE_READY_NOTICE)'), false)
+  assert.equal(overlay.includes('setNotice(VOICE_READY_NOTICE)'), false)
+})
+
+test('unlocking audio does not reset speech that is already playing', () => {
+  const audio = readFileSync(join(root, 'src/allay/audioSession.ts'), 'utf8')
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  assert.match(audio, /function speechIsPlaying\(\)/)
+  assert.match(audio, /if \(unlocked \|\| speechIsPlaying\(\)\)/)
+  assert.match(overlay, /stopSpeechForNewQuestion/)
+  const historyClick = overlay.slice(overlay.indexOf('allay-history-toggle'), overlay.indexOf('allay-history-toggle') + 180)
+  assert.equal(historyClick.includes('stopAllayPlayback'), false)
+  assert.equal(historyClick.includes('stopDecodedGreeting'), false)
+  assert.equal(historyClick.includes('stopSpeechForNewQuestion'), false)
 })
 
 test('phone layout keeps the orb in the corner and does not narrow the body', () => {
@@ -44,4 +73,11 @@ test('phone layout keeps the orb in the corner and does not narrow the body', ()
   assert.match(css, /left: calc\(100% - 132px\)/)
   assert.match(css, /width: 120px/)
   assert.match(css, /height: 120px/)
+})
+
+test('open history does not share the reply caption position', () => {
+  const css = readFileSync(join(root, 'src/allay/allay.css'), 'utf8')
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  assert.match(css, /\.allay-greeting\.is-history-open/)
+  assert.match(overlay, /historyOpen \? "allay-greeting is-history-open"/)
 })
