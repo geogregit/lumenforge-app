@@ -51,7 +51,7 @@ export default function SmsConsentPage() {
           </p>
           <p className="mt-3">
             <Link href="/privacy" className="font-medium text-brand underline decoration-brand/40 underline-offset-4">Privacy Policy</Link>
-            <span className="px-2 text-stone-400" aria-hidden="true">·</span>
+            <span className="px-2 text-[#8ba7c7]" aria-hidden="true">·</span>
             <Link href="/terms" className="font-medium text-brand underline decoration-brand/40 underline-offset-4">Terms</Link>
           </p>
         </div>
@@ -62,15 +62,15 @@ export default function SmsConsentPage() {
         <p>
           A client who opts in receives a confirmation in this form. The name at the start is the service provider’s business name, followed by the visit date and time, then the STOP and HELP notice.
         </p>
-        <figure className="rounded-xl border border-stone-200 bg-canvas px-4 py-4">
+        <figure className="rounded-xl border border-[rgba(56,189,248,0.28)] bg-canvas px-4 py-4">
           <figcaption className="text-sm font-medium text-ink">Sample text message</figcaption>
-          <blockquote className="mt-3 rounded-2xl bg-white px-4 py-3 text-base text-ink shadow-sm">{sample}</blockquote>
+          <blockquote className="mt-3 rounded-2xl bg-[rgba(8,18,34,0.82)] px-4 py-3 text-base text-ink shadow-sm">{sample}</blockquote>
         </figure>
         <p>
           {SMS_RATES} {SMS_OPT_OUT_HELP} See the{' '}
-          <Link href="/privacy" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">Privacy Policy</Link>
+          <Link href="/privacy" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Privacy Policy</Link>
           {' '}and{' '}
-          <Link href="/terms" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">Terms</Link>.
+          <Link href="/terms" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Terms</Link>.
         </p>
       </LegalSection>
     </LegalPage>

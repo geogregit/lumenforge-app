@@ -1,26 +1,20 @@
 'use client'
 
-import { useState } from 'react'
 import { business } from '@/config/business'
 
 type BrandMarkProps = {
-  /** Collapsed navigation shows only the mark. */
   compact?: boolean
-  /** Sign-in heading: larger mark, and the business name is the page title. */
   prominent?: boolean
-  /** Dark surfaces use the light mark. Light surfaces use the dark mark. */
   surface?: 'dark' | 'light'
-  /** Optional logo from the current business. Falls back to the shared config, then the name. */
   src?: string | null
 }
 
-export default function BrandMark({ compact = false, prominent = false, surface = 'dark', src: srcOverride }: BrandMarkProps) {
-  const [failed, setFailed] = useState(false)
-  const src = srcOverride || (surface === 'light' ? business.logo.onLight : business.logo.onDark)
-  const showImage = Boolean(src) && !failed
+export default function BrandMark({ compact = false, prominent = false }: BrandMarkProps) {
+  const mark = business.logo.mark
+  const size = prominent ? 56 : compact ? 24 : 26
   const nameClass = prominent
-    ? 'font-serif text-2xl font-semibold tracking-[0.16em] text-brand'
-    : 'font-serif text-sm font-semibold tracking-[0.14em] text-brand-foreground'
+    ? 'font-sans text-2xl font-semibold tracking-[0.16em] text-ink'
+    : 'truncate font-sans text-sm font-semibold tracking-[0.14em] text-ink'
 
   const wordmark = prominent ? (
     <h1 className={nameClass}>{business.name}</h1>
@@ -29,27 +23,19 @@ export default function BrandMark({ compact = false, prominent = false, surface 
   )
 
   if (compact) {
-    if (!showImage) {
-      return (
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white/15 font-serif text-xs font-semibold tracking-wide text-brand-foreground" aria-label={business.name}>
-          {business.shortName}
-        </span>
-      )
-    }
     return (
-      <img src={src} alt={business.logo.alt} className="h-8 w-8 object-contain" onError={() => setFailed(true)} />
+      <img src={mark} alt={business.logo.alt} width={size} height={size} className="h-6 w-6 object-contain" />
     )
   }
 
-  if (!showImage) return wordmark
-
   return (
-    <span className={prominent ? 'flex flex-col items-center gap-3' : 'flex min-w-0 items-center gap-2.5'}>
+    <span className={prominent ? 'flex flex-col items-center gap-3' : 'flex min-w-0 items-center gap-2'}>
       <img
-        src={src}
+        src={mark}
         alt=""
-        className={prominent ? 'h-24 w-auto object-contain' : 'h-10 w-auto object-contain'}
-        onError={() => setFailed(true)}
+        width={size}
+        height={size}
+        className={prominent ? 'h-14 w-14 object-contain' : 'h-[26px] w-[26px] object-contain'}
       />
       {wordmark}
     </span>

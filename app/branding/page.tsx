@@ -27,8 +27,8 @@ export default function Branding() {
     })
   }, [workspace])
 
-  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
-  if (!workspace || workspace.role !== 'admin') return <p className="p-8 text-stone-600">Only a business admin can change the look.</p>
+  if (loading) return <p className="p-8 text-[#8ba7c7]">Loading…</p>
+  if (!workspace || workspace.role !== 'admin') return <p className="p-8 text-[#8ba7c7]">Only a business admin can change the look.</p>
   const current = workspace
 
   async function save(event: React.FormEvent) {
@@ -59,7 +59,7 @@ export default function Branding() {
             <Color label="Page" value={form.colorCanvas} onChange={(value) => setForm({ ...form, colorCanvas: value })} />
           </div>
           <Button type="submit">Save branding</Button>
-          {message && <p className="text-sm text-stone-600">{message}</p>}
+          {message && <p className="text-sm text-[#8ba7c7]">{message}</p>}
         </Card>
       </form>
     </Page>
@@ -70,7 +70,7 @@ function Color({ label, value, onChange }: { label: string; value: string; onCha
   return (
     <label className="block text-sm font-medium text-ink">
       {label}
-      <input type="color" className="mt-1 h-10 w-full rounded-lg border border-stone-300 bg-white" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input type="color" className="mt-1 h-10 w-full rounded-lg border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)]" value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }

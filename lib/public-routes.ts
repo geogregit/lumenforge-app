@@ -11,8 +11,13 @@ export function isLegalPublicPath(pathname: string) {
   return LEGAL_PATHS.includes(normalizePathname(pathname))
 }
 
+/** Health is public so a host can see whether the OpenAI voice key is set. */
+export function isHealthPath(pathname: string) {
+  return normalizePathname(pathname) === '/api/health'
+}
+
 /** Routes that render for a signed-out visitor. Login stays public, including its subpaths. */
 export function isPublicPath(pathname: string) {
   const path = normalizePathname(pathname)
-  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path)
+  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path) || isHealthPath(path)
 }

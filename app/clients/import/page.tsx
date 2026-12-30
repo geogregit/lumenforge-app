@@ -129,24 +129,24 @@ export default function ImportClients() {
     setStatus('')
   }
 
-  if (loading) return <p className="p-8 text-stone-500">Loading…</p>
+  if (loading) return <p className="p-8 text-[#8ba7c7]">Loading…</p>
   if (!workspace) return <p className="p-8">Choose a business first.</p>
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <Link href="/clients" className="text-sm text-brand">← Clients</Link>
-      <h1 className="mt-2 font-serif text-3xl text-ink">Import clients</h1>
-      <p className="mt-2 text-stone-600">Bring in a spreadsheet, a document, or pasted text. Nothing is saved until you confirm the review.</p>
-      {status && <p className="mt-4 rounded-xl bg-white px-4 py-3 text-sm">{status}</p>}
+      <h1 className="mt-2 font-sans text-3xl text-ink">Import clients</h1>
+      <p className="mt-2 text-[#8ba7c7]">Bring in a spreadsheet, a document, or pasted text. Nothing is saved until you confirm the review.</p>
+      {status && <p className="mt-4 rounded-xl bg-[rgba(8,18,34,0.82)] px-4 py-3 text-sm">{status}</p>}
 
       {step === 'source' && (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <label className="rounded-2xl border border-dashed border-stone-300 bg-white p-6">
+          <label className="rounded-2xl border border-dashed border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6">
             <span className="font-medium text-ink">Upload a file</span>
-            <p className="mt-1 text-sm text-stone-500">Excel, CSV, PDF, Word, or a photo.</p>
+            <p className="mt-1 text-sm text-[#8ba7c7]">Excel, CSV, PDF, Word, or a photo.</p>
             <input className="mt-4 block text-sm" type="file" accept=".xlsx,.xls,.csv,.pdf,.docx,.png,.jpg,.jpeg,.webp,.gif,.txt" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
           </label>
-          <div className="rounded-2xl border border-stone-200 bg-white p-6">
+          <div className="rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-6">
             <div className="flex gap-2 text-sm">
               <button type="button" className={pasteMode === 'sheet' ? 'rounded-full bg-brand px-3 py-1 text-brand-foreground' : 'rounded-full border px-3 py-1'} onClick={() => setPasteMode('sheet')}>Spreadsheet</button>
               <button type="button" className={pasteMode === 'notes' ? 'rounded-full bg-brand px-3 py-1 text-brand-foreground' : 'rounded-full border px-3 py-1'} onClick={() => setPasteMode('notes')}>Notes</button>
@@ -158,9 +158,9 @@ export default function ImportClients() {
       )}
 
       {step === 'map' && (
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold">Match the columns</h2>
-          <p className="mt-1 text-sm text-stone-500">Headings were guessed. Change any that are wrong.</p>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Headings were guessed. Change any that are wrong.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {headers.map((header, index) => (
               <label key={`${header}-${index}`} className="text-sm">
@@ -172,16 +172,16 @@ export default function ImportClients() {
               </label>
             ))}
           </div>
-          <p className="mt-4 text-sm text-stone-500">Preview: {preview.map((row) => row.name || row.email || 'row').join(', ') || 'No rows'}</p>
+          <p className="mt-4 text-sm text-[#8ba7c7]">Preview: {preview.map((row) => row.name || row.email || 'row').join(', ') || 'No rows'}</p>
           <button type="button" className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground" onClick={() => openReview(rowsFromSheet(headers, grid, mapping))}>Review {grid.length} rows</button>
         </div>
       )}
 
       {step === 'review' && (
         <div className="mt-6">
-          <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl bg-[rgba(8,18,34,0.82)] shadow-sm">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-stone-50 text-stone-500">
+              <thead className="bg-[rgba(8,18,34,0.82)] text-[#8ba7c7]">
                 <tr>{['Name', 'Email', 'Phone', 'Street', 'City', 'State', 'ZIP', 'Notes', ''].map((heading) => <th key={heading} className="px-3 py-2 font-medium">{heading}</th>)}</tr>
               </thead>
               <tbody>
@@ -192,7 +192,7 @@ export default function ImportClients() {
                         <input className="w-32 rounded border px-2 py-1" value={row[field]} onChange={(e) => updateRow(index, { [field]: e.target.value })} />
                       </td>
                     ))}
-                    <td className="px-2 py-2 text-xs text-stone-600">
+                    <td className="px-2 py-2 text-xs text-[#8ba7c7]">
                       {row.issues.map((issue) => <div key={issue} className={issue.includes('duplicate') ? 'text-amber-700' : 'text-red-600'}>{issue}</div>)}
                       <select className="mt-1 rounded border px-1 py-1" value={row.action} onChange={(e) => updateRow(index, { action: e.target.value as ReviewRow['action'] })}>
                         <option value="add">Add</option>
@@ -211,9 +211,9 @@ export default function ImportClients() {
       )}
 
       {step === 'done' && (
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl bg-[rgba(8,18,34,0.82)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold">Import finished</h2>
-          <p className="mt-2 text-stone-700">{summary.added} added, {summary.updated} updated, {summary.skipped} skipped.</p>
+          <p className="mt-2 text-[#8ba7c7]">{summary.added} added, {summary.updated} updated, {summary.skipped} skipped.</p>
           <Link href="/clients" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm text-brand-foreground">Back to clients</Link>
         </div>
       )}

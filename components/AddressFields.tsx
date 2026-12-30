@@ -87,10 +87,10 @@ export default function AddressFields({ street, city, state, zip, onChange }: Pr
           autoComplete="off"
         />
         {suggestions.length > 0 && (
-          <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border bg-white shadow-lg">
+          <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border bg-[rgba(8,18,34,0.82)] shadow-lg">
             {suggestions.map((item) => (
               <li key={item.placeId}>
-                <button type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-stone-100" onClick={() => choose(item)}>
+                <button type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-[rgba(34,211,238,0.14)]" onClick={() => choose(item)}>
                   {item.description}
                 </button>
               </li>
@@ -118,7 +118,7 @@ export default function AddressFields({ street, city, state, zip, onChange }: Pr
       </div>
       {zipError && <p className="text-sm text-red-600">{zipError}</p>}
       {!process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY && (
-        <p className="text-xs text-stone-500">Address suggestions appear when the maps key is configured. You can still type the address.</p>
+        <p className="text-xs text-[#8ba7c7]">Address suggestions appear when the maps key is configured. You can still type the address.</p>
       )}
     </div>
   )

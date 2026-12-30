@@ -207,19 +207,19 @@ export default function AddAppDialog({
       ) : (
         <div className="mt-4 space-y-5">
           <TextField type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search suggested apps" aria-label="Search suggested apps" />
-          {groups.length === 0 && <p className="text-sm text-stone-600">No suggested apps match that search.</p>}
+          {groups.length === 0 && <p className="text-sm text-[#8ba7c7]">No suggested apps match that search.</p>}
           {groups.map((category) => (
             <section key={category.name} aria-labelledby={`suggest-${category.name}`}>
               <h3 id={`suggest-${category.name}`} className="text-sm font-semibold text-ink">{category.name}</h3>
-              <p className="mt-0.5 text-sm text-stone-600">{category.description}</p>
-              <ul className="mt-2 divide-y divide-stone-200 rounded-2xl border border-stone-200">
+              <p className="mt-0.5 text-sm text-[#8ba7c7]">{category.description}</p>
+              <ul className="mt-2 divide-y divide-[rgba(56,189,248,0.28)] rounded-2xl border border-[rgba(56,189,248,0.28)]">
                 {category.apps.map((app) => {
                   const already = present(app)
                   return (
                     <li key={`${category.name}-${app.name}`} className="flex items-center gap-3 px-3 py-3">
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-ink">{app.name}</span>
-                        <span className="block text-sm text-stone-600">{app.description}</span>
+                        <span className="block text-sm text-[#8ba7c7]">{app.description}</span>
                       </span>
                       <Button
                         type="button"

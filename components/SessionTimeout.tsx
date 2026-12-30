@@ -76,7 +76,7 @@ export default function SessionTimeout() {
       You will be signed out in about a minute because there has been no activity.
       <button
         type="button"
-        className="ml-3 rounded-lg bg-white px-3 py-1 text-ink"
+        className="ml-3 rounded-lg bg-[rgba(8,18,34,0.82)] px-3 py-1 text-ink"
         onClick={() => {
           localStorage.setItem(ACTIVITY_KEY, String(Date.now()))
           setWarn(false)

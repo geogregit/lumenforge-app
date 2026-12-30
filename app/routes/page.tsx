@@ -49,7 +49,7 @@ export default function Routes() {
   return (
     <div className="py-6">
       <div className="max-w-lg mx-auto px-4">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink mb-8">Routes</h1>
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-ink mb-8">Routes</h1>
 
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
@@ -67,10 +67,10 @@ export default function Routes() {
             placeholder="Search clients..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full mb-3 p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className="w-full mb-3 p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
 
-          <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
+          <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-[rgba(56,189,248,0.28)] rounded-2xl p-3 bg-[rgba(8,18,34,0.82)]">
             {clients.length === 0 ? (
               <EmptyState action={(
                 <>
@@ -81,7 +81,7 @@ export default function Routes() {
                 No clients yet. Add your first client or import a list.
               </EmptyState>
             ) : filteredClients.length === 0 ? (
-              <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
+              <p className="text-sm text-[#8ba7c7] text-center py-6">No clients found</p>
             ) : (
               filteredClients.map(client => {
                 const isSelected = selected.includes(client.ID)
@@ -95,7 +95,7 @@ export default function Routes() {
                     className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 ${
                       isSelected
                         ? 'border-brand bg-brand/10 shadow-sm'
-                        : 'border-stone-200 bg-white shadow-sm hover:shadow-md'
+                        : 'border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] shadow-sm hover:shadow-md'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -109,7 +109,7 @@ export default function Routes() {
                         )}
                       </div>
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'border-brand bg-brand' : 'border-stone-300'
+                        isSelected ? 'border-brand bg-brand' : 'border-[rgba(56,189,248,0.28)]'
                       }`}>
                         {isSelected && (
                           <svg className="w-3 h-3 text-brand-foreground" fill="currentColor" viewBox="0 0 20 20">
@@ -125,21 +125,21 @@ export default function Routes() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6">
+        <div className="bg-[rgba(8,18,34,0.82)] rounded-2xl shadow-sm border border-[rgba(56,189,248,0.28)] p-6 mb-6">
           <h2 className="text-lg font-medium text-ink mb-4">Appointments</h2>
           <EmptyState action={<Link href="/book" className={buttonClass()}>Schedule a visit</Link>}>
             No appointments on this page yet. Schedule a visit when you are ready.
           </EmptyState>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6 space-y-4">
+        <div className="bg-[rgba(8,18,34,0.82)] rounded-2xl shadow-sm border border-[rgba(56,189,248,0.28)] p-6 mb-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-ink mb-1">Start time</label>
             <input
               type="time"
               value={startTime}
               onChange={e => setStartTime(e.target.value)}
-              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -148,7 +148,7 @@ export default function Routes() {
             <select
               value={sortBy}
               onChange={e => setSortBy(e.target.value as 'closest' | 'furthest')}
-              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="closest">Closest to office first</option>
               <option value="furthest">Furthest from office first</option>
@@ -165,13 +165,13 @@ export default function Routes() {
         </div>
 
         {preview.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+          <div className="bg-[rgba(8,18,34,0.82)] rounded-2xl shadow-sm border border-[rgba(56,189,248,0.28)] p-6">
             <h2 className="text-lg font-medium text-ink mb-4">Route Preview</h2>
             <div className="space-y-3">
               {preview.map((stop, i) => (
-                <div key={stop.ID} className="p-4 bg-canvas rounded-xl border border-stone-200">
+                <div key={stop.ID} className="p-4 bg-canvas rounded-xl border border-[rgba(56,189,248,0.28)]">
                   <p className="font-semibold text-ink">{i + 1}. {stop.name}</p>
-                  <p className="text-sm text-stone-500">{stop.address}</p>
+                  <p className="text-sm text-[#8ba7c7]">{stop.address}</p>
                 </div>
               ))}
             </div>

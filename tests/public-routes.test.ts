@@ -21,3 +21,8 @@ test('the login page stays public', () => {
   assert.equal(isPublicPath('/login/'), true)
   assert.equal(isLegalPublicPath('/login'), false)
 })
+
+test('health stays public so a host can check the OpenAI voice key', () => {
+  assert.equal(isPublicPath('/api/health'), true)
+  assert.equal(isPublicPath('/api/tts'), false)
+})

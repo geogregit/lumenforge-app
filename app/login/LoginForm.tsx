@@ -153,24 +153,24 @@ export default function LoginForm() {
     <>
       <Card className="w-full max-w-md p-8">
         <div className="mb-2 flex justify-center">
-          <BrandMark prominent surface="light" />
+          <BrandMark prominent surface="dark" />
         </div>
-        <p className="mb-6 text-center text-sm text-stone-600">{business.tagline}</p>
+        <p className="mb-6 text-center text-sm text-[#8ba7c7]">{business.tagline}</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <TextField type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email" autoComplete="email" required />
           <TextField type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
           <Button type="submit" className="w-full py-3">{mode === 'login' ? 'Sign In' : 'Create Account'}</Button>
         </form>
-        <button type="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="mt-4 w-full text-sm text-stone-600">
+        <button type="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="mt-4 w-full text-sm text-[#8ba7c7]">
           {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
         </button>
         {inactive && !status && (
-          <p className="mt-4 text-center text-sm text-stone-700">You were signed out because there was no activity for 30 minutes.</p>
+          <p className="mt-4 text-center text-sm text-[#8ba7c7]">You were signed out because there was no activity for 30 minutes.</p>
         )}
         {unreachable && !status && (
-          <p className="mt-4 text-center text-sm text-stone-700">We could not reach the sign-in service. It may be paused. Try again, or ask the owner to start it.</p>
+          <p className="mt-4 text-center text-sm text-[#8ba7c7]">We could not reach the sign-in service. It may be paused. Try again, or ask the owner to start it.</p>
         )}
-        {status && <p className="mt-4 text-center text-sm text-stone-700">{status}</p>}
+        {status && <p className="mt-4 text-center text-sm text-[#8ba7c7]">{status}</p>}
       </Card>
 
       <Modal
@@ -183,15 +183,15 @@ export default function LoginForm() {
         {qr ? (
           <form onSubmit={confirmEnrollment} className="space-y-3">
             <img src={qr} alt="Authenticator QR code" className="mx-auto h-40 w-40" />
-            <p className="text-sm text-stone-600">If you cannot scan the code, enter this secret:</p>
+            <p className="text-sm text-[#8ba7c7]">If you cannot scan the code, enter this secret:</p>
             <p className="break-all rounded-xl bg-canvas px-3 py-2 text-sm tracking-wide text-ink">{secret}</p>
             <TextField value={code} onChange={(event) => setCode(event.target.value)} placeholder="6-digit code" inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit code" required />
-            {mfaError && <p role="alert" className="text-sm text-red-700">{mfaError}</p>}
+            {mfaError && <p role="alert" className="text-sm text-red-300">{mfaError}</p>}
             <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Checking…' : 'Confirm authenticator'}</Button>
           </form>
         ) : (
           <div className="space-y-3">
-            {mfaError && <p role="alert" className="text-sm text-red-700">{mfaError}</p>}
+            {mfaError && <p role="alert" className="text-sm text-red-300">{mfaError}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="secondary" onClick={startEnrollment} disabled={busy}>{busy ? 'Starting…' : 'Set up authenticator'}</Button>
               <Button type="button" onClick={skipOffer}>Skip</Button>
@@ -209,7 +209,7 @@ export default function LoginForm() {
       >
         <form onSubmit={verifyChallenge} className="space-y-3">
           <TextField value={code} onChange={(event) => setCode(event.target.value)} placeholder="Authenticator code" inputMode="numeric" autoComplete="one-time-code" aria-label="Authenticator code" required />
-          {mfaError && <p role="alert" className="text-sm text-red-700">{mfaError}</p>}
+          {mfaError && <p role="alert" className="text-sm text-red-300">{mfaError}</p>}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Verify code'}</Button>
             <Button type="button" variant="secondary" onClick={abandonChallenge}>Cancel</Button>

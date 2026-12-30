@@ -250,7 +250,7 @@ export default function Book() {
   return (
     <div className="py-6">
       <div className="max-w-lg mx-auto px-4">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink mb-8">Schedule Appointment</h1>
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-ink mb-8">Schedule Appointment</h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Clients */}
@@ -262,10 +262,10 @@ export default function Book() {
               placeholder="Search clients..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full mb-3 p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full mb-3 p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
 
-            <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-stone-200 rounded-2xl p-3 bg-white">
+            <div className="max-h-72 overflow-y-auto space-y-3 pr-1 border border-[rgba(56,189,248,0.28)] rounded-2xl p-3 bg-[rgba(8,18,34,0.82)]">
               {clients.length === 0 ? (
                 <EmptyState action={(
                   <>
@@ -276,7 +276,7 @@ export default function Book() {
                   No clients yet. Add your first client or import a list.
                 </EmptyState>
               ) : filteredClients.length === 0 ? (
-                <p className="text-sm text-stone-500 text-center py-6">No clients found</p>
+                <p className="text-sm text-[#8ba7c7] text-center py-6">No clients found</p>
               ) : (
                 filteredClients.map(client => {
                   const selected = selectedClients.includes(client.ID)
@@ -290,7 +290,7 @@ export default function Book() {
                       className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 ${
                         selected
                           ? 'border-brand bg-brand/10 shadow-sm'
-                          : 'border-stone-200 bg-white shadow-sm hover:shadow-md'
+                          : 'border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] shadow-sm hover:shadow-md'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -304,7 +304,7 @@ export default function Book() {
                           )}
                         </div>
                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                          selected ? 'border-brand bg-brand' : 'border-stone-300'
+                          selected ? 'border-brand bg-brand' : 'border-[rgba(56,189,248,0.28)]'
                         }`}>
                           {selected && (
                             <svg className="w-3 h-3 text-brand-foreground" fill="currentColor" viewBox="0 0 20 20">
@@ -327,7 +327,7 @@ export default function Book() {
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -337,7 +337,7 @@ export default function Book() {
             <select
               value={time}
               onChange={e => setTime(e.target.value)}
-              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="">Select time</option>
               {timeSlots.map(slot => (
@@ -354,7 +354,7 @@ export default function Book() {
             <select
               value={confirmation}
               onChange={e => setConfirmation(e.target.value)}
-              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="w-full p-3 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               <option value="email">Email only</option>
               <option value="sms">SMS only</option>
@@ -369,22 +369,22 @@ export default function Book() {
             Generate Recommendation
           </button>
 
-          {status && <p className="text-sm text-center text-stone-600">{status}</p>}
+          {status && <p className="text-sm text-center text-[#8ba7c7]">{status}</p>}
         </form>
 
         {/* Recommendation preview + confirm button */}
         {stops.length > 0 && (
-          <div className="mt-8 p-6 bg-white rounded-2xl shadow-sm border border-stone-200">
-            <h2 className="mb-4 font-serif text-xl font-semibold text-ink">Recommended Route</h2>
+          <div className="mt-8 p-6 bg-[rgba(8,18,34,0.82)] rounded-2xl shadow-sm border border-[rgba(56,189,248,0.28)]">
+            <h2 className="mb-4 font-sans text-xl font-semibold text-ink">Recommended Route</h2>
             {stops.map((s, i) => (
               <div key={i} className="mb-4 pb-4 border-b last:border-0 last:mb-0 last:pb-0">
                 <p className="font-medium text-ink">{i + 1}. {s.name}</p>
                 <p className="text-sm text-ink font-medium mt-1">Appointment: {s.appointmentTime}</p>
-                <p className="text-sm text-stone-600">Drive: {format(s.driveMin)}</p>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-[#8ba7c7]">Drive: {format(s.driveMin)}</p>
+                <p className="text-sm text-[#8ba7c7]">
                   {s.isFirst ? 'Leave office by' : 'Leave by'}: {s.leaveBy}
                 </p>
-                <p className="text-sm text-stone-600">Arrive: {s.arriveAt}</p>
+                <p className="text-sm text-[#8ba7c7]">Arrive: {s.arriveAt}</p>
               </div>
             ))}
 
@@ -403,12 +403,12 @@ export default function Book() {
         {outcomes.length > 0 && (
           <div className="mt-6 space-y-3">
             {outcomes.map((item, index) => (
-              <div key={`${item.name}-${index}`} className="rounded-2xl border border-stone-200 bg-white p-4 text-sm shadow-sm">
+              <div key={`${item.name}-${index}`} className="rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-4 text-sm shadow-sm">
                 <p className="font-medium text-ink">{item.name}</p>
-                <p className={item.saved ? 'text-brand' : 'text-red-700'}>{item.saved ? 'Appointment saved.' : (item.error || 'Not saved.')}</p>
-                {item.email && <p className="text-stone-600">Email: {item.email.detail}</p>}
+                <p className={item.saved ? 'text-brand' : 'text-red-300'}>{item.saved ? 'Appointment saved.' : (item.error || 'Not saved.')}</p>
+                {item.email && <p className="text-[#8ba7c7]">Email: {item.email.detail}</p>}
                 {item.text && (
-                  <p className="text-stone-600">
+                  <p className="text-[#8ba7c7]">
                     Text: {item.text.detail}{' '}
                     {item.text.href && <a className="font-medium text-brand" href={item.text.href}>Open in your messages app</a>}
                   </p>

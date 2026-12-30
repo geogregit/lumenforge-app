@@ -65,7 +65,7 @@ export default function AddClient() {
             }}
           />
           <Button type="submit" className="w-full">Add client</Button>
-          {status && <p className="text-sm text-red-700">{status}</p>}
+          {status && <p className="text-sm text-red-300">{status}</p>}
           <Link href="/clients" className="inline-block text-sm text-brand">Back to clients</Link>
         </Card>
       </form>

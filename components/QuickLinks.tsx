@@ -18,7 +18,7 @@ function domainOf(href: string) {
 function AppTile({ app, pinned, onPin, onRun }: { app: WorkspaceApp; pinned: boolean; onPin: () => void; onRun: () => void }) {
   const external = /^https?:\/\//i.test(app.href)
   const domain = domainOf(app.href)
-  const className = 'group flex h-full gap-4 rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md'
+  const className = 'group flex h-full gap-4 rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md'
   const body = (
     <>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand/10 text-brand">
@@ -29,7 +29,7 @@ function AppTile({ app, pinned, onPin, onRun }: { app: WorkspaceApp; pinned: boo
           <span className="font-semibold text-ink">{app.name}</span>
           {app.kind === 'action' && <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink">Action</span>}
         </span>
-        <span className="mt-1 block text-sm leading-5 text-stone-600">{app.description}</span>
+        <span className="mt-1 block text-sm leading-5 text-[#8ba7c7]">{app.description}</span>
       </span>
       <button
         type="button"
@@ -39,7 +39,7 @@ function AppTile({ app, pinned, onPin, onRun }: { app: WorkspaceApp; pinned: boo
           event.stopPropagation()
           onPin()
         }}
-        className={`text-lg ${pinned ? 'text-brand' : 'text-stone-300 hover:text-brand'}`}
+        className={`text-lg ${pinned ? 'text-brand' : 'text-[#8ba7c7] hover:text-brand'}`}
       >
         ★
       </button>
@@ -133,8 +133,8 @@ export default function QuickLinks() {
   if (!workspace) {
     return (
       <div className="mx-auto max-w-lg p-8">
-        <h1 className="font-serif text-3xl text-ink">No business yet</h1>
-        <p className="mt-3 text-stone-600">Ask an administrator for an invite. If you run the platform, open Platform tools from Settings.</p>
+        <h1 className="font-sans text-3xl text-ink">No business yet</h1>
+        <p className="mt-3 text-[#8ba7c7]">Ask an administrator for an invite. If you run the platform, open Platform tools from Settings.</p>
       </div>
     )
   }
@@ -161,7 +161,7 @@ export default function QuickLinks() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name or description"
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-ink shadow-sm outline-none placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className="w-full rounded-xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-4 py-3 text-ink shadow-sm outline-none placeholder:text-[#8ba7c7] focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
         </label>
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
@@ -173,15 +173,15 @@ export default function QuickLinks() {
             </Chip>
           ))}
         </div>
-        <p className="text-sm text-stone-500">{visible.length} of {apps.length} apps</p>
-        {notice && <p className="sticky top-4 z-20 rounded-xl border border-brand/20 bg-white px-4 py-3 text-sm text-ink shadow-md">{notice}</p>}
+        <p className="text-sm text-[#8ba7c7]">{visible.length} of {apps.length} apps</p>
+        {notice && <p className="sticky top-4 z-20 rounded-xl border border-brand/20 bg-[rgba(8,18,34,0.82)] px-4 py-3 text-sm text-ink shadow-md">{notice}</p>}
       </div>
 
       {quickLink && !apps.some((app) => app.href === quickLink.url) && (
-        <a href={quickLink.url} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+        <a href={quickLink.url} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center justify-between rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-4 shadow-sm">
           <span>
             <span className="block font-semibold text-ink">{quickLink.label}</span>
-            <span className="mt-1 block text-sm text-stone-600">Your file system, kept outside this app.</span>
+            <span className="mt-1 block text-sm text-[#8ba7c7]">Your file system, kept outside this app.</span>
           </span>
           <span className="text-sm font-medium text-brand">Open</span>
         </a>
@@ -194,7 +194,7 @@ export default function QuickLinks() {
           </EmptyState>
         </div>
       ) : visible.length === 0 ? (
-        <p className="mt-10 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-stone-600">
+        <p className="mt-10 rounded-2xl border border-dashed border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] px-6 py-10 text-center text-[#8ba7c7]">
           No apps match that search.
         </p>
       ) : (
@@ -225,12 +225,12 @@ export default function QuickLinks() {
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex h-full min-h-24 gap-4 rounded-2xl border border-dashed border-stone-300 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
+            className="flex h-full min-h-24 gap-4 rounded-2xl border border-dashed border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.82)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
           >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-2xl text-brand" aria-hidden="true">+</span>
             <span>
               <span className="font-semibold text-ink">Add app</span>
-              <span className="mt-1 block text-sm leading-5 text-stone-600">Choose a suggested app or add your own.</span>
+              <span className="mt-1 block text-sm leading-5 text-[#8ba7c7]">Choose a suggested app or add your own.</span>
             </span>
           </button>
         </div>
@@ -264,7 +264,7 @@ function AppGroup({ id, title, description, apps, pins, onPin, onRun }: {
   return (
     <section aria-labelledby={`category-${id}`}>
       <h2 id={`category-${id}`} className="text-lg font-semibold text-ink">{title}</h2>
-      {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
+      {description && <p className="mt-1 text-sm text-[#8ba7c7]">{description}</p>}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {apps.map((app) => (
           <AppTile key={app.id} app={app} pinned={pins.includes(app.id)} onPin={() => onPin(app)} onRun={() => onRun(app)} />

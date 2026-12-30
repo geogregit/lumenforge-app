@@ -66,8 +66,8 @@ export async function POST(request: Request) {
       name,
       slug,
       tagline: 'The work apps your team uses, in one place.',
-      logo_on_dark: '/logo-on-dark.png',
-      logo_on_light: '/logo-on-light.png',
+      logo_on_dark: '/allay-logo-white.png',
+      logo_on_light: '/allay-logo-white.png',
     })
     .select('id, name, slug')
     .single()

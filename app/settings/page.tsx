@@ -73,7 +73,7 @@ export default function Settings() {
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Card>
-          <h2 className="font-serif text-xl text-ink">Personal information</h2>
+          <h2 className="font-sans text-xl text-ink">Personal information</h2>
           <div className="mt-4 space-y-4 text-sm">
             <ProfileRow label="First name">
               {editing ? (
@@ -103,21 +103,21 @@ export default function Settings() {
         </Card>
 
         <Card>
-          <h2 className="font-serif text-xl text-ink">Security</h2>
-          <p className="mt-1 text-sm text-stone-600">Manage how you sign in to {business.name}</p>
+          <h2 className="font-sans text-xl text-ink">Security</h2>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Manage how you sign in to {business.name}</p>
           <div className="mt-4 space-y-4 text-sm">
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-3">
+            <div className="flex items-center justify-between gap-3 border-t border-[rgba(56,189,248,0.28)] pt-3">
               <span className="text-ink">Password</span>
               <a className={buttonClass('secondary', 'px-3 py-1 text-xs')} href="mailto:green.george@live.com?subject=Password%20Reset">Reset</a>
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-3">
+            <div className="flex items-center justify-between gap-3 border-t border-[rgba(56,189,248,0.28)] pt-3">
               <span className="text-ink">Email verification</span>
               <span className="text-xs font-medium text-brand">Verified</span>
             </div>
-            <div className="border-t border-stone-200 pt-3" id="mfa">
+            <div className="border-t border-[rgba(56,189,248,0.28)] pt-3" id="mfa">
               <MfaSetup />
             </div>
-            <div className="border-t border-stone-200 pt-3">
+            <div className="border-t border-[rgba(56,189,248,0.28)] pt-3">
               <Button type="button" variant="danger" onClick={endAllSessions}>End all sessions</Button>
             </div>
           </div>
@@ -129,8 +129,8 @@ export default function Settings() {
           <OutlookConnection />
         </Card>
         <Card>
-          <h2 className="font-serif text-xl text-ink">Help</h2>
-          <p className="mt-1 text-sm text-stone-600">Walk through the sidebar again, or open the get-started guide.</p>
+          <h2 className="font-sans text-xl text-ink">Help</h2>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Walk through the sidebar again, or open the get-started guide.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button type="button" variant="secondary" onClick={replayTour}>Replay the tour</Button>
             <Button type="button" onClick={openGuide}>Get-started guide</Button>
@@ -140,7 +140,7 @@ export default function Settings() {
       </div>
 
       {isPlatformOwner && (
-        <p className="mt-6 text-sm text-stone-600">
+        <p className="mt-6 text-sm text-[#8ba7c7]">
           <Link href="/owner" className="font-medium text-brand underline-offset-2 hover:underline">Platform tools</Link>
           {' '}— switch businesses, turn tools on or off, and invite people.
         </p>
@@ -154,7 +154,7 @@ export default function Settings() {
 function ProfileRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-stone-600">{label}</span>
+      <span className="text-[#8ba7c7]">{label}</span>
       {children}
     </div>
   )
@@ -228,7 +228,7 @@ function MfaSetup() {
         }}>
           <img src={qr} alt="Authenticator QR code" className="h-36 w-36" />
           {secret && (
-            <p className="text-xs text-stone-600">
+            <p className="text-xs text-[#8ba7c7]">
               Manual secret: <span className="break-all text-ink">{secret}</span>
             </p>
           )}
@@ -236,7 +236,7 @@ function MfaSetup() {
           <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">Confirm code</Button>
         </form>
       )}
-      {message && <p className="text-xs text-stone-600">{message}</p>}
+      {message && <p className="text-xs text-[#8ba7c7]">{message}</p>}
     </div>
   )
 }

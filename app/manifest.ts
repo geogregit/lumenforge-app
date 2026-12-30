@@ -1,29 +1,26 @@
 import type { MetadataRoute } from 'next'
-import { business } from '@/config/business'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: business.name,
-    short_name: business.name,
-    description: business.tagline,
+    name: 'ALLAYABODE',
+    short_name: 'ALLAYABODE',
+    description: 'The work apps your team uses, in one place.',
     start_url: '/',
-    background_color: business.colors.canvas,
-    theme_color: business.colors.brand,
+    display: 'standalone',
+    background_color: '#040811',
+    theme_color: '#040811',
     icons: [
-      {
-        src: '/favicon.ico',
-        sizes: '48x48',
-        type: 'image/x-icon',
-      },
       {
         src: '/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
+        purpose: 'any',
       },
       {
         src: '/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
+        purpose: 'any',
       },
     ],
   }

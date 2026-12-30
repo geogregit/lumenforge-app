@@ -44,16 +44,16 @@ export default function TermsPage() {
         </p>
         <p>
           How a client opts in is described on the{' '}
-          <Link href="/sms-consent" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">SMS Opt-In & Consent</Link>
+          <Link href="/sms-consent" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">SMS Opt-In & Consent</Link>
           {' '}page. How mobile numbers and consent are handled is described in the{' '}
-          <Link href="/privacy" className="underline decoration-stone-300 underline-offset-4 hover:text-ink">Privacy Policy</Link>.
+          <Link href="/privacy" className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">Privacy Policy</Link>.
         </p>
       </LegalSection>
 
       <LegalSection title="Contact">
         <p>
           Questions about these terms can be sent to{' '}
-          <a href={`mailto:${business.contactEmail}`} className="underline decoration-stone-300 underline-offset-4 hover:text-ink">{business.contactEmail}</a>.
+          <a href={`mailto:${business.contactEmail}`} className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">{business.contactEmail}</a>.
         </p>
       </LegalSection>
     </LegalPage>

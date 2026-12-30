@@ -71,11 +71,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const workspace = data.workspace as WorkspaceInfo | null
     if (workspace) {
       const root = document.documentElement
-      root.style.setProperty('--brand', workspace.color_brand)
-      root.style.setProperty('--brand-foreground', workspace.color_brand_foreground)
-      root.style.setProperty('--accent', workspace.color_accent)
-      root.style.setProperty('--canvas', workspace.color_canvas)
-      root.style.setProperty('--ink', workspace.color_ink)
+      root.style.setProperty('--brand', '#22d3ee')
+      root.style.setProperty('--brand-foreground', '#040811')
+      root.style.setProperty('--accent', '#7dd3fc')
+      root.style.setProperty('--canvas', '#040811')
+      root.style.setProperty('--ink', '#e6f4ff')
     }
     setState({
       loading: false,
