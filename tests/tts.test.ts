@@ -35,6 +35,41 @@ test('Allay speech uses the realtime coral voice at speed 1', () => {
   )
 })
 
+test('tts failure logs redact secrets and keep the OpenAI status and code', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const source = readFileSync(join(import.meta.dirname, '..', 'lib/server/allay-tts.ts'), 'utf8')
+  const handler = readFileSync(join(import.meta.dirname, '..', 'lib/server/tts-handler.ts'), 'utf8')
+  assert.match(source, /from 'ws'/)
+  assert.match(source, /unexpected-response/)
+  assert.match(source, /status=\$\{details\.status/)
+  assert.match(handler, /\/api\/tts failed/)
+  assert.match(handler, /\[redacted\]/)
+  const warnings: unknown[] = []
+  const original = console.warn
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args)
+  }
+  try {
+    const response = await handleTtsRequest(ttsRequest({ text: 'Hello from Allay.' }), {
+      openaiKey: 'sk-test',
+      synthesize: async () => {
+        const error = new Error('Incorrect API key provided: sk-secretvalue') as Error & { status?: number; code?: string }
+        error.status = 401
+        error.code = 'invalid_api_key'
+        throw error
+      },
+    })
+    assert.equal(response.status, 502)
+  } finally {
+    console.warn = original
+  }
+  const logged = JSON.stringify(warnings)
+  assert.match(logged, /invalid_api_key/)
+  assert.match(logged, /401/)
+  assert.equal(logged.includes('sk-secretvalue'), false)
+})
+
 test('a materially different transcript is detected and the speech route retries once', async () => {
   const { readFileSync } = await import('node:fs')
   const { join } = await import('node:path')
