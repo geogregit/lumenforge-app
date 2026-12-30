@@ -138,9 +138,7 @@ button.allay-core-orb:focus-visible {
   font-weight: 500;
 }
 .allay-greeting.is-history-open {
-  bottom: calc(168px + 22vh + 16px);
-  max-height: 22vh;
-  overflow: auto;
+  bottom: 108px;
 }
 .allay-history-toggle {
   display: block;
@@ -327,11 +325,10 @@ button.allay-core-orb:focus-visible {
   }
   body:has(.allay-panel-enable) .allay-history { bottom: 320px; }
   .allay-greeting.is-history-open {
-    bottom: calc(248px + min(24vh, 160px) + 12px);
-    max-height: 18vh;
+    bottom: 132px;
   }
   body:has(.allay-panel-enable) .allay-greeting.is-history-open {
-    bottom: calc(320px + min(24vh, 160px) + 12px);
+    bottom: 252px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

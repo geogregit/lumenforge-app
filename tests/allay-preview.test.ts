@@ -75,9 +75,12 @@ test('phone layout keeps the orb in the corner and does not narrow the body', ()
   assert.match(css, /height: 120px/)
 })
 
-test('open history does not share the reply caption position', () => {
+test('open history hides the duplicate reply caption', () => {
   const css = readFileSync(join(root, 'src/allay/allay.css'), 'utf8')
   const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
-  assert.match(css, /\.allay-greeting\.is-history-open/)
+  assert.match(overlay, /historyOpen \? null : <strong>\{caption\}<\/strong>/)
   assert.match(overlay, /historyOpen \? "allay-greeting is-history-open"/)
+  assert.equal(css.includes('bottom: calc(168px + 22vh + 16px)'), false)
+  assert.equal(css.includes('max-height: 18vh'), false)
+  assert.match(css, /\.allay-greeting\.is-history-open \{\n  bottom: 108px;/)
 })

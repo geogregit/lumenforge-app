@@ -689,7 +689,7 @@ export function AllayOverlay({
             </div>
           ) : null}
           <p className={historyOpen ? "allay-greeting is-history-open" : "allay-greeting"} data-testid="allay-status">
-            <strong>{caption}</strong>
+            {historyOpen ? null : <strong>{caption}</strong>}
             {thread.length > 0 ? (
               <button type="button" className="allay-history-toggle" onClick={() => setHistoryOpen((value) => !value)}>
                 {historyOpen ? "Hide history" : "Show history"}
