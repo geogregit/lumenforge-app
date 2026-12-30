@@ -25,7 +25,7 @@ import { loadVoiceMode } from "../../lib/client/voiceMode";
 import { loadGreetingClip, recentGreetingFailures } from "./greetingCache";
 import { allayGreeting } from "./speechPlan";
 import { SPEECH_ATTEMPTS, speechRetryDelay } from "./voiceRetry";
-import { REALTIME_IDLE_MS, idleExpired, isConversationEndPhrase } from "./conversation";
+import { REALTIME_IDLE_MS, idleShouldEnd, isConversationEndPhrase } from "./conversation";
 import { connectRealtime, realtimeFailureReason, type RealtimeHandlers, type RealtimeSession } from "./realtime";
 import { createWakeListener, microphonePermission, requestMicrophone, type WakeListener } from "./wakeListener";
 import { ensureAllayMic } from "./micStream";
@@ -87,6 +87,7 @@ export function AllayOverlay({
   spokenGreetingRef.current = spokenGreeting;
   const threadRef = useRef(thread);
   const openRef = useRef(open);
+  const speakingRef = useRef(speaking);
   const voiceRef = useRef(voiceOn);
   const listenOnRef = useRef(listenOn);
   const micReadyRef = useRef(micReady);
@@ -100,6 +101,7 @@ export function AllayOverlay({
   const userCaption = useRef("");
   threadRef.current = thread;
   openRef.current = open;
+  speakingRef.current = speaking;
   voiceRef.current = voiceOn;
   listenOnRef.current = listenOn;
   micReadyRef.current = micReady;
@@ -241,7 +243,7 @@ export function AllayOverlay({
     if (idleTimer.current) window.clearInterval(idleTimer.current);
     idleTimer.current = window.setInterval(() => {
       if (!conversationRef.current) return;
-      if (idleExpired(lastActivity.current, Date.now(), idleMs)) endConversation();
+      if (idleShouldEnd(lastActivity.current, Date.now(), speakingRef.current, idleMs)) endConversation();
     }, 1000);
   }
 
@@ -295,9 +297,20 @@ export function AllayOverlay({
     return synthesize(text);
   }
 
+  function beginSpeaking() {
+    speakingRef.current = true;
+    setSpeaking(true);
+  }
+
+  function finishSpeaking() {
+    speakingRef.current = false;
+    setSpeaking(false);
+    touchActivity();
+  }
+
   function showSpokenReply(text: string) {
     setStatus(text);
-    setSpeaking(true);
+    beginSpeaking();
     setListening(false);
     setNotice("Speaking…");
   }
@@ -306,7 +319,7 @@ export function AllayOverlay({
     speakToken.current += 1;
     stopDecodedGreeting();
     stopAllayPlayback();
-    setSpeaking(false);
+    finishSpeaking();
     setNotice((current) => (current === VOICE_READY_NOTICE || current === "Speaking…" ? "" : current));
     window.AllayCore?.setAudioLevel(0);
   }
@@ -358,7 +371,7 @@ export function AllayOverlay({
   async function playGreeting() {
     if (!voiceRef.current) return;
     const token = ++speakToken.current;
-    setSpeaking(true);
+    beginSpeaking();
     const greetingText = spokenGreetingRef.current;
     setStatus(greetingText);
     await resumeAllayAudio();
@@ -371,7 +384,7 @@ export function AllayOverlay({
       setNotice("voice unavailable");
       setStatus(greetingText);
     }
-    setSpeaking(false);
+    finishSpeaking();
     window.AllayCore?.setAudioLevel(0);
     if (conversationRef.current && threadRef.current.length === 0 && !answeredRef.current) {
       setListening(true);
@@ -500,13 +513,13 @@ export function AllayOverlay({
             touchActivity();
             stopDecodedGreeting();
             setListening(false);
-            setSpeaking(true);
+            beginSpeaking();
             setExecuting(true);
             window.AllayCore?.pulseCommand(1);
             window.setTimeout(() => setExecuting(false), 280);
           },
           onAssistantSpeakStop: () => {
-            setSpeaking(false);
+            finishSpeaking();
             setListening(true);
             window.AllayCore?.setAudioLevel(0);
           },
@@ -530,7 +543,7 @@ export function AllayOverlay({
     setThread(threadRef.current);
     setStatus(reply);
     if (!voiceRef.current || lessonLive()) return;
-    setSpeaking(true);
+    beginSpeaking();
     const token = ++speakToken.current;
     await loadVoiceMode();
     const played = await playClipWithRetry(reply, token, false);
@@ -538,7 +551,7 @@ export function AllayOverlay({
     if (played === "blocked") setTapToHear(true);
     if (played === "failed") setNotice("voice unavailable");
     else setNotice((current) => (current === VOICE_READY_NOTICE || current === "Speaking…" ? "" : current));
-    setSpeaking(false);
+    finishSpeaking();
     window.AllayCore?.setAudioLevel(0);
   }
 

@@ -59,7 +59,8 @@ export async function rewriteDraft(draft: string, examples: string[], fetchImpl:
         authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: model || 'gpt-4o-mini',
+        model: model || 'gpt-6-luna',
+        reasoning_effort: 'none',
         temperature: 0.2,
         messages: [
           { role: 'system', content: prompt.system },

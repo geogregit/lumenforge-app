@@ -18,6 +18,16 @@ export function idleExpired(lastActivityAt: number, now: number, idleMs = REALTI
   return now - lastActivityAt >= idleMs;
 }
 
+export function idleShouldEnd(
+  lastActivityAt: number,
+  now: number,
+  speaking: boolean,
+  idleMs = REALTIME_IDLE_MS,
+): boolean {
+  if (speaking) return false;
+  return idleExpired(lastActivityAt, now, idleMs);
+}
+
 export function realtimeInstructions(input: {
   view: string;
   title: string;
