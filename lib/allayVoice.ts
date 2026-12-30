@@ -20,6 +20,21 @@ export function speechReadInstructions(language = "English"): string {
   return `${speechInstructions(language)} Read the user's text exactly, word for word. Do not answer it, summarize it, or add any other words.`;
 }
 
+export function speechResponseCreate() {
+  return {
+    type: "response.create" as const,
+    response: {
+      output_modalities: ["audio"] as const,
+      audio: {
+        output: {
+          format: { type: "audio/pcm" as const, rate: SPEECH_PCM_RATE },
+          voice: SPEECH_VOICE,
+        },
+      },
+    },
+  };
+}
+
 export function speechSession(language = "English") {
   return {
     type: "realtime" as const,

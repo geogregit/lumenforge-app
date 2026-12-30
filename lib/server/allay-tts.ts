@@ -1,6 +1,6 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
 import WebSocket from 'ws'
-import { SPEECH_MODEL, SPEECH_PCM_RATE, SPEECH_VOICE, speechSession } from '@/lib/allayVoice'
+import { SPEECH_MODEL, SPEECH_PCM_RATE, SPEECH_VOICE, speechResponseCreate, speechSession } from '@/lib/allayVoice'
 import { speechDiffersMaterially } from '@/lib/speechFidelity'
 
 type FetchLike = typeof fetch
@@ -201,7 +201,7 @@ export async function readRealtimeSpeech(
             content: [{ type: 'input_text', text }],
           },
         })
-        send({ type: 'response.create', response: { output_modalities: ['audio'] } })
+        send(speechResponseCreate())
         return
       }
       if (payload.type === 'response.output_audio.delta' && payload.delta) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { SPEECH_MIME, SPEECH_MODEL, SPEECH_SPEED, SPEECH_VOICE, speechInstructions, speechSession } from '../lib/allayVoice.ts'
+import { SPEECH_MIME, SPEECH_MODEL, SPEECH_SPEED, SPEECH_VOICE, speechInstructions, speechResponseCreate, speechSession } from '../lib/allayVoice.ts'
 import { speechDiffersMaterially } from '../lib/speechFidelity.ts'
 import { handleTtsRequest } from '../lib/server/tts-handler.ts'
 
@@ -29,6 +29,11 @@ test('Allay speech uses the realtime coral voice at speed 1', () => {
   assert.equal(SPEECH_SPEED, 1)
   assert.equal(SPEECH_MIME, 'audio/mpeg')
   assert.match(session.instructions, /exactly, word for word/)
+  const created = speechResponseCreate()
+  assert.equal(created.response.audio.output.voice, 'coral')
+  assert.equal(created.response.audio.output.format.type, 'audio/pcm')
+  assert.equal('speed' in created.response.audio.output, false)
+  assert.equal(JSON.stringify(created).includes('speed'), false)
   assert.equal(
     speechInstructions('English'),
     'Speak in a warm, clear, engaging, conversational mentor voice at a natural everyday pace. Sound human and present, never robotic, monotone, or dragging. Speak only the written words, in English. Do not add, remove, or rephrase any words. Do not add an introduction or a closing.',
