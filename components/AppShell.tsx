@@ -8,11 +8,16 @@ import NavIcon from '@/components/NavIcon'
 import FirstRun, { useOnboarding } from '@/components/FirstRun'
 import SessionTimeout from '@/components/SessionTimeout'
 import { WorkspaceProvider, useWorkspace } from '@/components/WorkspaceProvider'
-import { isPublicPath } from '@/lib/public-routes'
+import { isHomePath, isPublicPath } from '@/lib/public-routes'
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   if (isPublicPath(pathname)) return <>{children}</>
+  if (isHomePath(pathname)) return <HomeShell>{children}</HomeShell>
+  return <SignedInApp>{children}</SignedInApp>
+}
+
+function SignedInApp({ children }: { children: React.ReactNode }) {
   return (
     <WorkspaceProvider>
       <FirstRun>
@@ -20,6 +25,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </FirstRun>
     </WorkspaceProvider>
   )
+}
+
+function HomeShell({ children }: { children: React.ReactNode }) {
+  const [signedIn, setSignedIn] = useState(false)
+  const supabase = createClient()
+
+  useEffect(() => {
+    let cancelled = false
+    supabase.auth.getUser().then(({ data }) => {
+      if (!cancelled) setSignedIn(Boolean(data.user))
+    }).catch(() => {
+      if (!cancelled) setSignedIn(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [supabase])
+
+  if (!signedIn) return <>{children}</>
+  return <SignedInApp>{children}</SignedInApp>
 }
 
 function SignedInShell({ children }: { children: React.ReactNode }) {

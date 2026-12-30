@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { isLegalPublicPath, isPublicPath } from './lib/public-routes'
+import { allowsSignedOut, isLegalPublicPath } from './lib/public-routes'
 
 export async function middleware(request: NextRequest) {
   if (isLegalPublicPath(request.nextUrl.pathname)) {
@@ -31,13 +31,13 @@ export async function middleware(request: NextRequest) {
   } catch {
     const login = new URL('/login', request.url)
     login.searchParams.set('error', 'unreachable')
-    if (!isPublicPath(request.nextUrl.pathname)) {
+    if (!allowsSignedOut(request.nextUrl.pathname)) {
       return NextResponse.redirect(login)
     }
     return response
   }
 
-  if (!user && !isPublicPath(request.nextUrl.pathname)) {
+  if (!user && !allowsSignedOut(request.nextUrl.pathname)) {
     const login = new URL('/login', request.url)
     login.searchParams.set('next', request.nextUrl.pathname)
     return NextResponse.redirect(login)
