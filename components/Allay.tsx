@@ -45,10 +45,7 @@ export default function Allay() {
     void loadVoiceMode()
   }, [])
   useEffect(() => {
-    if (!isHomePath(pathname)) {
-      setHomeSignedIn(false)
-      return
-    }
+    if (!isHomePath(pathname)) return
     let cancelled = false
     createClient().auth.getUser().then(({ data }) => {
       if (!cancelled) setHomeSignedIn(Boolean(data.user))

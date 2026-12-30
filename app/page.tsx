@@ -16,11 +16,13 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
+  let signedIn = false
   try {
     const { user } = await currentUser()
-    if (user) return <QuickLinks />
+    signedIn = Boolean(user)
   } catch {
     // Sign-in may be unreachable. The public homepage still has to render.
   }
+  if (signedIn) return <QuickLinks />
   return <PublicHome />
 }
