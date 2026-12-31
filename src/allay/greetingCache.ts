@@ -1,4 +1,5 @@
 import { SPEECH_FORMAT, SPEECH_MODEL, SPEECH_SPEED, speechInstructions } from "../../lib/allayVoice";
+import { allaySpeechGeneration } from "../../lib/client/voiceMode";
 import { allayGreeting } from "./speechPlan";
 
 const memory = new Map<string, string>();
@@ -110,12 +111,14 @@ async function loadGreetingClipNow(
     return url;
   }
   if (!synthesize) return null;
+  const generation = allaySpeechGeneration();
   let url: string | null = null;
   try {
     url = await synthesize(greeting);
   } catch (error) {
     console.warn("[Allay speech] greeting TTS failed", error);
   }
+  if (generation !== allaySpeechGeneration()) return null;
   if (!url) {
     noteGreetingFailure(key);
     console.warn("[Allay speech] greeting TTS did not return audio");

@@ -1,11 +1,14 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import AddAppDialog from '@/components/AddAppDialog'
+import AllayGreeting from '@/components/AllayGreeting'
 import OutlookConnection from '@/components/OutlookConnection'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import { Button, Modal, TextField, buttonClass } from '@/components/ui'
+import { cancelGreetingSpeech, resetGreetingSpeechGate } from '@/lib/client/greetingSpeech'
+import { clearGreetingSeen, hasSeenGreeting, markGreetingSeen } from '@/lib/allay-tour'
 
 type OnboardingControls = {
   replayTour: () => void
@@ -49,9 +52,11 @@ export const TOUR_STEPS = [
 type Phase = 'loading' | 'hidden' | 'welcome' | 'tour' | 'offer' | 'guide'
 
 export default function FirstRun({ children }: { children: ReactNode }) {
-  const { workspace, isPlatformOwner } = useWorkspace()
+  const { workspace, isPlatformOwner, name, apps, categories } = useWorkspace()
   const router = useRouter()
+  const pathname = usePathname()
   const [phase, setPhase] = useState<Phase>('loading')
+  const [greetingOpen, setGreetingOpen] = useState(false)
   const [step, setStep] = useState(0)
   const [guideStep, setGuideStep] = useState(0)
   const [tourCompleted, setTourCompleted] = useState(false)
@@ -79,13 +84,24 @@ export default function FirstRun({ children }: { children: ReactNode }) {
         setLinkUrl(data.quickLinkUrl || '')
         setTourCompleted(data.tourStatus === 'completed')
         setGuideCompleted(data.guideStatus === 'completed')
-        setPhase(data.tourStatus === 'unseen' ? 'welcome' : 'hidden')
+        setPhase('hidden')
       })
       .catch(() => {
         if (!cancelled) setPhase('hidden')
       })
     return () => { cancelled = true }
   }, [workspace?.id])
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (pathname !== '/') {
+        setGreetingOpen(false)
+        return
+      }
+      setGreetingOpen(!hasSeenGreeting(window.sessionStorage))
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [pathname])
 
   async function save(patch: Record<string, unknown>) {
     if (!workspace?.id) return
@@ -100,7 +116,9 @@ export default function FirstRun({ children }: { children: ReactNode }) {
     const next = status === 'completed' || !tourCompleted ? status : 'completed'
     if (next === 'completed') setTourCompleted(true)
     void save({ tourStatus: next })
-    setPhase('offer')
+    markGreetingSeen(window.sessionStorage)
+    setGreetingOpen(false)
+    setPhase('hidden')
   }
 
   function declineGuide() {
@@ -117,8 +135,11 @@ export default function FirstRun({ children }: { children: ReactNode }) {
   const tourTarget = phase === 'tour' ? TOUR_STEPS[step]?.id ?? null : null
   const controls: OnboardingControls = {
     replayTour: () => {
+      clearGreetingSeen(window.sessionStorage)
+      resetGreetingSpeechGate()
       setStep(0)
-      setPhase('welcome')
+      setGreetingOpen(true)
+      if (pathname !== '/') router.push('/')
     },
     openGuide: () => {
       setGuideStep(0)
@@ -130,25 +151,14 @@ export default function FirstRun({ children }: { children: ReactNode }) {
   return (
     <OnboardingContext.Provider value={controls}>
       {children}
-      <Modal
-        open={phase === 'welcome'}
-        title="Welcome"
-        description="A short tour shows the sidebar, Clients, how to add someone, and a client profile. You can skip it, and you can replay it later from Settings or Help."
-        onDismiss={() => finishTour('skipped')}
-      >
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => finishTour('skipped')}>Skip for now</Button>
-          <Button type="button" onClick={() => { setStep(0); setPhase('tour') }}>Start the tour</Button>
-        </div>
-      </Modal>
-
-      {phase === 'tour' && (
-        <TourPanel
-          step={step}
-          onSkip={() => finishTour('skipped')}
-          onBack={() => setStep((current) => current - 1)}
-          onNext={() => setStep((current) => current + 1)}
-          onDone={() => finishTour('completed')}
+      {greetingOpen && pathname === '/' && (
+        <AllayGreeting
+          name={name}
+          modules={workspace?.modules}
+          apps={apps}
+          categories={categories}
+          onSkip={() => { cancelGreetingSpeech(); finishTour('skipped') }}
+          onDone={() => { cancelGreetingSpeech(); finishTour('completed') }}
         />
       )}
 

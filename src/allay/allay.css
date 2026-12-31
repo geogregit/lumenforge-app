@@ -14,6 +14,73 @@
   left: calc(100% - 132px);
   width: 120px;
   height: 120px;
+  z-index: 90;
+}
+body[data-allay-greeting="fullscreen"] .allay-core-orb.mode-corner {
+  visibility: hidden;
+  pointer-events: none;
+}
+.allay-greeting-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: transparent;
+}
+.allay-greeting-overlay.is-greeting {
+  background: #040811;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.allay-tour-spotlight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 81;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow:
+    0 0 0 2px #67e8f9,
+    0 0 0 9999px rgba(4, 8, 17, 0.65);
+}
+.allay-greeting-stage {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 32px;
+}
+.allay-greeting-orb {
+  width: min(82vw, 58vh, 620px);
+  height: min(82vw, 58vh, 620px);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.allay-greeting-caption {
+  margin: 20px 0 0;
+  max-width: min(36rem, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e6f4ff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.allay-greeting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.allay-greeting-orb .allay-core-stage,
+.allay-greeting-orb .allay-core-canvas,
+.allay-greeting-orb .allay-core-fallback {
+  width: 100%;
+  height: 100%;
 }
 .allay-core-orb.mode-home {
   width: min(74vh, 680px);

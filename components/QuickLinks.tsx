@@ -141,6 +141,7 @@ export default function QuickLinks() {
 
   return (
     <Page>
+      <div data-tour="dashboard">
       <PageHeader
         eyebrow={workspace.name}
         title="Dashboard"
@@ -248,6 +249,7 @@ export default function QuickLinks() {
         </div>
       </Modal>
       <AddAppDialog open={adding} onClose={() => setAdding(false)} />
+      </div>
     </Page>
   )
 }
@@ -261,8 +263,13 @@ function AppGroup({ id, title, description, apps, pins, onPin, onRun }: {
   onPin: (app: WorkspaceApp) => void
   onRun: (app: WorkspaceApp) => void
 }) {
+  const tour = title.toLowerCase() === 'email' ? 'email'
+    : title.toLowerCase() === 'calendar' ? 'calendar'
+    : title.toLowerCase() === 'chat' ? 'chat'
+    : title.toLowerCase() === 'in this workspace' ? 'clients'
+    : undefined
   return (
-    <section aria-labelledby={`category-${id}`}>
+    <section aria-labelledby={`category-${id}`} data-tour={tour}>
       <h2 id={`category-${id}`} className="text-lg font-semibold text-ink">{title}</h2>
       {description && <p className="mt-1 text-sm text-[#8ba7c7]">{description}</p>}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
