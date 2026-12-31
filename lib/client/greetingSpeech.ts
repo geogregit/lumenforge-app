@@ -88,14 +88,23 @@ async function greetingAudioDeviceReady(): Promise<boolean> {
     if (!Ctor) return true
     const context = new Ctor()
     try {
-      if (context.state === 'suspended') await context.resume()
+      if (context.state === 'suspended') {
+        await Promise.race([
+          context.resume(),
+          new Promise((_, reject) => {
+            window.setTimeout(() => reject(new Error('audio_resume_timeout')), 1200)
+          }),
+        ])
+      }
       return context.state === 'running'
     } catch (error) {
       console.warn('[Allay speech] greeting AudioContext failed', error)
       return false
     } finally {
       try {
-        await context.close()
+        void context.close().catch((error) => {
+          console.warn('[Allay speech] greeting AudioContext close failed', error)
+        })
       } catch (error) {
         console.warn('[Allay speech] greeting AudioContext close failed', error)
       }
