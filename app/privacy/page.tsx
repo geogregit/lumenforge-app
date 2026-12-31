@@ -9,20 +9,30 @@ export const metadata: Metadata = {
   description: `Privacy Policy for ${business.legalName}, including how appointment scheduling, client communication, and SMS consent are handled.`,
 }
 
+const toc = [
+  { id: 'who-this-policy-covers', title: 'Who this policy covers' },
+  { id: 'information-collected', title: 'Information collected for scheduling and client communication' },
+  { id: 'sms-privacy', title: 'SMS Privacy' },
+  { id: 'other-sharing', title: 'Other sharing' },
+  { id: 'contact', title: 'Contact' },
+]
+
 export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
       description="How Allay Abode LLC collects and uses information for appointment scheduling and client communication."
+      updated="December 17, 2026."
+      toc={toc}
     >
-      <LegalSection title="Who this policy covers">
+      <LegalSection id="who-this-policy-covers" number={1} title="Who this policy covers">
         <p>
           {business.legalName} operates the scheduling platform at {business.siteUrl.replace('https://', '')}. This policy applies to information collected when a business uses that platform to schedule visits and communicate with its clients, and when a client provides contact details so the business can confirm a visit.
         </p>
         <p>Last updated December 17, 2026.</p>
       </LegalSection>
 
-      <LegalSection title="Information collected for scheduling and client communication">
+      <LegalSection id="information-collected" number={2} title="Information collected for scheduling and client communication">
         <p>For appointment scheduling and client communication, the platform collects:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>The client’s name, email address, and mobile phone number, as provided to the service provider.</li>
@@ -36,8 +46,8 @@ export default function PrivacyPolicyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="sms-privacy" title="SMS Privacy" prominent>
-        <p className="text-lg font-medium">{SMS_PRIVACY_STATEMENT}</p>
+      <LegalSection id="sms-privacy" number={3} title="SMS Privacy">
+        <p className="text-lg font-medium text-ink">{SMS_PRIVACY_STATEMENT}</p>
         <p>
           A mobile phone number collected for appointment confirmations is used to send those transactional texts. It is not used for marketing or promotional messages. SMS opt-in data and consent are kept for that same purpose: to know that the client agreed to appointment confirmations, and to honor a later STOP request.
         </p>
@@ -46,14 +56,14 @@ export default function PrivacyPolicyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Other sharing">
+      <LegalSection id="other-sharing" number={4} title="Other sharing">
         <p>
           Scheduling and contact details are available to the business the client scheduled with, because that business is the service provider for the visit. Vendors that host the platform or deliver a requested message may process the information needed to do that work. We may also disclose information when the law requires it.
         </p>
         <p>We do not sell personal information.</p>
       </LegalSection>
 
-      <LegalSection title="Contact">
+      <LegalSection id="contact" number={5} title="Contact">
         <p>
           Questions about this policy, or about a mobile number or SMS consent we hold, can be sent to{' '}
           <a href={`mailto:${business.contactEmail}`} className="underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">{business.contactEmail}</a>.
