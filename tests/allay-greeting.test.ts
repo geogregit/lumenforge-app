@@ -65,8 +65,11 @@ test('skip, blank tap, and replay are wired on the signed-in greeting', () => {
   assert.match(greeting, /onBlankTap/)
   assert.match(greeting, /playGreetingSpeech\(greeting\)/)
   assert.match(greeting, /void speakGreeting\(\)/)
-  assert.match(greeting, /function onBlankTap\(\) \{\s*onSkip\(\)/)
-  assert.match(greeting, /void speakGreeting\(\) \}\}>Take the tour/)
+  assert.match(greeting, /function onBlankTap\(\) \{\s*dismissGreeting\(\)/)
+  assert.match(greeting, /cancelGreetingSpeech\(\)/)
+  assert.match(greeting, /unlockGreetingAudio\(\)/)
+  assert.match(greeting, /waitForGreetingSpeechEnd\(\)/)
+  assert.match(greeting, /onClick=\{\(\) => \{ void onTakeTour\(\) \}\}>Take the tour/)
   assert.equal(greeting.includes('if (!spoken)'), false)
   assert.match(greeting, /aria-label=\{phase === 'greeting' \? greeting : current\.title\}/)
   assert.match(greeting, /role="dialog"/)
@@ -91,8 +94,12 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   assert.match(speech, /new Audio\(/)
   assert.match(speech, /audio\.play\(\)/)
   assert.match(speech, /AudioContext/)
-  assert.match(speech, /greetingAudioDeviceReady/)
+  assert.match(speech, /GREETING_RESUME_TIMEOUT_MS = 300/)
+  assert.match(speech, /AbortController/)
+  assert.match(speech, /greetingGeneration/)
+  assert.match(speech, /cancelGreetingSpeech/)
   assert.match(speech, /catch \(error\)/)
+  assert.equal(speech.includes('await unlockGreetingAudio()'), false)
   assert.equal(speech.includes('speechSynthesis'), false)
   assert.match(greeting, /playGreetingSpeech/)
   assert.match(greeting, /catch \(error\)/)
@@ -137,7 +144,14 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   globalThis.Audio = class {
     preload = ''
     src = ''
+    paused = true
+    ended = false
     setAttribute() {}
+    removeAttribute() {}
+    addEventListener() {}
+    removeEventListener() {}
+    load() {}
+    pause() { this.paused = true }
     play() { return Promise.reject(new Error('audio device failed')) }
   } as unknown as typeof Audio
   try {
@@ -184,8 +198,15 @@ test('the greeting speech helper plays only once until the gate is reset', async
   globalThis.Audio = class {
     preload = ''
     src = ''
+    paused = true
+    ended = false
     setAttribute() {}
-    play() { return Promise.resolve() }
+    removeAttribute() {}
+    addEventListener() {}
+    removeEventListener() {}
+    load() {}
+    pause() { this.paused = true }
+    play() { this.paused = false; return Promise.resolve() }
   } as unknown as typeof Audio
   try {
     const { playGreetingSpeech, resetGreetingSpeechGate } = await import('../lib/client/greetingSpeech.ts')
@@ -220,6 +241,125 @@ test('microphone access waits for a live voice session', () => {
   assert.equal(greeting.includes('getUserMedia'), false)
   assert.equal(greeting.includes('ensureAllayMic'), false)
   assert.equal(greeting.includes('microphonePermission'), false)
+})
+
+test('greeting resume is capped and a dismiss cancels speech that is still loading', async () => {
+  const speech = readFileSync(join(root, 'lib/client/greetingSpeech.ts'), 'utf8')
+  const greeting = readFileSync(join(root, 'components/AllayGreeting.tsx'), 'utf8')
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  const voice = readFileSync(join(root, 'lib/client/voiceMode.ts'), 'utf8')
+  const audio = readFileSync(join(root, 'src/allay/audioSession.ts'), 'utf8')
+  assert.match(speech, /GREETING_RESUME_TIMEOUT_MS = 300/)
+  assert.match(speech, /Load must not wait on AudioContext\.resume/)
+  assert.match(greeting, /void unlockGreetingAudio\(\)/)
+  assert.equal(greeting.includes('await unlockGreetingAudio()'), false)
+  assert.match(greeting, /greetingAutoplaySucceeded\(\)/)
+  assert.match(overlay, /cancelAllaySpeechRequests\(\)/)
+  assert.match(overlay, /function endConversation\(\) \{[\s\S]*cancelAllaySpeechRequests\(\)/)
+  assert.match(voice, /signal/)
+  assert.match(voice, /AbortController/)
+  assert.match(audio, /greetingSpeechIsPlaying\(\)/)
+  assert.match(audio, /if \(speechIsPlaying\(\) \|\| greetingSpeechIsPlaying\(\)\)/)
+
+  const originalFetch = globalThis.fetch
+  const originalAudio = globalThis.Audio
+  const originalAudioContext = globalThis.AudioContext
+  const originalWindow = globalThis.window
+  if (typeof globalThis.window === 'undefined') {
+    Object.defineProperty(globalThis, 'window', { value: globalThis, configurable: true })
+  }
+  let playCalls = 0
+  let releaseTts: (() => void) | null = null
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (init?.signal?.aborted) throw new DOMException('aborted', 'AbortError')
+    if (url.includes('/api/health')) {
+      return new Response(JSON.stringify({ openaiVoice: true, browserVoice: false }), { headers: { 'content-type': 'application/json' } })
+    }
+    await new Promise<void>((resolve, reject) => {
+      releaseTts = resolve
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+    })
+    return new Response(new Uint8Array(32), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
+  }) as typeof fetch
+  globalThis.AudioContext = class {
+    state = 'suspended'
+    resume() { return new Promise(() => undefined) }
+    close() { return Promise.resolve() }
+  } as unknown as typeof AudioContext
+  globalThis.Audio = class {
+    preload = ''
+    src = ''
+    paused = true
+    ended = false
+    setAttribute() {}
+    removeAttribute() { this.src = '' }
+    addEventListener() {}
+    removeEventListener() {}
+    load() {}
+    pause() { this.paused = true }
+    play() { playCalls += 1; this.paused = false; return Promise.resolve() }
+  } as unknown as typeof Audio
+  try {
+    const speechModule = await import('../lib/client/greetingSpeech.ts')
+    speechModule.resetGreetingSpeechGate()
+    const pending = speechModule.playGreetingSpeech("Hi, I'm Allay, your assistant. Shall I show you what I can do?")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    const unlockStarted = Date.now()
+    await speechModule.unlockGreetingAudio()
+    assert.equal(Date.now() - unlockStarted < 800, true)
+    speechModule.cancelGreetingSpeech()
+    releaseTts?.()
+    assert.equal(await pending, false)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    assert.equal(playCalls, 0)
+    speechModule.resetGreetingSpeechGate()
+  } finally {
+    globalThis.fetch = originalFetch
+    globalThis.Audio = originalAudio
+    globalThis.AudioContext = originalAudioContext
+    if (originalWindow === undefined) {
+      // @ts-expect-error test cleanup
+      delete globalThis.window
+    }
+  }
+})
+
+test('a cancelled live speech request does not return audio', async () => {
+  const originalFetch = globalThis.fetch
+  const originalWindow = globalThis.window
+  if (typeof globalThis.window === 'undefined') {
+    Object.defineProperty(globalThis, 'window', { value: globalThis, configurable: true })
+  }
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (url.includes('/api/health')) {
+      return new Response(JSON.stringify({ openaiVoice: true, browserVoice: false }), { headers: { 'content-type': 'application/json' } })
+    }
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(resolve, 1500)
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        reject(new DOMException('aborted', 'AbortError'))
+      })
+    })
+    if (init?.signal?.aborted) throw new DOMException('aborted', 'AbortError')
+    return new Response(new Uint8Array(32), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
+  }) as typeof fetch
+  try {
+    const voice = await import('../lib/client/voiceMode.ts')
+    voice.beginAllaySpeechRequest()
+    const pending = voice.fetchAllaySpeech('Hello there', 'English', 3)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    voice.cancelAllaySpeechRequests()
+    assert.equal(await pending, null)
+  } finally {
+    globalThis.fetch = originalFetch
+    if (originalWindow === undefined) {
+      // @ts-expect-error test cleanup
+      delete globalThis.window
+    }
+  }
 })
 
 test('public pages stay free of the signed-in greeting overlay', () => {

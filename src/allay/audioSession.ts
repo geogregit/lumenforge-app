@@ -1,3 +1,4 @@
+import { greetingSpeechIsPlaying } from "../../lib/client/greetingSpeech";
 import { envelopeLevel, type AllaySpeechBands } from "./voice";
 
 const SILENT_WAV =
@@ -11,6 +12,7 @@ let unlocked = false;
 let levelPump = 0;
 let levelListener: LevelListener | null = null;
 let greetingUrl = "";
+let playbackEpoch = 0;
 
 function AudioCtx(): typeof AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -92,9 +94,16 @@ export async function unlockAllayAudio(): Promise<boolean> {
   try {
     ensureGraph();
     if (!context || !audio) return false;
+    if (speechIsPlaying() || greetingSpeechIsPlaying()) {
+      unlocked = true;
+      if (context?.state === "suspended") {
+        void resumeAllayAudio();
+      }
+      return true;
+    }
     const running = await resumeAllayAudio();
     if (!running) return false;
-    if (unlocked || speechIsPlaying()) {
+    if (unlocked || speechIsPlaying() || greetingSpeechIsPlaying()) {
       unlocked = true;
       return true;
     }
@@ -146,12 +155,19 @@ export async function playAllayUrl(
     return "error";
   }
   if (!audio) return "error";
+  const epoch = playbackEpoch;
   await resumeAllayAudio();
+  if (epoch !== playbackEpoch) return "error";
+  if (greetingSpeechIsPlaying()) return "blocked";
   levelListener = onLevel;
   audio.muted = false;
   audio.src = url;
   try {
     await audio.play();
+    if (epoch !== playbackEpoch) {
+      audio.pause();
+      return "error";
+    }
     onStarted?.();
     startLevelPump();
     await new Promise<void>((resolve, reject) => {
@@ -199,6 +215,7 @@ export async function playDecodedGreeting(
 }
 
 export function stopAllayPlayback() {
+  playbackEpoch += 1;
   stopDecodedGreeting();
   stopLevelPump();
   if (!audio) return;

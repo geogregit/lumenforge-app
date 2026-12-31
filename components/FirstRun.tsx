@@ -7,7 +7,7 @@ import AllayGreeting from '@/components/AllayGreeting'
 import OutlookConnection from '@/components/OutlookConnection'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import { Button, Modal, TextField, buttonClass } from '@/components/ui'
-import { resetGreetingSpeechGate } from '@/lib/client/greetingSpeech'
+import { cancelGreetingSpeech, resetGreetingSpeechGate } from '@/lib/client/greetingSpeech'
 import { clearGreetingSeen, hasSeenGreeting, markGreetingSeen } from '@/lib/allay-tour'
 
 type OnboardingControls = {
@@ -157,8 +157,8 @@ export default function FirstRun({ children }: { children: ReactNode }) {
           modules={workspace?.modules}
           apps={apps}
           categories={categories}
-          onSkip={() => finishTour('skipped')}
-          onDone={() => finishTour('completed')}
+          onSkip={() => { cancelGreetingSpeech(); finishTour('skipped') }}
+          onDone={() => { cancelGreetingSpeech(); finishTour('completed') }}
         />
       )}
 

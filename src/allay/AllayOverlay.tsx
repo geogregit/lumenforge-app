@@ -21,7 +21,7 @@ import {
   unlockAllayAudio,
   watchAllayAudioVisibility,
 } from "./audioSession";
-import { loadVoiceMode } from "../../lib/client/voiceMode";
+import { beginAllaySpeechRequest, cancelAllaySpeechRequests, loadVoiceMode } from "../../lib/client/voiceMode";
 import { loadGreetingClip, recentGreetingFailures } from "./greetingCache";
 import { allayGreeting } from "./speechPlan";
 import { SPEECH_ATTEMPTS, speechRetryDelay } from "./voiceRetry";
@@ -217,6 +217,7 @@ export function AllayOverlay({
     const key = `${settings.voice}:${settings.language}:${greetingText}`;
     if (greetingTried.current === key) return;
     greetingTried.current = key;
+    beginAllaySpeechRequest();
     const url = await loadGreetingClip(settings.voice, settings.language, greetingText, synthesize);
     if (url) await decodeGreetingClip(url);
   }
@@ -252,6 +253,7 @@ export function AllayOverlay({
   function endConversation() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     speakToken.current += 1;
+    cancelAllaySpeechRequests();
     if (!lessonLive()) {
       stopDecodedGreeting();
       stopAllayPlayback();
@@ -307,6 +309,7 @@ export function AllayOverlay({
 
   function stopSpeechForNewQuestion() {
     speakToken.current += 1;
+    cancelAllaySpeechRequests();
     stopDecodedGreeting();
     stopAllayPlayback();
     finishSpeaking();
@@ -361,6 +364,7 @@ export function AllayOverlay({
   async function playGreeting() {
     if (!voiceRef.current) return;
     const token = ++speakToken.current;
+    beginAllaySpeechRequest();
     beginSpeaking();
     const greetingText = spokenGreetingRef.current;
     setStatus(greetingText);
@@ -536,6 +540,7 @@ export function AllayOverlay({
     if (!voiceRef.current || lessonLive()) return;
     beginSpeaking();
     const token = ++speakToken.current;
+    beginAllaySpeechRequest();
     await loadVoiceMode();
     const played = await playClipWithRetry(reply, token, false);
     if (played === "stale" || token !== speakToken.current) return;

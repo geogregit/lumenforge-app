@@ -1,8 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AllayCore } from '@/src/allay/AllayCore'
-import { playGreetingSpeech } from '@/lib/client/greetingSpeech'
+import {
+  cancelGreetingSpeech,
+  greetingAutoplaySucceeded,
+  greetingSpeechIsPlaying,
+  playGreetingSpeech,
+  unlockGreetingAudio,
+  waitForGreetingSpeechEnd,
+} from '@/lib/client/greetingSpeech'
 import { buildTourSteps, greetingText, type TourFeature } from '@/lib/allay-tour'
 import { Button } from '@/components/ui'
 
@@ -29,6 +36,8 @@ export default function AllayGreeting({
   const [step, setStep] = useState(0)
   const [spot, setSpot] = useState<{ top: number; left: number; width: number; height: number } | null>(null)
   const current = steps[step]
+  const dismissed = useRef(false)
+  const tourStarting = useRef(false)
 
   useEffect(() => {
     const update = () => {
@@ -63,15 +72,49 @@ export default function AllayGreeting({
   }
 
   useEffect(() => {
+    dismissed.current = false
     void speakGreeting()
     document.body.dataset.allayGreeting = 'fullscreen'
     return () => {
+      dismissed.current = true
+      cancelGreetingSpeech()
       delete document.body.dataset.allayGreeting
     }
   }, [])
 
-  function onBlankTap() {
+  function dismissGreeting() {
+    dismissed.current = true
+    cancelGreetingSpeech()
     onSkip()
+  }
+
+  function startTour() {
+    setStep(0)
+    setPhase('tour')
+    delete document.body.dataset.allayGreeting
+  }
+
+  async function onTakeTour() {
+    if (tourStarting.current || dismissed.current) return
+    tourStarting.current = true
+    void unlockGreetingAudio()
+    if (greetingSpeechIsPlaying() || greetingAutoplaySucceeded()) {
+      startTour()
+      tourStarting.current = false
+      return
+    }
+    try {
+      const started = await playGreetingSpeech(greeting, { fromGesture: true })
+      if (!dismissed.current && started && !greetingAutoplaySucceeded()) await waitForGreetingSpeechEnd()
+    } catch (error) {
+      console.warn('[Allay speech] greeting playback failed', error)
+    }
+    if (!dismissed.current) startTour()
+    tourStarting.current = false
+  }
+
+  function onBlankTap() {
+    dismissGreeting()
   }
 
   return (
@@ -90,8 +133,8 @@ export default function AllayGreeting({
           </div>
           <p className="allay-greeting-caption" data-testid="allay-greeting-caption">{greeting}</p>
           <div className="allay-greeting-actions" onClick={(event) => event.stopPropagation()}>
-            <Button type="button" onClick={() => { setStep(0); setPhase('tour'); delete document.body.dataset.allayGreeting; void speakGreeting() }}>Take the tour</Button>
-            <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
+            <Button type="button" onClick={() => { void onTakeTour() }}>Take the tour</Button>
+            <Button type="button" variant="secondary" onClick={dismissGreeting}>Skip</Button>
           </div>
         </div>
       ) : (
@@ -109,7 +152,7 @@ export default function AllayGreeting({
               <h2 className="mt-1 font-sans text-2xl text-ink">{current.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#8ba7c7]">{current.caption}</p>
               <div className="mt-4 flex flex-wrap justify-end gap-2">
-                <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
+                <Button type="button" variant="secondary" onClick={dismissGreeting}>Skip</Button>
                 {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((value) => value - 1)}>Back</Button>}
                 {step < steps.length - 1 ? (
                   <Button type="button" onClick={() => setStep((value) => value + 1)}>Next</Button>
