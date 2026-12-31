@@ -17,6 +17,17 @@ function StoreIcon({ app }: { app: StoreApp }) {
           <rect x="3" y="14" width="7" height="7" />
           <rect x="14" y="14" width="7" height="7" />
         </svg>
+      ) : app.icon === 'briefcase' ? (
+        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="#041018" strokeWidth="2">
+          <rect x="3" y="7" width="18" height="13" />
+          <path d="M8 7V5h8v2" />
+          <path d="M3 12h18" />
+        </svg>
+      ) : app.icon === 'video' ? (
+        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="#041018" strokeWidth="2">
+          <rect x="3" y="5" width="18" height="14" />
+          <path d="M10 9l6 3-6 3z" fill="#041018" stroke="none" />
+        </svg>
       ) : (
         <img src={business.logo.mark} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
       )}
@@ -51,7 +62,8 @@ export default function AppStore() {
                       <span className="border border-[rgba(56,189,248,0.28)] px-2 py-0.5 text-xs font-medium text-brand">Free</span>
                     </div>
                     {app.tagline ? <p className="mt-1 text-sm leading-relaxed text-[#8ba7c7]">{app.tagline}</p> : null}
-                    {app.note ? <p className="mt-1 text-sm leading-relaxed text-[#8ba7c7]">{app.note}</p> : null}
+                    {app.description ? <p className="mt-1 text-sm leading-relaxed text-[#8ba7c7]">{app.description}</p> : null}
+                    {app.note ? <p className="mt-1 text-xs font-medium text-brand">{app.note}</p> : null}
                     <p className="mt-2 text-xs tracking-wide text-[#8ba7c7]">{app.category}</p>
                     <p className="mt-3">
                       <a

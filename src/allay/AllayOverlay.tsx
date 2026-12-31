@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AllayCore } from "./AllayCore";
 import { emitAllayCoreEvent } from "./allayCoreHost";
 import {
@@ -81,6 +82,8 @@ export function AllayOverlay({
   const [tapToHear, setTapToHear] = useState(false);
   const [openLink, setOpenLink] = useState("");
   const [lessonActive, setLessonActive] = useState(false);
+  const pathname = usePathname();
+  const appStorePage = pathname === "/apps";
   const speakToken = useRef(0);
   const greetingTried = useRef("");
   const spokenGreetingRef = useRef(spokenGreeting);
@@ -181,15 +184,19 @@ export function AllayOverlay({
       stopWake();
       return;
     }
+    if (appStorePage) {
+      stopWake();
+      return;
+    }
     if (liveVoiceRef.current && micReady) startWake();
-  }, [listenOn, micReady]);
+  }, [listenOn, micReady, appStorePage]);
 
   function currentVoice(): AllayVoiceSettings {
     return voiceSettings?.() ?? { voice: "coral", language: "English", region: "United States" };
   }
 
   function startWake() {
-    if (!liveVoiceRef.current || conversationRef.current || lessonLive()) return;
+    if (appStorePage || !liveVoiceRef.current || conversationRef.current || lessonLive()) return;
     if (!listenerRef.current) {
       listenerRef.current = createWakeListener({
         onTranscript: (text, final) => handleWake(text, final),
@@ -387,8 +394,8 @@ export function AllayOverlay({
   }
 
   async function startConversation(firstQuestion?: string) {
-    liveVoiceRef.current = true;
-    const micReadyNow = ensureAllayMic();
+    liveVoiceRef.current = !appStorePage;
+    const micReadyNow = appStorePage ? Promise.resolve() : ensureAllayMic();
     pauseWake();
     conversationRef.current = true;
     answeredRef.current = Boolean(firstQuestion);
@@ -609,6 +616,7 @@ export function AllayOverlay({
   }
 
   async function enableListen() {
+    if (appStorePage) return;
     const granted = await requestMicrophone();
     if (!granted) {
       setNotice("Microphone access is needed so Allay can hear you.");
@@ -645,16 +653,18 @@ export function AllayOverlay({
             setListening(false);
             return;
           }
-          void ensureAllayMic().then(() => {
-            saveMicGranted(true);
-            setMicReady(true);
-          }).catch(() => undefined);
+          if (!appStorePage) {
+            void ensureAllayMic().then(() => {
+              saveMicGranted(true);
+              setMicReady(true);
+            }).catch(() => undefined);
+          }
           if (!open) void startConversation();
         }}
       >
         <AllayCore state={coreState} />
       </button>
-      {listenOn && !micReady && !open && !lessonActive ? (
+      {listenOn && !micReady && !open && !lessonActive && !appStorePage ? (
         <button type="button" className="allay-enable-pill" data-testid="allay-enable-listen" onClick={() => void enableListen()}>
           Enable &apos;Hey Allay&apos;
         </button>
@@ -664,7 +674,7 @@ export function AllayOverlay({
           <button type="button" className="allay-home-close" data-testid="allay-close" onClick={endConversation}>
             Back
           </button>
-          {listenOn && !micReady ? (
+          {listenOn && !micReady && !appStorePage ? (
             <button type="button" className="allay-panel-enable" data-testid="allay-panel-enable" onClick={() => void enableListen()}>
               Enable &apos;Hey Allay&apos;
             </button>
