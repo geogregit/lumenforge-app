@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AllayCore } from '@/src/allay/AllayCore'
-import { playAllayUrl, unlockAllayAudio } from '@/src/allay/audioSession'
-import { fetchAllaySpeech } from '@/lib/client/voiceMode'
+import { playGreetingSpeech } from '@/lib/client/greetingSpeech'
 import { buildTourSteps, greetingText, type TourFeature } from '@/lib/allay-tour'
 import { Button } from '@/components/ui'
 
@@ -60,10 +59,7 @@ export default function AllayGreeting({
     if (spoken) return
     setSpoken(true)
     try {
-      await unlockAllayAudio()
-      const url = await fetchAllaySpeech(greeting, 'English', 3)
-      if (!url) return
-      await playAllayUrl(url, () => undefined)
+      await playGreetingSpeech(greeting)
     } catch (error) {
       console.warn('[Allay speech] greeting playback failed', error)
     }
@@ -79,7 +75,7 @@ export default function AllayGreeting({
 
   return (
     <div
-      className="fixed inset-0 z-[80] bg-[rgba(4,8,17,0.82)]"
+      className="fixed inset-0 z-[80] bg-[rgba(4,8,17,0.94)] backdrop-blur-md"
       data-testid="allay-greeting"
       onClick={phase === 'greeting' ? onBlankTap : undefined}
     >
@@ -88,8 +84,10 @@ export default function AllayGreeting({
           <div className="allay-greeting-orb" data-testid="allay-greeting-orb" aria-hidden="true">
             <AllayCore state="standby" />
           </div>
-          <p className="mt-6 max-w-xl font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{greeting}</p>
-          <p className="mt-2 text-sm text-[#8ba7c7]">{spoken ? 'Tap a blank area to skip, or take the tour.' : 'Tap once to hear Allay, then take the tour or skip.'}</p>
+          <div className="mt-6 w-full max-w-xl rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(4,8,17,0.88)] px-4 py-4">
+            <p className="font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{greeting}</p>
+            <p className="mt-2 text-sm text-[#8ba7c7]">{spoken ? 'Tap a blank area to skip, or take the tour.' : 'Tap once to hear Allay, then take the tour or skip.'}</p>
+          </div>
           <div className="mt-6 flex flex-wrap justify-center gap-3" onClick={(event) => event.stopPropagation()}>
             <Button type="button" onClick={() => { setStep(0); setPhase('tour'); void speakGreeting() }}>Take the tour</Button>
             <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
@@ -99,7 +97,7 @@ export default function AllayGreeting({
         <>
           {spot && (
             <div
-              className="pointer-events-none fixed z-[81] rounded-2xl ring-2 ring-cyan-300 shadow-[0_0_0_9999px_rgba(4,8,17,0.62)]"
+              className="pointer-events-none fixed z-[81] rounded-2xl ring-2 ring-cyan-300 shadow-[0_0_0_9999px_rgba(4,8,17,0.88)]"
               style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }}
               data-testid="allay-tour-spotlight"
             />

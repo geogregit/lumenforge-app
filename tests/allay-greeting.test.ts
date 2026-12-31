@@ -61,13 +61,64 @@ test('skip, blank tap, and replay are wired on the signed-in greeting', () => {
   assert.match(greeting, /Take the tour/)
   assert.match(greeting, /Skip/)
   assert.match(greeting, /onBlankTap/)
-  assert.match(greeting, /fetchAllaySpeech/)
+  assert.match(greeting, /playGreetingSpeech/)
   assert.equal(greeting.includes('speechSynthesis'), false)
   assert.match(firstRun, /hasSeenGreeting/)
   assert.match(firstRun, /markGreetingSeen/)
   assert.match(firstRun, /clearGreetingSeen/)
   assert.match(help, /Replay the tour/)
   assert.match(settings, /Replay the tour/)
+})
+
+test('a failing greeting audio play does not throw out of the speech helper', async () => {
+  const speech = readFileSync(join(root, 'lib/client/greetingSpeech.ts'), 'utf8')
+  const greeting = readFileSync(join(root, 'components/AllayGreeting.tsx'), 'utf8')
+  assert.match(speech, /fetch\('\/api\/tts'/)
+  assert.match(speech, /new Audio\(/)
+  assert.match(speech, /audio\.play\(\)/)
+  assert.match(speech, /catch \(error\)/)
+  assert.equal(speech.includes('speechSynthesis'), false)
+  assert.match(greeting, /playGreetingSpeech/)
+  assert.match(greeting, /catch \(error\)/)
+  assert.match(greeting, /backdrop-blur/)
+
+  const originalFetch = globalThis.fetch
+  const originalAudio = globalThis.Audio
+  const originalWindow = globalThis.window
+  const originalWarn = console.warn
+  if (typeof globalThis.window === 'undefined') {
+    // Node test runner has no window; the helper only plays audio in a browser.
+    Object.defineProperty(globalThis, 'window', { value: globalThis, configurable: true })
+  }
+  const warnings: unknown[] = []
+  console.warn = (...args: unknown[]) => { warnings.push(args) }
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.includes('/api/health')) {
+      return new Response(JSON.stringify({ openaiVoice: true, browserVoice: false }), { headers: { 'content-type': 'application/json' } })
+    }
+    return new Response(new Uint8Array(32), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
+  }) as typeof fetch
+  globalThis.Audio = class {
+    preload = ''
+    src = ''
+    setAttribute() {}
+    play() { return Promise.reject(new Error('audio device failed')) }
+  } as unknown as typeof Audio
+  try {
+    const { playGreetingSpeech } = await import('../lib/client/greetingSpeech.ts')
+    const played = await playGreetingSpeech("Hi George, I'm Allay. I can walk you through this dashboard.")
+    assert.equal(played, false)
+    assert.equal(warnings.length > 0, true)
+  } finally {
+    globalThis.fetch = originalFetch
+    globalThis.Audio = originalAudio
+    console.warn = originalWarn
+    if (originalWindow === undefined) {
+      // @ts-expect-error test cleanup
+      delete globalThis.window
+    }
+  }
 })
 
 test('public pages stay free of the signed-in greeting overlay', () => {

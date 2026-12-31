@@ -1,0 +1,55 @@
+/** Play the dashboard greeting through /api/tts. Failures stay silent. */
+export async function playGreetingSpeech(text: string): Promise<boolean> {
+  const clean = text.replace(/\s+/g, ' ').trim().slice(0, 1400)
+  if (clean.length < 2) return false
+
+  let objectUrl = ''
+  try {
+    const health = await fetch('/api/health', { cache: 'no-store' })
+    const mode = (await health.json()) as { openaiVoice?: unknown }
+    if (mode.openaiVoice !== true) return false
+
+    const response = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: clean, voice: 'coral', language: 'English' }),
+    })
+    const type = response.headers.get('content-type') ?? ''
+    if (!response.ok || !type.includes('audio')) return false
+    const blob = await response.blob()
+    if (blob.size <= 16) return false
+    objectUrl = URL.createObjectURL(blob)
+  } catch (error) {
+    console.warn('[Allay speech] greeting speech request failed', error)
+    return false
+  }
+
+  try {
+    if (typeof window === 'undefined') return false
+    const AudioCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (AudioCtor) {
+      try {
+        const context = new AudioCtor()
+        if (context.state === 'suspended') await context.resume()
+        await context.close()
+      } catch (error) {
+        console.warn('[Allay speech] greeting AudioContext failed', error)
+      }
+    }
+  } catch (error) {
+    console.warn('[Allay speech] greeting AudioContext failed', error)
+  }
+
+  try {
+    const audio = new Audio()
+    audio.preload = 'auto'
+    audio.setAttribute('playsinline', 'true')
+    audio.setAttribute('webkit-playsinline', 'true')
+    audio.src = objectUrl
+    await audio.play()
+    return true
+  } catch (error) {
+    console.warn('[Allay speech] greeting playback failed', error)
+    return false
+  }
+}
