@@ -22,9 +22,11 @@ function memoryStorage(initial: Record<string, string> = {}) {
   }
 }
 
-test('the greeting uses a known first name and stays generic otherwise', () => {
-  assert.equal(greetingText('George Green'), "Hi George, I'm Allay. I can walk you through this dashboard.")
-  assert.equal(greetingText(''), "Hi, I'm Allay. I can walk you through this dashboard.")
+test('the greeting uses one spoken line and never a name variant', () => {
+  const line = "Hi, I'm Allay, your assistant. Shall I show you what I can do?"
+  assert.equal(greetingText('George Green'), line)
+  assert.equal(greetingText(''), line)
+  assert.equal(greetingText(null), line)
 })
 
 test('the greeting shows once per browser session and can be replayed', () => {
@@ -135,7 +137,7 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   } as unknown as typeof Audio
   try {
     const { playGreetingSpeech } = await import('../lib/client/greetingSpeech.ts')
-    const played = await playGreetingSpeech("Hi George, I'm Allay. I can walk you through this dashboard.")
+    const played = await playGreetingSpeech("Hi, I'm Allay, your assistant. Shall I show you what I can do?")
     assert.equal(played, false)
     assert.equal(warnings.length > 0, true)
   } finally {

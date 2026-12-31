@@ -25,12 +25,8 @@ function hasApp(input: TourInput, test: (app: { name: string; href: string; cate
   }))
 }
 
-export function greetingText(name?: string | null) {
-  const first = (name || '').trim().split(/\s+/)[0] || ''
-  const safe = /^[\p{L}][\p{L}'’-]{0,39}$/u.test(first) ? first : ''
-  return safe
-    ? `Hi ${safe}, I'm Allay. I can walk you through this dashboard.`
-    : `Hi, I'm Allay. I can walk you through this dashboard.`
+export function greetingText(_name?: string | null) {
+  return "Hi, I'm Allay, your assistant. Shall I show you what I can do?"
 }
 
 export function hasSeenGreeting(storage: Pick<Storage, 'getItem'> | null | undefined) {
