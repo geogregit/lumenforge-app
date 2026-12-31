@@ -42,6 +42,7 @@ export type WorkspaceCategory = {
 type WorkspaceState = {
   loading: boolean
   email: string
+  name: string
   isPlatformOwner: boolean
   workspace: WorkspaceInfo | null
   workspaces: { id: string; name: string; slug: string; role: string }[]
@@ -57,6 +58,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Omit<WorkspaceState, 'refresh'>>({
     loading: true,
     email: '',
+    name: '',
     isPlatformOwner: false,
     workspace: null,
     workspaces: [],
@@ -80,6 +82,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setState({
       loading: false,
       email: data.user?.email || '',
+      name: data.user?.name || '',
       isPlatformOwner: Boolean(data.isPlatformOwner),
       workspace,
       workspaces: data.workspaces || [],

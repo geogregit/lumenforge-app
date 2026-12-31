@@ -634,6 +634,7 @@ export function AllayOverlay({
         type="button"
         className={open ? "allay-core-orb mode-home" : "allay-core-orb mode-corner"}
         data-testid="allay-open"
+        data-tour="allay"
         aria-label="Open Allay"
         aria-expanded={open}
         onClick={(event) => {

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import {
+  ALLAY_GREETING_SESSION_KEY,
+  buildTourSteps,
+  clearGreetingSeen,
+  greetingText,
+  hasSeenGreeting,
+  markGreetingSeen,
+} from '../lib/allay-tour.ts'
+
+const root = join(import.meta.dirname, '..')
+
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data = { ...initial }
+  return {
+    getItem(key: string) { return data[key] ?? null },
+    setItem(key: string, value: string) { data[key] = value },
+    removeItem(key: string) { delete data[key] },
+  }
+}
+
+test('the greeting uses a known first name and stays generic otherwise', () => {
+  assert.equal(greetingText('George Green'), "Hi George, I'm Allay. I can walk you through this dashboard.")
+  assert.equal(greetingText(''), "Hi, I'm Allay. I can walk you through this dashboard.")
+})
+
+test('the greeting shows once per browser session and can be replayed', () => {
+  const storage = memoryStorage()
+  assert.equal(hasSeenGreeting(storage), false)
+  markGreetingSeen(storage)
+  assert.equal(storage.getItem(ALLAY_GREETING_SESSION_KEY), '1')
+  assert.equal(hasSeenGreeting(storage), true)
+  clearGreetingSeen(storage)
+  assert.equal(hasSeenGreeting(storage), false)
+})
+
+test('the tour only includes dashboard features that exist', () => {
+  const steps = buildTourSteps({
+    modules: ['booking', 'clients', 'routes'],
+    categories: [
+      { id: 'email', name: 'Email' },
+      { id: 'chat', name: 'Chat' },
+    ],
+    apps: [
+      { name: 'Outlook', href: 'https://outlook.office.com/mail/', category_id: 'email' },
+      { name: 'Microsoft Teams', href: 'https://teams.microsoft.com/', category_id: 'chat' },
+    ],
+  })
+  assert.deepEqual(steps.map((step) => step.id), ['dashboard', 'email', 'calendar', 'clients', 'chat', 'routes', 'allay'])
+  assert.equal(steps.some((step) => /accounting|payroll|hr|crm|project/i.test(step.title)), false)
+})
+
+test('skip, blank tap, and replay are wired on the signed-in greeting', () => {
+  const greeting = readFileSync(join(root, 'components/AllayGreeting.tsx'), 'utf8')
+  const firstRun = readFileSync(join(root, 'components/FirstRun.tsx'), 'utf8')
+  const help = readFileSync(join(root, 'app/help/page.tsx'), 'utf8')
+  const settings = readFileSync(join(root, 'app/settings/page.tsx'), 'utf8')
+  assert.match(greeting, /Take the tour/)
+  assert.match(greeting, /Skip/)
+  assert.match(greeting, /onBlankTap/)
+  assert.match(greeting, /fetchAllaySpeech/)
+  assert.equal(greeting.includes('speechSynthesis'), false)
+  assert.match(firstRun, /hasSeenGreeting/)
+  assert.match(firstRun, /markGreetingSeen/)
+  assert.match(firstRun, /clearGreetingSeen/)
+  assert.match(help, /Replay the tour/)
+  assert.match(settings, /Replay the tour/)
+})
+
+test('public pages stay free of the signed-in greeting overlay', () => {
+  for (const file of ['components/PublicHome.tsx', 'components/LegalPage.tsx', 'app/login/page.tsx', 'app/privacy/page.tsx', 'app/terms/page.tsx', 'app/sms-consent/page.tsx']) {
+    const source = readFileSync(join(root, file), 'utf8')
+    assert.equal(source.includes('AllayGreeting'), false, file)
+    assert.equal(source.includes('allay-greeting'), false, file)
+  }
+})
