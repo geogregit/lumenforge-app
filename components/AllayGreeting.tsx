@@ -87,6 +87,7 @@ export default function AllayGreeting({
           <div className="allay-greeting-orb" data-testid="allay-greeting-orb" aria-hidden="true">
             <AllayCore state="standby" />
           </div>
+          <p className="allay-greeting-caption" data-testid="allay-greeting-caption">{greeting}</p>
           <div className="allay-greeting-actions" onClick={(event) => event.stopPropagation()}>
             <Button type="button" onClick={() => { setStep(0); setPhase('tour'); void speakGreeting() }}>Take the tour</Button>
             <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
