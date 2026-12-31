@@ -27,7 +27,7 @@ import { allayGreeting } from "./speechPlan";
 import { SPEECH_ATTEMPTS, speechRetryDelay } from "./voiceRetry";
 import { REALTIME_IDLE_MS, idleShouldEnd, isConversationEndPhrase } from "./conversation";
 import { connectRealtime, realtimeFailureReason, type RealtimeHandlers, type RealtimeSession } from "./realtime";
-import { createWakeListener, microphonePermission, requestMicrophone, type WakeListener } from "./wakeListener";
+import { createWakeListener, requestMicrophone, type WakeListener } from "./wakeListener";
 import { ensureAllayMic } from "./micStream";
 import { matchWakeWord } from "./wakeWord";
 import "./allay.css";
@@ -94,6 +94,7 @@ export function AllayOverlay({
   const listenerRef = useRef<WakeListener | null>(null);
   const sessionRef = useRef<RealtimeSession | null>(null);
   const conversationRef = useRef(false);
+  const liveVoiceRef = useRef(false);
   const answeredRef = useRef(false);
   const lastActivity = useRef(0);
   const idleTimer = useRef(0);
@@ -142,18 +143,6 @@ export function AllayOverlay({
   }, [open]);
 
   useEffect(() => {
-    let cancelled = false;
-    const boot = async () => {
-      if (!loadListenPref()) return;
-      const permission = await microphonePermission();
-      if (cancelled) return;
-      if (permission === "granted" || loadMicGranted()) {
-        saveMicGranted(true);
-        setMicReady(true);
-        startWake();
-      }
-    };
-    void boot();
     const stopWatch = watchAllayAudioVisibility();
     const unlock = () => {
       void unlockAllayAudio().catch((error) => {
@@ -170,13 +159,12 @@ export function AllayOverlay({
         stopWake();
         return;
       }
-      if (!conversationRef.current && listenOnRef.current && micReadyRef.current) startWake();
+      if (liveVoiceRef.current && !conversationRef.current && listenOnRef.current && micReadyRef.current) startWake();
     };
     syncLesson();
     const lessonWatch = new MutationObserver(syncLesson);
     lessonWatch.observe(document.body, { attributes: true, attributeFilter: ["data-allay-lesson"] });
     return () => {
-      cancelled = true;
       stopWatch();
       lessonWatch.disconnect();
       window.removeEventListener("pointerdown", unlock);
@@ -193,7 +181,7 @@ export function AllayOverlay({
       stopWake();
       return;
     }
-    if (micReady) startWake();
+    if (liveVoiceRef.current && micReady) startWake();
   }, [listenOn, micReady]);
 
   function currentVoice(): AllayVoiceSettings {
@@ -201,7 +189,7 @@ export function AllayOverlay({
   }
 
   function startWake() {
-    if (conversationRef.current || lessonLive()) return;
+    if (!liveVoiceRef.current || conversationRef.current || lessonLive()) return;
     if (!listenerRef.current) {
       listenerRef.current = createWakeListener({
         onTranscript: (text, final) => handleWake(text, final),
@@ -279,7 +267,7 @@ export function AllayOverlay({
     setOpenLink("");
     setStatus(greeting);
     window.AllayCore?.setAudioLevel(0);
-    if (listenOnRef.current && micReadyRef.current && !lessonLive()) {
+    if (liveVoiceRef.current && listenOnRef.current && micReadyRef.current && !lessonLive()) {
       listenerRef.current?.resume();
       startWake();
     }
@@ -395,6 +383,7 @@ export function AllayOverlay({
   }
 
   async function startConversation(firstQuestion?: string) {
+    liveVoiceRef.current = true;
     const micReadyNow = ensureAllayMic();
     pauseWake();
     conversationRef.current = true;
@@ -620,6 +609,7 @@ export function AllayOverlay({
       setNotice("Microphone access is needed so Allay can hear you.");
       return;
     }
+    liveVoiceRef.current = true;
     saveMicGranted(true);
     saveListenPref(true);
     setMicReady(true);

@@ -16,6 +16,10 @@
   height: 120px;
   z-index: 90;
 }
+body[data-allay-greeting="fullscreen"] .allay-core-orb.mode-corner {
+  visibility: hidden;
+  pointer-events: none;
+}
 .allay-greeting-overlay {
   position: fixed;
   inset: 0;

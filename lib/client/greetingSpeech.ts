@@ -1,13 +1,24 @@
+let greetingPlay: 'idle' | 'active' | 'played' = 'idle'
+
+export function resetGreetingSpeechGate() {
+  greetingPlay = 'idle'
+}
+
 /** Play the dashboard greeting through /api/tts. Failures stay silent. */
 export async function playGreetingSpeech(text: string): Promise<boolean> {
+  if (greetingPlay === 'active' || greetingPlay === 'played') return greetingPlay === 'played'
   const clean = text.replace(/\s+/g, ' ').trim().slice(0, 1400)
   if (clean.length < 2) return false
+  greetingPlay = 'active'
 
   let objectUrl = ''
   try {
     const health = await fetch('/api/health', { cache: 'no-store' })
     const mode = (await health.json()) as { openaiVoice?: unknown }
-    if (mode.openaiVoice !== true) return false
+    if (mode.openaiVoice !== true) {
+      greetingPlay = 'idle'
+      return false
+    }
 
     const response = await fetch('/api/tts', {
       method: 'POST',
@@ -15,26 +26,41 @@ export async function playGreetingSpeech(text: string): Promise<boolean> {
       body: JSON.stringify({ text: clean, voice: 'coral', language: 'English' }),
     })
     const type = response.headers.get('content-type') ?? ''
-    if (!response.ok || !type.includes('audio')) return false
+    if (!response.ok || !type.includes('audio')) {
+      greetingPlay = 'idle'
+      return false
+    }
     const blob = await response.blob()
-    if (blob.size <= 16) return false
+    if (blob.size <= 16) {
+      greetingPlay = 'idle'
+      return false
+    }
     objectUrl = URL.createObjectURL(blob)
   } catch (error) {
+    greetingPlay = 'idle'
     console.warn('[Allay speech] greeting speech request failed', error)
     return false
   }
 
   try {
-    if (typeof window === 'undefined' || typeof Audio === 'undefined') return false
-    if (!(await greetingAudioDeviceReady())) return false
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+      greetingPlay = 'idle'
+      return false
+    }
+    if (!(await greetingAudioDeviceReady())) {
+      greetingPlay = 'idle'
+      return false
+    }
     const audio = new Audio()
     audio.preload = 'auto'
     audio.setAttribute('playsinline', 'true')
     audio.setAttribute('webkit-playsinline', 'true')
     audio.src = objectUrl
     await audio.play()
+    greetingPlay = 'played'
     return true
   } catch (error) {
+    greetingPlay = 'idle'
     console.warn('[Allay speech] greeting playback failed', error)
     return false
   }

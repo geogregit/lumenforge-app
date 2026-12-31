@@ -64,6 +64,10 @@ test('skip, blank tap, and replay are wired on the signed-in greeting', () => {
   assert.match(greeting, /Skip/)
   assert.match(greeting, /onBlankTap/)
   assert.match(greeting, /playGreetingSpeech\(greeting\)/)
+  assert.match(greeting, /void speakGreeting\(\)/)
+  assert.match(greeting, /function onBlankTap\(\) \{\s*onSkip\(\)/)
+  assert.match(greeting, /void speakGreeting\(\) \}\}>Take the tour/)
+  assert.equal(greeting.includes('if (!spoken)'), false)
   assert.match(greeting, /aria-label=\{phase === 'greeting' \? greeting : current\.title\}/)
   assert.match(greeting, /role="dialog"/)
   assert.match(greeting, /data-testid="allay-greeting-caption">\{greeting\}<\/p>/)
@@ -103,6 +107,7 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   assert.match(css, /\.allay-greeting-overlay \{[\s\S]*background:\s*transparent/)
   assert.match(css, /\.allay-tour-spotlight[\s\S]*rgba\(4, 8, 17, 0\.65\)/)
   assert.match(css, /\.allay-core-orb\.mode-corner[\s\S]*z-index:\s*90/)
+  assert.match(css, /body\[data-allay-greeting="fullscreen"\] \.allay-core-orb\.mode-corner[\s\S]*visibility:\s*hidden/)
   assert.match(css, /\.allay-greeting-orb[\s\S]*min\(82vw, 58vh, 620px\)/)
   assert.match(css, /backdrop-filter:\s*blur\(20px\)/)
 
@@ -136,10 +141,12 @@ test('a failing greeting audio play does not throw out of the speech helper', as
     play() { return Promise.reject(new Error('audio device failed')) }
   } as unknown as typeof Audio
   try {
-    const { playGreetingSpeech } = await import('../lib/client/greetingSpeech.ts')
+    const { playGreetingSpeech, resetGreetingSpeechGate } = await import('../lib/client/greetingSpeech.ts')
+    resetGreetingSpeechGate()
     const played = await playGreetingSpeech("Hi, I'm Allay, your assistant. Shall I show you what I can do?")
     assert.equal(played, false)
     assert.equal(warnings.length > 0, true)
+    resetGreetingSpeechGate()
   } finally {
     globalThis.fetch = originalFetch
     globalThis.Audio = originalAudio
@@ -150,6 +157,69 @@ test('a failing greeting audio play does not throw out of the speech helper', as
       delete globalThis.window
     }
   }
+})
+
+test('the greeting speech helper plays only once until the gate is reset', async () => {
+  const originalFetch = globalThis.fetch
+  const originalAudio = globalThis.Audio
+  const originalAudioContext = globalThis.AudioContext
+  const originalWindow = globalThis.window
+  if (typeof globalThis.window === 'undefined') {
+    Object.defineProperty(globalThis, 'window', { value: globalThis, configurable: true })
+  }
+  let ttsCalls = 0
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.includes('/api/health')) {
+      return new Response(JSON.stringify({ openaiVoice: true, browserVoice: false }), { headers: { 'content-type': 'application/json' } })
+    }
+    ttsCalls += 1
+    return new Response(new Uint8Array(32), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
+  }) as typeof fetch
+  globalThis.AudioContext = class {
+    state = 'running'
+    resume() { return Promise.resolve() }
+    close() { return Promise.resolve() }
+  } as unknown as typeof AudioContext
+  globalThis.Audio = class {
+    preload = ''
+    src = ''
+    setAttribute() {}
+    play() { return Promise.resolve() }
+  } as unknown as typeof Audio
+  try {
+    const { playGreetingSpeech, resetGreetingSpeechGate } = await import('../lib/client/greetingSpeech.ts')
+    resetGreetingSpeechGate()
+    const line = "Hi, I'm Allay, your assistant. Shall I show you what I can do?"
+    assert.equal(await playGreetingSpeech(line), true)
+    assert.equal(await playGreetingSpeech(line), true)
+    assert.equal(ttsCalls, 1)
+    resetGreetingSpeechGate()
+  } finally {
+    globalThis.fetch = originalFetch
+    globalThis.Audio = originalAudio
+    globalThis.AudioContext = originalAudioContext
+    if (originalWindow === undefined) {
+      // @ts-expect-error test cleanup
+      delete globalThis.window
+    }
+  }
+})
+
+test('microphone access waits for a live voice session', () => {
+  const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  const greeting = readFileSync(join(root, 'components/AllayGreeting.tsx'), 'utf8')
+  const boot = overlay.slice(overlay.indexOf('const stopWatch = watchAllayAudioVisibility();'), overlay.indexOf('}, []);'))
+  assert.equal(boot.includes('microphonePermission'), false)
+  assert.equal(boot.includes('ensureAllayMic'), false)
+  assert.equal(boot.includes('startWake'), false)
+  assert.equal(boot.includes('getUserMedia'), false)
+  assert.match(overlay, /function startWake\(\) \{\s*if \(!liveVoiceRef\.current/)
+  assert.match(overlay, /async function startConversation[\s\S]*liveVoiceRef\.current = true/)
+  assert.match(overlay, /async function enableListen[\s\S]*liveVoiceRef\.current = true/)
+  assert.equal(greeting.includes('getUserMedia'), false)
+  assert.equal(greeting.includes('ensureAllayMic'), false)
+  assert.equal(greeting.includes('microphonePermission'), false)
 })
 
 test('public pages stay free of the signed-in greeting overlay', () => {
