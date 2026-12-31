@@ -1,12 +1,28 @@
 let greetingPlay: 'idle' | 'active' | 'played' = 'idle'
+let greetingInflight: Promise<boolean> | null = null
 
 export function resetGreetingSpeechGate() {
   greetingPlay = 'idle'
+  greetingInflight = null
 }
 
 /** Play the dashboard greeting through /api/tts. Failures stay silent. */
 export async function playGreetingSpeech(text: string): Promise<boolean> {
-  if (greetingPlay === 'active' || greetingPlay === 'played') return greetingPlay === 'played'
+  if (greetingPlay === 'played') return true
+  if (greetingInflight) {
+    const played = await greetingInflight
+    if (played) return true
+  }
+  greetingInflight = playGreetingSpeechOnce(text)
+  try {
+    return await greetingInflight
+  } finally {
+    greetingInflight = null
+  }
+}
+
+async function playGreetingSpeechOnce(text: string): Promise<boolean> {
+  if (greetingPlay === 'played') return true
   const clean = text.replace(/\s+/g, ' ').trim().slice(0, 1400)
   if (clean.length < 2) return false
   greetingPlay = 'active'

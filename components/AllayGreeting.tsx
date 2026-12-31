@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AllayCore } from '@/src/allay/AllayCore'
 import { playGreetingSpeech } from '@/lib/client/greetingSpeech'
 import { buildTourSteps, greetingText, type TourFeature } from '@/lib/allay-tour'
@@ -27,7 +27,6 @@ export default function AllayGreeting({
   const greeting = greetingText(name)
   const [phase, setPhase] = useState<Phase>('greeting')
   const [step, setStep] = useState(0)
-  const speakLock = useRef(false)
   const [spot, setSpot] = useState<{ top: number; left: number; width: number; height: number } | null>(null)
   const current = steps[step]
 
@@ -56,13 +55,9 @@ export default function AllayGreeting({
   }, [phase, current])
 
   async function speakGreeting() {
-    if (speakLock.current) return
-    speakLock.current = true
     try {
-      const played = await playGreetingSpeech(greeting)
-      if (!played) speakLock.current = false
+      await playGreetingSpeech(greeting)
     } catch (error) {
-      speakLock.current = false
       console.warn('[Allay speech] greeting playback failed', error)
     }
   }
