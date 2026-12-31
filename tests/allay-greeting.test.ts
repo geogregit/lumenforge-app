@@ -76,8 +76,8 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   assert.match(speech, /fetch\('\/api\/tts'/)
   assert.match(speech, /new Audio\(/)
   assert.match(speech, /audio\.play\(\)/)
-  assert.equal(speech.includes('new AudioContext'), false)
-  assert.equal(speech.includes('webkitAudioContext'), false)
+  assert.match(speech, /AudioContext/)
+  assert.match(speech, /greetingAudioDeviceReady/)
   assert.match(speech, /catch \(error\)/)
   assert.equal(speech.includes('speechSynthesis'), false)
   assert.match(greeting, /playGreetingSpeech/)
@@ -92,6 +92,7 @@ test('a failing greeting audio play does not throw out of the speech helper', as
 
   const originalFetch = globalThis.fetch
   const originalAudio = globalThis.Audio
+  const originalAudioContext = globalThis.AudioContext
   const originalWindow = globalThis.window
   const originalWarn = console.warn
   if (typeof globalThis.window === 'undefined') {
@@ -107,6 +108,11 @@ test('a failing greeting audio play does not throw out of the speech helper', as
     }
     return new Response(new Uint8Array(32), { status: 200, headers: { 'content-type': 'audio/mpeg' } })
   }) as typeof fetch
+  globalThis.AudioContext = class {
+    state = 'suspended'
+    resume() { return Promise.reject(new Error('Failed to start the audio device')) }
+    close() { return Promise.resolve() }
+  } as unknown as typeof AudioContext
   globalThis.Audio = class {
     preload = ''
     src = ''
@@ -121,6 +127,7 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   } finally {
     globalThis.fetch = originalFetch
     globalThis.Audio = originalAudio
+    globalThis.AudioContext = originalAudioContext
     console.warn = originalWarn
     if (originalWindow === undefined) {
       // @ts-expect-error test cleanup

@@ -26,6 +26,7 @@ export async function playGreetingSpeech(text: string): Promise<boolean> {
 
   try {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return false
+    if (!(await greetingAudioDeviceReady())) return false
     const audio = new Audio()
     audio.preload = 'auto'
     audio.setAttribute('playsinline', 'true')
@@ -35,6 +36,30 @@ export async function playGreetingSpeech(text: string): Promise<boolean> {
     return true
   } catch (error) {
     console.warn('[Allay speech] greeting playback failed', error)
+    return false
+  }
+}
+
+async function greetingAudioDeviceReady(): Promise<boolean> {
+  try {
+    const Ctor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctor) return true
+    const context = new Ctor()
+    try {
+      if (context.state === 'suspended') await context.resume()
+      return context.state === 'running'
+    } catch (error) {
+      console.warn('[Allay speech] greeting AudioContext failed', error)
+      return false
+    } finally {
+      try {
+        await context.close()
+      } catch (error) {
+        console.warn('[Allay speech] greeting AudioContext close failed', error)
+      }
+    }
+  } catch (error) {
+    console.warn('[Allay speech] greeting AudioContext failed', error)
     return false
   }
 }
