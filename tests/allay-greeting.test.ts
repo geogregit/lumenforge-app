@@ -76,6 +76,8 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   assert.match(speech, /fetch\('\/api\/tts'/)
   assert.match(speech, /new Audio\(/)
   assert.match(speech, /audio\.play\(\)/)
+  assert.equal(speech.includes('new AudioContext'), false)
+  assert.equal(speech.includes('webkitAudioContext'), false)
   assert.match(speech, /catch \(error\)/)
   assert.equal(speech.includes('speechSynthesis'), false)
   assert.match(greeting, /playGreetingSpeech/)

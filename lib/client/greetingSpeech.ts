@@ -25,22 +25,7 @@ export async function playGreetingSpeech(text: string): Promise<boolean> {
   }
 
   try {
-    if (typeof window === 'undefined') return false
-    const AudioCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (AudioCtor) {
-      try {
-        const context = new AudioCtor()
-        if (context.state === 'suspended') await context.resume()
-        await context.close()
-      } catch (error) {
-        console.warn('[Allay speech] greeting AudioContext failed', error)
-      }
-    }
-  } catch (error) {
-    console.warn('[Allay speech] greeting AudioContext failed', error)
-  }
-
-  try {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return false
     const audio = new Audio()
     audio.preload = 'auto'
     audio.setAttribute('playsinline', 'true')
