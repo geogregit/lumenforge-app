@@ -59,10 +59,14 @@ export default function AllayGreeting({
   async function speakGreeting() {
     if (spoken) return
     setSpoken(true)
-    await unlockAllayAudio()
-    const url = await fetchAllaySpeech(greeting, 'English', 3)
-    if (!url) return
-    await playAllayUrl(url, () => undefined)
+    try {
+      await unlockAllayAudio()
+      const url = await fetchAllaySpeech(greeting, 'English', 3)
+      if (!url) return
+      await playAllayUrl(url, () => undefined)
+    } catch (error) {
+      console.warn('[Allay speech] greeting playback failed', error)
+    }
   }
 
   function onBlankTap() {
