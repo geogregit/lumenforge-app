@@ -77,18 +77,17 @@ export default function AllayGreeting({
     <div
       className={phase === 'greeting' ? 'allay-greeting-overlay is-greeting' : 'allay-greeting-overlay is-tour'}
       data-testid="allay-greeting"
+      role="dialog"
+      aria-modal="true"
+      aria-label={phase === 'greeting' ? greeting : current.title}
       onClick={phase === 'greeting' ? onBlankTap : undefined}
     >
       {phase === 'greeting' ? (
-        <div className="flex h-full flex-col items-center justify-center px-4 text-center">
+        <div className="allay-greeting-stage">
           <div className="allay-greeting-orb" data-testid="allay-greeting-orb" aria-hidden="true">
             <AllayCore state="standby" />
           </div>
-          <div className="mt-6 w-full max-w-xl rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(4,8,17,0.88)] px-4 py-4">
-            <p className="font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{greeting}</p>
-            <p className="mt-2 text-sm text-[#8ba7c7]">{spoken ? 'Tap a blank area to skip, or take the tour.' : 'Tap once to hear Allay, then take the tour or skip.'}</p>
-          </div>
-          <div className="mt-6 flex flex-wrap justify-center gap-3" onClick={(event) => event.stopPropagation()}>
+          <div className="allay-greeting-actions" onClick={(event) => event.stopPropagation()}>
             <Button type="button" onClick={() => { setStep(0); setPhase('tour'); void speakGreeting() }}>Take the tour</Button>
             <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
           </div>

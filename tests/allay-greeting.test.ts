@@ -62,6 +62,11 @@ test('skip, blank tap, and replay are wired on the signed-in greeting', () => {
   assert.match(greeting, /Skip/)
   assert.match(greeting, /onBlankTap/)
   assert.match(greeting, /playGreetingSpeech/)
+  assert.match(greeting, /aria-label=\{phase === 'greeting' \? greeting : current\.title\}/)
+  assert.match(greeting, /role="dialog"/)
+  assert.equal(greeting.includes('Tap once to hear Allay'), false)
+  assert.equal(greeting.includes('Tap a blank area to skip'), false)
+  assert.equal(greeting.includes('{greeting}</p>'), false)
   assert.equal(greeting.includes('speechSynthesis'), false)
   assert.match(firstRun, /hasSeenGreeting/)
   assert.match(firstRun, /markGreetingSeen/)
@@ -93,6 +98,7 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   assert.match(css, /\.allay-greeting-overlay \{[\s\S]*background:\s*transparent/)
   assert.match(css, /\.allay-tour-spotlight[\s\S]*rgba\(4, 8, 17, 0\.65\)/)
   assert.match(css, /\.allay-core-orb\.mode-corner[\s\S]*z-index:\s*90/)
+  assert.match(css, /\.allay-greeting-orb[\s\S]*min\(82vw, 58vh, 620px\)/)
   assert.match(css, /backdrop-filter:\s*blur\(20px\)/)
 
   const originalFetch = globalThis.fetch
