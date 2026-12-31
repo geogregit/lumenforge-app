@@ -14,14 +14,28 @@
   left: calc(100% - 132px);
   width: 120px;
   height: 120px;
+  z-index: 90;
 }
 .allay-greeting-overlay {
   position: fixed;
   inset: 0;
   z-index: 80;
+  background: transparent;
+}
+.allay-greeting-overlay.is-greeting {
   background: #040811;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+}
+.allay-tour-spotlight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 81;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow:
+    0 0 0 2px #67e8f9,
+    0 0 0 9999px rgba(4, 8, 17, 0.65);
 }
 .allay-greeting-orb {
   width: min(56vw, 280px);

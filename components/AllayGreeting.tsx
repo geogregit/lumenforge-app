@@ -75,7 +75,7 @@ export default function AllayGreeting({
 
   return (
     <div
-      className="allay-greeting-overlay"
+      className={phase === 'greeting' ? 'allay-greeting-overlay is-greeting' : 'allay-greeting-overlay is-tour'}
       data-testid="allay-greeting"
       onClick={phase === 'greeting' ? onBlankTap : undefined}
     >
@@ -97,7 +97,7 @@ export default function AllayGreeting({
         <>
           {spot && (
             <div
-              className="pointer-events-none fixed z-[81] rounded-2xl ring-2 ring-cyan-300 shadow-[0_0_0_9999px_rgba(4,8,17,0.88)]"
+              className="allay-tour-spotlight"
               style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }}
               data-testid="allay-tour-spotlight"
             />

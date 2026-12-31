@@ -85,9 +85,14 @@ test('a failing greeting audio play does not throw out of the speech helper', as
   const audio = readFileSync(join(root, 'src/allay/audioSession.ts'), 'utf8')
   assert.match(audio, /AudioContext creation failed/)
   assert.match(audio, /if \(!running\) return false/)
-  assert.match(greeting, /allay-greeting-overlay/)
+  assert.match(greeting, /allay-greeting-overlay is-greeting/)
+  assert.match(greeting, /allay-greeting-overlay is-tour/)
+  assert.match(greeting, /allay-tour-spotlight/)
   const css = readFileSync(join(root, 'src/allay/allay.css'), 'utf8')
-  assert.match(css, /\.allay-greeting-overlay[\s\S]*background:\s*#040811/)
+  assert.match(css, /\.allay-greeting-overlay\.is-greeting[\s\S]*background:\s*#040811/)
+  assert.match(css, /\.allay-greeting-overlay \{[\s\S]*background:\s*transparent/)
+  assert.match(css, /\.allay-tour-spotlight[\s\S]*rgba\(4, 8, 17, 0\.65\)/)
+  assert.match(css, /\.allay-core-orb\.mode-corner[\s\S]*z-index:\s*90/)
   assert.match(css, /backdrop-filter:\s*blur\(20px\)/)
 
   const originalFetch = globalThis.fetch
