@@ -91,7 +91,7 @@ export default function AllayGreeting({
           <p className="mt-6 max-w-xl font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{greeting}</p>
           <p className="mt-2 text-sm text-[#8ba7c7]">{spoken ? 'Tap a blank area to skip, or take the tour.' : 'Tap once to hear Allay, then take the tour or skip.'}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3" onClick={(event) => event.stopPropagation()}>
-            <Button type="button" onClick={() => { void speakGreeting(); setStep(0); setPhase('tour') }}>Take the tour</Button>
+            <Button type="button" onClick={() => { setStep(0); setPhase('tour'); void speakGreeting() }}>Take the tour</Button>
             <Button type="button" variant="secondary" onClick={onSkip}>Skip</Button>
           </div>
         </div>
