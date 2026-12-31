@@ -68,7 +68,7 @@ function SignedInShell({ children }: { children: React.ReactNode }) {
             {modules.has('clients') && <NavLink href="/clients" open={open} icon="users" label="Clients" tour="clients" highlighted={tourTarget === 'clients' || tourTarget === 'add' || tourTarget === 'profile'} onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {modules.has('routes') && <NavLink href="/routes" open={open} icon="map" label="Routes" tour="routes" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {modules.has('notifications') && <NavLink href="/notifications" open={open} icon="bell" label="Notifications" tour="notifications" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
-            {admin && <NavLink href="/apps" open={open} icon="spark" label="Edit apps" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
+            {admin && <NavLink href="/apps/edit" open={open} icon="spark" label="Edit apps" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             {admin && <NavLink href="/branding" open={open} icon="palette" label="Branding" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />}
             <NavLink href="/help" open={open} icon="help" label="Help" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />
             <NavLink href="/settings" open={open} icon="settings" label="Settings" onNavigate={() => window.innerWidth < 768 && setOpen(false)} />

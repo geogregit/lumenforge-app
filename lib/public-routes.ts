@@ -30,10 +30,15 @@ export function isAllayPublicPath(pathname: string) {
   return ALLAY_PUBLIC_PATHS.includes(normalizePathname(pathname))
 }
 
+/** The public App Store is browse-only and does not require a sign-in. */
+export function isAppStorePath(pathname: string) {
+  return normalizePathname(pathname) === '/apps'
+}
+
 /** Routes that render for a signed-out visitor. Login stays public, including its subpaths. */
 export function isPublicPath(pathname: string) {
   const path = normalizePathname(pathname)
-  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path) || isAllayPublicPath(path)
+  return path === '/login' || path.startsWith('/login/') || isLegalPublicPath(path) || isAllayPublicPath(path) || isAppStorePath(path)
 }
 
 /** The homepage is the public landing page when signed out, and the dashboard when signed in. */

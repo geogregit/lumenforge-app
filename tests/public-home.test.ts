@@ -13,6 +13,8 @@ test('the public homepage keeps the business facts, sign-in, phone, and SMS opt-
   assert.match(home, /business\.legalName/)
   assert.match(home, /business\.contactPhone/)
   assert.match(home, /href="\/login"/)
+  assert.match(home, /href="\/apps"/)
+  assert.match(home, /App Store/)
   assert.match(home, /Sign in/)
   assert.match(home, /Text messages are opt-in/)
   assert.match(home, /Msg & data rates may apply/)

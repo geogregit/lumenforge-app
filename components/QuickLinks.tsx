@@ -149,7 +149,7 @@ export default function QuickLinks() {
         actions={canAdd ? (
           <>
             <Button type="button" onClick={() => setAdding(true)}>Add app</Button>
-            <Link href="/apps" className={buttonClass('secondary')}>Edit apps</Link>
+            <Link href="/apps/edit" className={buttonClass('secondary')}>Edit apps</Link>
           </>
         ) : undefined}
       />

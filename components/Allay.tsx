@@ -21,7 +21,8 @@ const PAGE_HELP: Record<string, { title: string; summary: string }> = {
   '/notifications': { title: 'Notifications', summary: 'Updates and requests.' },
   '/settings': { title: 'Settings', summary: 'Account, sign-in, and connected apps.' },
   '/help': { title: 'Help', summary: 'Tour, guide, and where to go.' },
-  '/apps': { title: 'Edit apps', summary: 'Add or change the apps on the dashboard.' },
+  '/apps': { title: 'App Store', summary: 'Browse the free ALLAYABODE apps.' },
+  '/apps/edit': { title: 'Edit apps', summary: 'Add or change the apps on the dashboard.' },
   '/branding': { title: 'Branding', summary: 'Business name, logo, and colors.' },
   '/owner': { title: 'Platform tools', summary: 'Create a workspace and invite its first admin.' },
   '/login': { title: 'Sign in', summary: 'Sign in or create an account.' },
@@ -42,8 +43,9 @@ export default function Allay() {
   const pathname = usePathname()
   const [homeSignedIn, setHomeSignedIn] = useState(false)
   useEffect(() => {
+    if (pathname === '/apps') return
     void loadVoiceMode()
-  }, [])
+  }, [pathname])
   useEffect(() => {
     if (!isHomePath(pathname)) return
     let cancelled = false

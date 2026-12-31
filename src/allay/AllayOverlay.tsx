@@ -151,7 +151,7 @@ export function AllayOverlay({
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
-    void loadVoiceMode();
+    if (window.location.pathname !== "/apps") void loadVoiceMode();
     const syncLesson = () => {
       const live = document.body.dataset.allayLesson === "live";
       setLessonActive(live);
