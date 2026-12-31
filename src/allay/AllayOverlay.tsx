@@ -156,7 +156,9 @@ export function AllayOverlay({
     void boot();
     const stopWatch = watchAllayAudioVisibility();
     const unlock = () => {
-      void unlockAllayAudio();
+      void unlockAllayAudio().catch((error) => {
+        console.warn("[Allay speech] audio unlock failed", error);
+      });
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);

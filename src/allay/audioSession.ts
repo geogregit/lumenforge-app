@@ -28,12 +28,22 @@ export function getAllayAudioElement(): HTMLAudioElement | null {
 function ensureGraph() {
   const Ctor = AudioCtx();
   if (!Ctor) return;
-  if (!context) context = new Ctor();
-  if (!audio) {
-    audio = new Audio();
-    audio.preload = "auto";
-    audio.setAttribute("playsinline", "true");
-    audio.setAttribute("webkit-playsinline", "true");
+  try {
+    if (!context) context = new Ctor();
+  } catch (error) {
+    console.warn("[Allay speech] AudioContext creation failed", error);
+    context = null;
+  }
+  try {
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = "auto";
+      audio.setAttribute("playsinline", "true");
+      audio.setAttribute("webkit-playsinline", "true");
+    }
+  } catch (error) {
+    console.warn("[Allay speech] Audio element creation failed", error);
+    audio = null;
   }
 }
 
@@ -55,16 +65,21 @@ export function stopLevelPump() {
 }
 
 export async function resumeAllayAudio(): Promise<boolean> {
-  ensureGraph();
-  if (!context) return false;
-  if (context.state === "suspended") {
-    try {
-      await context.resume();
-    } catch (error) {
-      console.warn("[Allay speech] AudioContext resume failed", error);
+  try {
+    ensureGraph();
+    if (!context) return false;
+    if (context.state === "suspended") {
+      try {
+        await context.resume();
+      } catch (error) {
+        console.warn("[Allay speech] AudioContext resume failed", error);
+      }
     }
+    return context.state === "running";
+  } catch (error) {
+    console.warn("[Allay speech] AudioContext resume failed", error);
+    return false;
   }
-  return context.state === "running";
 }
 
 function speechIsPlaying(): boolean {
@@ -74,34 +89,40 @@ function speechIsPlaying(): boolean {
 }
 
 export async function unlockAllayAudio(): Promise<boolean> {
-  ensureGraph();
-  if (!context || !audio) return false;
-  const running = await resumeAllayAudio();
-  if (unlocked || speechIsPlaying()) {
+  try {
+    ensureGraph();
+    if (!context || !audio) return false;
+    const running = await resumeAllayAudio();
+    if (!running) return false;
+    if (unlocked || speechIsPlaying()) {
+      unlocked = true;
+      return true;
+    }
+    try {
+      const buffer = context.createBuffer(1, 1, context.sampleRate || 22050);
+      const node = context.createBufferSource();
+      node.buffer = buffer;
+      node.connect(context.destination);
+      node.start();
+    } catch (error) {
+      console.warn("[Allay speech] silent buffer unlock failed", error);
+    }
+    try {
+      audio.muted = true;
+      audio.src = SILENT_WAV;
+      await audio.play();
+      audio.pause();
+      audio.muted = false;
+    } catch (error) {
+      audio.muted = false;
+      console.warn("[Allay speech] muted audio unlock failed", error);
+    }
     unlocked = true;
-    return unlocked || running;
-  }
-  try {
-    const buffer = context.createBuffer(1, 1, context.sampleRate || 22050);
-    const node = context.createBufferSource();
-    node.buffer = buffer;
-    node.connect(context.destination);
-    node.start();
+    return true;
   } catch (error) {
-    console.warn("[Allay speech] silent buffer unlock failed", error);
+    console.warn("[Allay speech] audio unlock failed", error);
+    return false;
   }
-  try {
-    audio.muted = true;
-    audio.src = SILENT_WAV;
-    await audio.play();
-    audio.pause();
-    audio.muted = false;
-  } catch (error) {
-    audio.muted = false;
-    console.warn("[Allay speech] muted audio unlock failed", error);
-  }
-  unlocked = true;
-  return unlocked || running;
 }
 
 export function watchAllayAudioVisibility() {
@@ -118,7 +139,12 @@ export async function playAllayUrl(
   onLevel: LevelListener,
   onStarted?: () => void,
 ): Promise<"played" | "blocked" | "error"> {
-  ensureGraph();
+  try {
+    ensureGraph();
+  } catch (error) {
+    console.warn("[Allay speech] audio playback failed", error);
+    return "error";
+  }
   if (!audio) return "error";
   await resumeAllayAudio();
   levelListener = onLevel;

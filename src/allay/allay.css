@@ -15,6 +15,14 @@
   width: 120px;
   height: 120px;
 }
+.allay-greeting-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #040811;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
 .allay-greeting-orb {
   width: min(56vw, 280px);
   height: min(56vw, 280px);

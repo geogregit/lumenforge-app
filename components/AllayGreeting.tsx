@@ -75,7 +75,7 @@ export default function AllayGreeting({
 
   return (
     <div
-      className="fixed inset-0 z-[80] bg-[rgba(4,8,17,0.94)] backdrop-blur-md"
+      className="allay-greeting-overlay"
       data-testid="allay-greeting"
       onClick={phase === 'greeting' ? onBlankTap : undefined}
     >
