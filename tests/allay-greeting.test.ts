@@ -235,7 +235,7 @@ test('microphone access waits for a live voice session', () => {
   assert.equal(boot.includes('ensureAllayMic'), false)
   assert.equal(boot.includes('startWake'), false)
   assert.equal(boot.includes('getUserMedia'), false)
-  assert.match(overlay, /function startWake\(\) \{\s*if \(!liveVoiceRef\.current/)
+  assert.match(overlay, /function startWake\(\) \{\s*if \(appStorePage \|\| !liveVoiceRef\.current/)
   assert.match(overlay, /async function startConversation[\s\S]*liveVoiceRef\.current = true/)
   assert.match(overlay, /async function enableListen[\s\S]*liveVoiceRef\.current = true/)
   assert.equal(greeting.includes('getUserMedia'), false)

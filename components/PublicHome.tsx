@@ -19,12 +19,15 @@ export default function PublicHome() {
             {business.legalName} operates the scheduling platform at {business.siteUrl.replace('https://', '')}.
             Businesses use the platform to schedule visits with their clients and to send communications about those visits.
           </p>
-          <p className="mt-6">
+          <p className="mt-6 flex flex-wrap items-center gap-4">
             <Link
               href="/login"
               className="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-brand-foreground hover:opacity-90"
             >
               Sign in
+            </Link>
+            <Link href="/apps" className="text-sm text-ink underline decoration-[rgba(56,189,248,0.28)] underline-offset-4 hover:text-ink">
+              App Store
             </Link>
           </p>
         </header>

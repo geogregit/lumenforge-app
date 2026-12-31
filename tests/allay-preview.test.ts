@@ -27,7 +27,7 @@ test('Allay does not request speech on page load', () => {
   const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
   const host = readFileSync(join(root, 'components/Allay.tsx'), 'utf8')
   assert.equal(overlay.includes('void loadVoiceMode().then(() => preloadGreeting())'), false)
-  assert.match(overlay, /void loadVoiceMode\(\);/)
+  assert.match(overlay, /if \(window\.location\.pathname !== "\/apps"\) void loadVoiceMode\(\);/)
   assert.match(overlay, /if \(!open\) void startConversation\(\)/)
   assert.equal(host.includes('/api/tts'), false)
 })

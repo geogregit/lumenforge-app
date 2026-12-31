@@ -54,7 +54,7 @@ To check a production build: `npm run build` then `npm start`.
 2. Open **Settings**, then **Platform tools**. The sidebar does not list this page.
 3. Enter the business name and the email of its first admin, then add the workspace.
 4. Copy the invite link and send it to that person. They sign in with that same email and accept the invite.
-5. Open the business, then use **Edit apps** and **Branding** to tailor it, or turn Scheduling, Clients, Import, Routes, and Notifications on or off from Platform tools.
+5. Open the business, then use **Edit apps** at `/apps/edit` and **Branding** to tailor it, or turn Scheduling, Clients, Import, Routes, and Notifications on or off from Platform tools. The public App Store is `/apps`.
 6. An action tile runs an automation address stored only on the server. Admins paste that address when they create the tile. People using the tile see success or failure, not the address.
 
 ## Going live on Supabase and Vercel
