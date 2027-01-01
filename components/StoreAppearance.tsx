@@ -58,9 +58,10 @@ export default function StoreAppearance({ backHref = '/apps', framed = true }: {
   return (
     <div className="store-page flex min-h-screen flex-col">
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-8 sm:py-12">
-        <p className="allay-header-safe">
-          <Link href={backHref} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Back</Link>
-        </p>
+        <div className="store-topbar allay-header-safe">
+          <Link href={backHref} className="inline-flex min-h-11 items-center text-sm font-semibold">Back</Link>
+          <span className="store-demo">Guest demo</span>
+        </div>
         <div className="mt-4">{body}</div>
       </main>
       <PublicFooter />
