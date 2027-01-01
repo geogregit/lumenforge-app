@@ -147,6 +147,8 @@ test('the app store page is public, static, and free of paid voice calls', () =>
   assert.match(settings, /\/settings\/appearance/)
   assert.match(css, /prefers-reduced-motion/)
   assert.match(css, /--store-orb-glow/)
+  assert.match(css, /drop-shadow\(0 0 18px var\(--store-orb-glow/)
+  assert.equal(css.includes('box-shadow: 0 0 28px 8px var(--store-orb-glow'), false)
   assert.match(css, /store-snap-row/)
   assert.match(home, /href="\/apps"/)
   assert.match(shell, /href="\/apps\/edit"/)

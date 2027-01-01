@@ -162,7 +162,13 @@ html[data-store-theme='dark'] .store-page {
 }
 
 html[data-store-tab] .allay-core-orb.mode-corner {
-  box-shadow: 0 0 28px 8px var(--store-orb-glow, transparent);
+  box-shadow: none;
+  background: transparent;
+}
+
+html[data-store-tab] .allay-core-orb.mode-corner .allay-core-canvas,
+html[data-store-tab] .allay-core-orb.mode-corner .allay-core-fallback {
+  filter: drop-shadow(0 0 18px var(--store-orb-glow, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -179,8 +185,9 @@ html[data-store-tab] .allay-core-orb.mode-corner {
     display: none;
   }
 
-  html[data-store-tab] .allay-core-orb.mode-corner {
-    box-shadow: none;
+  html[data-store-tab] .allay-core-orb.mode-corner .allay-core-canvas,
+  html[data-store-tab] .allay-core-orb.mode-corner .allay-core-fallback {
+    filter: none;
   }
 }
 
