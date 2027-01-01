@@ -4,8 +4,10 @@ import { Suspense, type CSSProperties, type ReactNode } from 'react'
 import Allay from '@/components/Allay'
 import AppShell from '@/components/AppShell'
 import { business } from '@/config/business'
+import { STORE_THEME_BOOTSTRAP } from '@/lib/store-prefs'
 import './globals.css'
 import '@/src/allay/allay.css'
+import './store.css'
 
 const sans = Figtree({
   subsets: ['latin'],
@@ -52,7 +54,10 @@ const brandStyle = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: STORE_THEME_BOOTSTRAP }} />
+      </head>
       <body className="bg-canvas font-sans text-ink" style={brandStyle}>
         <Suspense fallback={null}>
           <AppShell>{children}</AppShell>

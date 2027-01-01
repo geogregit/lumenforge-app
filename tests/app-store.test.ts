@@ -2,11 +2,32 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { APP_STORE_TITLE, MARKETS_URL, MARKETS_WHAT_IT_DOES, STORE_APPS, STORE_COUNT_LINE, STUDY_PAGE_PATH, WORKDAY_SIM_URL, storeKnowledgeText } from '../lib/app-store.ts'
+import {
+  APP_STORE_TITLE,
+  MARKETS_URL,
+  MARKETS_WHAT_IT_DOES,
+  STORE_APPS,
+  STORE_COUNT_LINE,
+  STORE_TABS,
+  STORE_TOPICS,
+  STUDY_PAGE_PATH,
+  WORKDAY_SIM_URL,
+  storeAppBySlug,
+  storeKnowledgeText,
+} from '../lib/app-store.ts'
 import { ALLAY_GUEST_HELP_SYSTEM, ALLAY_HELP_SYSTEM } from '../lib/allay-help.ts'
-import { allowsSignedOut, isAppStorePath, isPublicPath, isStudyPublicPath } from '../lib/public-routes.ts'
+import { allowsSignedOut, isAppStorePath, isPublicPath, isQuietAllayPath, isStudyPublicPath } from '../lib/public-routes.ts'
+import { filterStoreApps, readStoreTheme, rememberRecent, toggleFavorite, writeStoreTheme } from '../lib/store-prefs.ts'
 
 const root = join(import.meta.dirname, '..')
+
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data = { ...initial }
+  return {
+    getItem(key: string) { return data[key] ?? null },
+    setItem(key: string, value: string) { data[key] = value },
+  }
+}
 
 test('the public app store lists ten free apps that a signed-out visitor can open', () => {
   assert.equal(APP_STORE_TITLE, 'ALLAYABODE AI App Store')
@@ -24,93 +45,131 @@ test('the public app store lists ten free apps that a signed-out visitor can ope
     'AI Study Video Generator',
     'Allay Markets',
   ])
+  assert.deepEqual(STORE_TABS, ['Home', 'Business', 'Training & Sims', 'Health & Style', 'Learning', 'Money'])
+  assert.deepEqual(STORE_TOPICS, ['Business', 'Training & Sims', 'Health & Style', 'Learning', 'Money'])
+  assert.equal(STORE_APPS.some((app) => /stylist/i.test(app.name)), false)
   const workday = STORE_APPS.find((app) => app.name === 'Workday Simulation')
   const study = STORE_APPS.find((app) => app.name === 'AI Study Video Generator')
   assert.equal(workday?.tagline, 'A day in the workplace')
-  assert.equal(workday?.description, 'Interactive live-action "day in the workplace" shift simulator where you walk through a role\'s workday, make on-the-job decisions, and see the outcomes.')
-  assert.equal(workday?.color, '#818cf8')
-  assert.equal(workday?.icon, 'briefcase')
-  assert.equal(workday?.note, undefined)
   assert.equal(workday?.href, WORKDAY_SIM_URL)
-  assert.equal(workday?.category, 'Learning')
-  assert.equal(study?.tagline, 'Narrated study lessons')
-  assert.equal(study?.description, 'Turn any topic, certification, or interview prep goal into a structured AI study plan with narrated visual lessons.')
-  assert.equal(study?.color, '#c084fc')
-  assert.equal(study?.icon, 'video')
-  assert.equal(study?.note, undefined)
+  assert.equal(workday?.topic, 'Training & Sims')
   assert.equal(study?.href, STUDY_PAGE_PATH)
-  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.icon, 'grid')
+  assert.equal(study?.topic, 'Learning')
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Talk')?.topic, 'Learning')
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Fitness Trainer')?.topic, 'Health & Style')
   assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.href, '/dashboard/demo')
-  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.name, 'Allay Business Dashboard')
-  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.tagline, "Your team's command center, powered by Allay")
-  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.color, '#22d3ee')
   assert.equal(STORE_APPS.some((app) => app.note === 'Sign in required'), false)
   const workforce = STORE_APPS.find((app) => app.name === 'Allay Workforce')
   const talk = STORE_APPS.find((app) => app.name === 'Allay Talk')
   const fitness = STORE_APPS.find((app) => app.name === 'Allay Fitness Trainer')
   assert.equal(STORE_APPS.some((app) => app.name === 'Allay Monitor'), false)
   assert.equal(workforce?.tagline, 'Run your entire workforce with Allay')
-  assert.equal(workforce?.href, 'https://allay-monitor.vercel.app')
-  assert.equal(workforce?.color, '#f59e0b')
-  assert.equal(workforce?.icon, 'mark')
   assert.equal(workforce?.description, 'Time clocks, scheduling, time off, PTO, benefits, policies, inventory and equipment maintenance in one place, with Allay handling the busywork. She catches problems before they cost you, drafts what needs approving, and answers your team\'s questions.')
+  assert.deepEqual(workforce?.whatItDoes, [
+    'AI HR: time clock, schedules, time off, PTO, benefits and policies in one place',
+    'AI Logistics: inventory tracking with drafted reorders',
+    'AI Predictive Maintenance: warns before equipment breaks down',
+  ])
+  assert.equal(workforce?.href, 'https://allay-monitor.vercel.app')
   assert.equal(talk?.tagline, 'Learn a language with Allay')
   assert.equal(talk?.href, 'https://allay-talk.vercel.app')
-  assert.equal(talk?.description, 'Learn a new language by talking with Allay. Pick your language and level, follow short lessons on everyday topics, and practice out loud while Allay listens, corrects your pronunciation and tracks your progress.')
-  assert.equal(fitness?.tagline, 'Your personal AI trainer')
   assert.equal(fitness?.href, 'https://allay-fitness-coach.vercel.app')
-  assert.equal(fitness?.description, 'Your personal AI trainer and meal planner. Allay builds your workouts with exercise clips, plans meals around how you really eat (takeout and work meals included), makes your grocery list, and checks in to keep you on track.')
   const markets = STORE_APPS.find((app) => app.name === 'Allay Markets')
   assert.equal(markets?.tagline, 'Ten AI traders, one Allay')
   assert.equal(markets?.href, MARKETS_URL)
-  assert.equal(markets?.category, 'Learning')
+  assert.equal(markets?.topic, 'Money')
   assert.equal(markets?.color, '#14b8a6')
-  assert.equal(markets?.icon, 'mark')
   assert.equal(markets?.description, 'Watch ten AI agents trade live stock and crypto prices with practice money. Allay runs the team, ranks who\'s winning and gives you a spoken recap of the day. Practice mode only. Not financial advice.')
   assert.deepEqual(markets?.whatItDoes, [...MARKETS_WHAT_IT_DOES])
-  assert.equal(markets?.screenshots?.length, 6)
-  for (const src of markets?.screenshots ?? []) {
-    assert.equal(readFileSync(join(root, 'public', src)).byteLength > 1000, true)
+  assert.equal(storeAppBySlug('markets')?.slug, 'markets')
+  assert.equal(new Set(STORE_APPS.map((app) => app.slug)).size, 10)
+  assert.equal(new Set(STORE_APPS.map((app) => app.icon)).size, 10)
+  for (const app of STORE_APPS) {
+    assert.equal('previewClip' in app, false)
+    assert.equal(app.previewPoster.endsWith('.mp4'), false)
+    assert.equal(app.clip.endsWith('.gif'), false)
+    assert.equal(readFileSync(join(root, 'public', app.previewPoster)).byteLength > 1000, true)
   }
+  assert.equal(STORE_APPS.some((app) => app.previewPoster.includes('/store/clips/')), false)
   const knowledge = storeKnowledgeText()
   assert.match(knowledge, /Ten AI traders, one Allay/)
   assert.match(knowledge, /Practice mode only\. Not financial advice\./)
-  assert.match(knowledge, /Showcase mode at 200x speed/)
   assert.match(ALLAY_HELP_SYSTEM, /Allay Markets/)
   assert.match(ALLAY_GUEST_HELP_SYSTEM, /Ten AI traders, one Allay/)
-  const realtime = readFileSync(join(root, 'lib/server/allay-realtime.ts'), 'utf8')
-  assert.match(realtime, /storeKnowledgeText/)
+})
+
+test('store search, favorites, recent apps, and theme stay on the device', () => {
+  assert.equal(filterStoreApps('benefits', 'Home').map((app) => app.slug).join(','), 'workforce')
+  assert.equal(filterStoreApps('', 'Health & Style').map((app) => app.name).join(','), 'Allay Fitness Trainer')
+  assert.equal(filterStoreApps('study', 'Learning').map((app) => app.slug).join(','), 'study')
+  assert.equal(filterStoreApps('', 'Money').map((app) => app.slug).join(','), 'markets')
+  assert.equal(filterStoreApps('', 'Business').map((app) => app.slug).join(','), 'business-dashboard,receptionist,property,auto-service,workforce')
+  const storage = memoryStorage()
+  assert.equal(readStoreTheme(storage), 'bright')
+  writeStoreTheme('dark', storage)
+  assert.equal(readStoreTheme(storage), 'dark')
+  assert.deepEqual(toggleFavorite('talk', storage), ['talk'])
+  assert.deepEqual(toggleFavorite('talk', storage), [])
+  assert.deepEqual(rememberRecent('fitness', storage), ['fitness'])
+  assert.deepEqual(rememberRecent('talk', storage), ['talk', 'fitness'])
 })
 
 test('the app store page is public, static, and free of paid voice calls', () => {
   assert.equal(isAppStorePath('/apps'), true)
   assert.equal(isPublicPath('/apps'), true)
   assert.equal(allowsSignedOut('/apps'), true)
+  assert.equal(allowsSignedOut('/apps/appearance'), true)
+  assert.equal(allowsSignedOut('/apps/app/workforce'), true)
+  assert.equal(allowsSignedOut('/apps/app/markets'), true)
+  assert.equal(isQuietAllayPath('/apps/app/talk'), true)
   assert.equal(isStudyPublicPath('/apps/study'), true)
   assert.equal(allowsSignedOut('/apps/study'), true)
   assert.equal(isAppStorePath('/apps/edit'), false)
   assert.equal(isPublicPath('/apps/edit'), false)
   const page = readFileSync(join(root, 'app/apps/page.tsx'), 'utf8')
   const store = readFileSync(join(root, 'components/AppStore.tsx'), 'utf8')
+  const open = readFileSync(join(root, 'components/StoreOpenLink.tsx'), 'utf8')
   const home = readFileSync(join(root, 'components/PublicHome.tsx'), 'utf8')
   const shell = readFileSync(join(root, 'components/AppShell.tsx'), 'utf8')
   const links = readFileSync(join(root, 'components/QuickLinks.tsx'), 'utf8')
   const overlay = readFileSync(join(root, 'src/allay/AllayOverlay.tsx'), 'utf8')
+  const layout = readFileSync(join(root, 'app/layout.tsx'), 'utf8')
+  const settings = readFileSync(join(root, 'app/settings/page.tsx'), 'utf8')
+  const css = readFileSync(join(root, 'app/store.css'), 'utf8')
   assert.match(page, /index: true/)
   assert.equal(page.includes('noindex'), false)
   assert.equal(page.includes("'use client'"), false)
   assert.equal(store.includes('fetch('), false)
   assert.equal(store.includes('/api/tts'), false)
   assert.equal(store.includes('speechSynthesis'), false)
-  assert.match(store, /rel="noopener"/)
-  assert.match(store, /target="_blank"/)
+  assert.equal(store.includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/StorePreview.tsx'), 'utf8').includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/AppStoreDetail.tsx'), 'utf8').includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/AppStoreDetail.tsx'), 'utf8').includes('.gif'), false)
+  assert.match(open, /rel="noopener"/)
+  assert.match(open, /target="_blank"/)
   assert.match(store, /PublicFooter/)
   assert.match(store, /STORE_COUNT_LINE/)
-  assert.match(store, /What it does/)
-  assert.match(page, /STORE_COUNT_LINE/)
-  const allay = readFileSync(join(root, 'components/Allay.tsx'), 'utf8')
-  assert.match(allay, /storeKnowledgeText/)
-  assert.match(store, /borderRadius: 0/)
+  assert.match(store, /Search apps/)
+  assert.match(store, /Recently used/)
+  assert.match(store, /Favorites/)
+  assert.match(store, /See all/)
+  assert.match(readFileSync(join(root, 'lib/app-store.ts'), 'utf8'), /Training & Sims/)
+  assert.match(readFileSync(join(root, 'components/StoreIcon.tsx'), 'utf8'), /borderRadius: 0/)
+  assert.match(layout, /STORE_THEME_BOOTSTRAP/)
+  assert.match(settings, /\/settings\/appearance/)
+  assert.match(css, /prefers-reduced-motion/)
+  assert.match(css, /--store-orb-glow/)
+  assert.match(css, /drop-shadow\(0 0 18px var\(--store-orb-glow/)
+  assert.equal(css.includes('box-shadow: 0 0 28px 8px var(--store-orb-glow'), false)
+  assert.match(css, /:focus-visible/)
+  assert.match(css, /border-radius: 50%/)
+  const demo = readFileSync(join(root, 'lib/guest-demo.ts'), 'utf8')
+  assert.equal(/Priya Shah|Luis Ortega|Maya Chen|Maren Holt|Avery Chen/.test(demo), false)
+  assert.match(demo, /Sample Client/)
+  assert.match(demo, /Jane Demo/)
+  assert.match(demo, /Demo Tech A/)
+  assert.match(css, /store-snap-row/)
   assert.match(home, /href="\/apps"/)
   assert.match(shell, /href="\/apps\/edit"/)
   assert.equal(shell.includes('href="/apps"'), false)

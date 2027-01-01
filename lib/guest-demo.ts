@@ -44,27 +44,27 @@ export type GuestDemoState = {
 
 export const GUEST_DEMO_SEED: GuestDemoState = {
   visits: [
-    { id: 'v1', client: 'Maren Holt', when: 'Today, 9:00 AM', service: 'Wellness check', status: 'scheduled' },
-    { id: 'v2', client: 'Luis Ortega', when: 'Today, 11:30 AM', service: 'Follow-up visit', status: 'scheduled' },
-    { id: 'v3', client: 'Priya Shah', when: 'Tomorrow, 2:00 PM', service: 'New client visit', status: 'scheduled' },
+    { id: 'v1', client: 'Sample Client', when: 'Today, 9:00 AM', service: 'Wellness check', status: 'scheduled' },
+    { id: 'v2', client: 'Jane Demo', when: 'Today, 11:30 AM', service: 'Follow-up visit', status: 'scheduled' },
+    { id: 'v3', client: 'Demo Client C', when: 'Tomorrow, 2:00 PM', service: 'New client visit', status: 'scheduled' },
   ],
   clients: [
-    { id: 'c1', name: 'Maren Holt', area: 'North loop' },
-    { id: 'c2', name: 'Luis Ortega', area: 'River road' },
-    { id: 'c3', name: 'Priya Shah', area: 'West park' },
+    { id: 'c1', name: 'Sample Client', area: 'North loop' },
+    { id: 'c2', name: 'Jane Demo', area: 'River road' },
+    { id: 'c3', name: 'Demo Client C', area: 'West park' },
   ],
   team: [
-    { name: 'Avery Chen', role: 'Scheduler' },
-    { name: 'Jonah Blake', role: 'Field lead' },
-    { name: 'Samira Cole', role: 'Visit coordinator' },
+    { name: 'Demo Tech A', role: 'Scheduler' },
+    { name: 'Demo Tech B', role: 'Field lead' },
+    { name: 'Demo Tech C', role: 'Visit coordinator' },
   ],
   inbox: [
-    { id: 'm1', from: 'Avery Chen', subject: 'Tomorrow’s route is ready to review' },
-    { id: 'm2', from: 'Sample inbox', subject: 'Maren Holt asked to move a visit' },
+    { id: 'm1', from: 'Demo Tech A', subject: 'Tomorrow’s route is ready to review' },
+    { id: 'm2', from: 'Sample inbox', subject: 'Sample Client asked to move a visit' },
   ],
   calendar: [
     { id: 'k1', title: 'Team huddle', when: 'Today, 8:15 AM' },
-    { id: 'k2', title: 'Luis Ortega visit', when: 'Today, 11:30 AM' },
+    { id: 'k2', title: 'Jane Demo visit', when: 'Today, 11:30 AM' },
   ],
 }
 
