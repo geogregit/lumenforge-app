@@ -8,12 +8,23 @@ export type StoreApp = {
   color: string
   icon: 'grid' | 'mark' | 'briefcase' | 'video'
   description?: string
+  whatItDoes?: string[]
+  screenshots?: string[]
   note?: string
 }
 
 export const APP_STORE_TITLE = 'ALLAYABODE AI App Store'
 export const WORKDAY_SIM_URL = 'https://allay-datacenter-sim.vercel.app'
 export const STUDY_PAGE_PATH = '/apps/study'
+export const MARKETS_URL = 'https://allay-markets.vercel.app'
+export const STORE_COUNT_LINE = 'Ten free apps from Allay Abode LLC'
+
+export const MARKETS_WHAT_IT_DOES = [
+  'Ten AI agents, each with its own strategy',
+  'Live market prices, practice money only',
+  'Agent rankings and a full trade log',
+  'Showcase mode at 200x speed',
+] as const
 
 export const STORE_APPS: StoreApp[] = [
   {
@@ -93,6 +104,39 @@ export const STORE_APPS: StoreApp[] = [
     color: '#c084fc',
     icon: 'video',
   },
+  {
+    name: 'Allay Markets',
+    tagline: 'Ten AI traders, one Allay',
+    description: 'Watch ten AI agents trade live stock and crypto prices with practice money. Allay runs the team, ranks who\'s winning and gives you a spoken recap of the day. Practice mode only. Not financial advice.',
+    whatItDoes: [...MARKETS_WHAT_IT_DOES],
+    screenshots: [
+      '/store/markets/phone-greeting.png',
+      '/store/markets/phone-dashboard.png',
+      '/store/markets/phone-leaderboard-log.png',
+      '/store/markets/desktop-greeting.png',
+      '/store/markets/desktop-dashboard.png',
+      '/store/markets/desktop-leaderboard-log.png',
+    ],
+    category: 'Learning',
+    href: MARKETS_URL,
+    color: '#14b8a6',
+    icon: 'mark',
+  },
 ]
+
+export function storeKnowledgeText() {
+  const listings = STORE_APPS.map((app) => {
+    const parts = [`${app.name} is a free ${app.category} app.`]
+    if (app.tagline) parts.push(app.tagline)
+    if (app.description) parts.push(app.description)
+    if (app.whatItDoes?.length) parts.push(`What it does: ${app.whatItDoes.join('; ')}.`)
+    return parts.join(' ')
+  })
+  return [
+    `The public ALLAYABODE AI App Store lists ${STORE_COUNT_LINE.toLowerCase()}.`,
+    ...listings,
+    'Recommend Allay Markets when someone wants to watch AI traders: Ten AI traders, one Allay. Watch ten AI agents trade live stock and crypto prices with practice money. Allay runs the team, ranks who\'s winning and gives you a spoken recap of the day. Practice mode only. Not financial advice.',
+  ].join(' ')
+}
 
 export const STORE_CATEGORIES: StoreCategory[] = ['Business', 'Personal', 'Learning']

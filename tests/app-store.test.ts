@@ -2,14 +2,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { APP_STORE_TITLE, STORE_APPS, STUDY_PAGE_PATH, WORKDAY_SIM_URL } from '../lib/app-store.ts'
+import { APP_STORE_TITLE, MARKETS_URL, MARKETS_WHAT_IT_DOES, STORE_APPS, STORE_COUNT_LINE, STUDY_PAGE_PATH, WORKDAY_SIM_URL, storeKnowledgeText } from '../lib/app-store.ts'
+import { ALLAY_GUEST_HELP_SYSTEM, ALLAY_HELP_SYSTEM } from '../lib/allay-help.ts'
 import { allowsSignedOut, isAppStorePath, isPublicPath, isStudyPublicPath } from '../lib/public-routes.ts'
 
 const root = join(import.meta.dirname, '..')
 
-test('the public app store lists nine free apps that a signed-out visitor can open', () => {
+test('the public app store lists ten free apps that a signed-out visitor can open', () => {
   assert.equal(APP_STORE_TITLE, 'ALLAYABODE AI App Store')
-  assert.equal(STORE_APPS.length, 9)
+  assert.equal(STORE_COUNT_LINE, 'Ten free apps from Allay Abode LLC')
+  assert.equal(STORE_APPS.length, 10)
   assert.deepEqual(STORE_APPS.map((app) => app.name), [
     'Allay Business Dashboard',
     'Allay Receptionist',
@@ -20,6 +22,7 @@ test('the public app store lists nine free apps that a signed-out visitor can op
     'Allay Fitness Trainer',
     'Workday Simulation',
     'AI Study Video Generator',
+    'Allay Markets',
   ])
   const workday = STORE_APPS.find((app) => app.name === 'Workday Simulation')
   const study = STORE_APPS.find((app) => app.name === 'AI Study Video Generator')
@@ -57,6 +60,26 @@ test('the public app store lists nine free apps that a signed-out visitor can op
   assert.equal(fitness?.tagline, 'Your personal AI trainer')
   assert.equal(fitness?.href, 'https://allay-fitness-coach.vercel.app')
   assert.equal(fitness?.description, 'Your personal AI trainer and meal planner. Allay builds your workouts with exercise clips, plans meals around how you really eat (takeout and work meals included), makes your grocery list, and checks in to keep you on track.')
+  const markets = STORE_APPS.find((app) => app.name === 'Allay Markets')
+  assert.equal(markets?.tagline, 'Ten AI traders, one Allay')
+  assert.equal(markets?.href, MARKETS_URL)
+  assert.equal(markets?.category, 'Learning')
+  assert.equal(markets?.color, '#14b8a6')
+  assert.equal(markets?.icon, 'mark')
+  assert.equal(markets?.description, 'Watch ten AI agents trade live stock and crypto prices with practice money. Allay runs the team, ranks who\'s winning and gives you a spoken recap of the day. Practice mode only. Not financial advice.')
+  assert.deepEqual(markets?.whatItDoes, [...MARKETS_WHAT_IT_DOES])
+  assert.equal(markets?.screenshots?.length, 6)
+  for (const src of markets?.screenshots ?? []) {
+    assert.equal(readFileSync(join(root, 'public', src)).byteLength > 1000, true)
+  }
+  const knowledge = storeKnowledgeText()
+  assert.match(knowledge, /Ten AI traders, one Allay/)
+  assert.match(knowledge, /Practice mode only\. Not financial advice\./)
+  assert.match(knowledge, /Showcase mode at 200x speed/)
+  assert.match(ALLAY_HELP_SYSTEM, /Allay Markets/)
+  assert.match(ALLAY_GUEST_HELP_SYSTEM, /Ten AI traders, one Allay/)
+  const realtime = readFileSync(join(root, 'lib/server/allay-realtime.ts'), 'utf8')
+  assert.match(realtime, /storeKnowledgeText/)
 })
 
 test('the app store page is public, static, and free of paid voice calls', () => {
@@ -82,7 +105,11 @@ test('the app store page is public, static, and free of paid voice calls', () =>
   assert.match(store, /rel="noopener"/)
   assert.match(store, /target="_blank"/)
   assert.match(store, /PublicFooter/)
-  assert.match(store, /Nine free apps from Allay Abode LLC/)
+  assert.match(store, /STORE_COUNT_LINE/)
+  assert.match(store, /What it does/)
+  assert.match(page, /STORE_COUNT_LINE/)
+  const allay = readFileSync(join(root, 'components/Allay.tsx'), 'utf8')
+  assert.match(allay, /storeKnowledgeText/)
   assert.match(store, /borderRadius: 0/)
   assert.match(home, /href="\/apps"/)
   assert.match(shell, /href="\/apps\/edit"/)
