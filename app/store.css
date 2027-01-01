@@ -161,14 +161,37 @@ html[data-store-theme='dark'] .store-page {
   pointer-events: none;
 }
 
-html[data-store-tab] .allay-core-orb.mode-corner {
-  box-shadow: none;
+body:has(.store-page) .allay-core-orb.mode-corner,
+body:has(.store-page) .allay-core-orb.mode-corner:hover,
+body:has(.store-page) .allay-core-orb.mode-corner:active,
+body:has(.store-page) .allay-core-orb.mode-corner:focus,
+body:has(.store-page) .allay-core-orb.mode-corner .allay-core-stage,
+body:has(.store-page) .allay-core-orb.mode-corner .allay-core-canvas,
+body:has(.store-page) .allay-core-orb.mode-corner .allay-core-fallback {
   background: transparent;
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body:has(.store-page) .allay-core-orb.mode-corner:focus-visible {
+  outline: 2px solid var(--store-orb-glow, #ff4f8b) !important;
+  outline-offset: 4px;
+  border-radius: 50%;
 }
 
 html[data-store-tab] .allay-core-orb.mode-corner .allay-core-canvas,
 html[data-store-tab] .allay-core-orb.mode-corner .allay-core-fallback {
   filter: drop-shadow(0 0 18px var(--store-orb-glow, transparent));
+}
+
+html[data-store-tab] .allay-core-orb.mode-corner .allay-core-fallback {
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
