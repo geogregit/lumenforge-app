@@ -50,8 +50,8 @@ export const STORE_APPS: StoreApp[] = [
   },
   {
     name: 'Allay Workforce',
-    tagline: 'Warehouse predictive maintenance',
-    description: 'One AI assistant for every department. Allay warns you before machines break down, tracks inventory and drafts reorders when stock runs low, lets employees clock in and out and request time off, tracks vacation and PTO, keeps policies and safety procedures signed off, and keeps health and 401(k) info up to date.',
+    tagline: 'Run your entire workforce with Allay',
+    description: 'Time clocks, scheduling, time off, PTO, benefits, policies, inventory and equipment maintenance in one place, with Allay handling the busywork. She catches problems before they cost you, drafts what needs approving, and answers your team\'s questions.',
     category: 'Business',
     href: 'https://allay-monitor.vercel.app',
     color: '#f59e0b',
@@ -59,7 +59,7 @@ export const STORE_APPS: StoreApp[] = [
   },
   {
     name: 'Allay Talk',
-    tagline: 'Talk with Allay',
+    tagline: 'Learn a language with Allay',
     description: 'Learn a new language by talking with Allay. Pick your language and level, follow short lessons on everyday topics, and practice out loud while Allay listens, corrects your pronunciation and tracks your progress.',
     category: 'Personal',
     href: 'https://allay-talk.vercel.app',
