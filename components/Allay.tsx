@@ -5,6 +5,7 @@ import { AllayProvider } from '@/src/allay'
 import { SPEECH_VOICE } from '@/lib/allayVoice'
 import { demoAllayHelpReply } from '@/lib/allay-help'
 import { fetchAllaySpeech, loadVoiceMode } from '@/lib/client/voiceMode'
+import { storeKnowledgeText } from '@/lib/app-store'
 import { isDemoAllayPath, isHomePath, isPublicPath, isQuietAllayPath } from '@/lib/public-routes'
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
@@ -21,7 +22,7 @@ const PAGE_HELP: Record<string, { title: string; summary: string }> = {
   '/notifications': { title: 'Notifications', summary: 'Updates and requests.' },
   '/settings': { title: 'Settings', summary: 'Account, sign-in, and connected apps.' },
   '/help': { title: 'Help', summary: 'Tour, guide, and where to go.' },
-  '/apps': { title: 'App Store', summary: 'Browse the free ALLAYABODE apps.' },
+  '/apps': { title: 'App Store', summary: storeKnowledgeText() },
   '/apps/study': { title: 'Study lessons', summary: 'Build a short narrated study plan.' },
   '/dashboard/demo': { title: 'Guest demo', summary: 'Sample business dashboard for visitors.' },
   '/apps/edit': { title: 'Edit apps', summary: 'Add or change the apps on the dashboard.' },

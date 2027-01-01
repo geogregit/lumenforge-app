@@ -59,9 +59,9 @@ export function appsForSlugs(slugs: string[]) {
 export function filterStoreApps(query: string, tab: StoreTab, apps: StoreApp[] = STORE_APPS) {
   const needle = query.trim().toLowerCase()
   return apps.filter((app) => {
-    if (tab !== 'All' && app.category !== tab) return false
+    if (!needle && tab !== 'Home' && app.topic !== tab) return false
     if (!needle) return true
-    const haystack = [app.name, app.tagline, app.description, app.category].filter(Boolean).join(' ').toLowerCase()
+    const haystack = [app.name, app.tagline, app.description, app.category, app.topic, ...(app.whatItDoes ?? [])].filter(Boolean).join(' ').toLowerCase()
     return haystack.includes(needle)
   })
 }

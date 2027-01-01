@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { storeKnowledgeText } from '@/lib/app-store'
 import { REALTIME_MODEL, REALTIME_TRANSCRIPTION_MODEL, REALTIME_TURN_DETECTION, REALTIME_VOICE } from '@/lib/allayVoice'
 import { realtimeInstructions, realtimeVoice } from '@/src/allay/conversation'
 
@@ -31,6 +32,7 @@ export function dashboardInstructions(input: RealtimeSessionInput): string {
     return [
       'You are Allay, George\'s warm, concise female AI assistant for the ALLAYABODE business app.',
       'The visitor is signed out. Answer general questions about what the app does.',
+      storeKnowledgeText(),
       'Never read, request, invent, or reveal account, workspace, client, schedule, or other private data.',
       'Speak naturally and conversationally in short spoken replies.',
       `Speak in ${clean(input.language, 40) || 'English'}.`,
@@ -38,12 +40,12 @@ export function dashboardInstructions(input: RealtimeSessionInput): string {
       'If the user says goodbye, that\'s all, or close, say a brief goodbye.',
     ].join(' ')
   }
-  return realtimeInstructions({
+  return `${realtimeInstructions({
     view: clean(input.view, 40) || 'dashboard',
     title: clean(input.title, 80),
     language: clean(input.language, 40) || 'English',
     region: clean(input.region, 40) || 'United States',
-  })
+  })} ${storeKnowledgeText()}`
 }
 
 export function realtimeSessionConfig(input: RealtimeSessionInput, model: string = REALTIME_MODEL) {

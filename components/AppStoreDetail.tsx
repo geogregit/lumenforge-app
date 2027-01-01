@@ -29,7 +29,13 @@ export default function AppStoreDetail({ app }: { app: StoreApp }) {
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-clip">
           <h2 id="app-clip" className="text-lg font-semibold">Clip</h2>
-          <img src={app.clip} alt={`${app.name} clip`} className="mt-3 w-full rounded-[16px]" />
+          {app.previewClip ? (
+            <video className="mt-3 w-full rounded-[16px]" src={app.previewClip} poster={app.previewPoster} muted loop playsInline controls />
+          ) : app.clip.endsWith('.gif') ? (
+            <img src={app.clip} alt={`${app.name} clip`} className="mt-3 w-full rounded-[16px]" />
+          ) : (
+            <img src={app.previewPoster || app.clip} alt={`${app.name} preview`} className="mt-3 w-full rounded-[16px]" />
+          )}
         </section>
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-screenshots">
@@ -46,6 +52,13 @@ export default function AppStoreDetail({ app }: { app: StoreApp }) {
         <section className="store-card mt-8 p-4" aria-labelledby="app-about">
           <h2 id="app-about" className="text-lg font-semibold">What it does</h2>
           <p className="store-muted mt-3 text-base leading-relaxed">{storeAppBlurb(app)}</p>
+          {app.whatItDoes?.length ? (
+            <ul className="store-muted mt-3 list-disc space-y-1 pl-5 text-base leading-relaxed">
+              {app.whatItDoes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
           {app.description && app.tagline ? <p className="store-muted mt-3 text-base leading-relaxed">{app.tagline}</p> : null}
         </section>
       </main>
