@@ -15,7 +15,7 @@ test('the public app store lists nine free apps that a signed-out visitor can op
     'Allay Receptionist',
     'Allay Property',
     'Allay Auto Service',
-    'Allay Monitor',
+    'Allay Workforce',
     'Allay Talk',
     'Allay Fitness Trainer',
     'Workday Simulation',
@@ -42,6 +42,21 @@ test('the public app store lists nine free apps that a signed-out visitor can op
   assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.tagline, "Your team's command center, powered by Allay")
   assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.color, '#22d3ee')
   assert.equal(STORE_APPS.some((app) => app.note === 'Sign in required'), false)
+  const workforce = STORE_APPS.find((app) => app.name === 'Allay Workforce')
+  const talk = STORE_APPS.find((app) => app.name === 'Allay Talk')
+  const fitness = STORE_APPS.find((app) => app.name === 'Allay Fitness Trainer')
+  assert.equal(STORE_APPS.some((app) => app.name === 'Allay Monitor'), false)
+  assert.equal(workforce?.tagline, 'Warehouse predictive maintenance')
+  assert.equal(workforce?.href, 'https://allay-monitor.vercel.app')
+  assert.equal(workforce?.color, '#f59e0b')
+  assert.equal(workforce?.icon, 'mark')
+  assert.equal(workforce?.description, 'One AI assistant for every department. Allay warns you before machines break down, tracks inventory and drafts reorders when stock runs low, lets employees clock in and out and request time off, tracks vacation and PTO, keeps policies and safety procedures signed off, and keeps health and 401(k) info up to date.')
+  assert.equal(talk?.tagline, 'Talk with Allay')
+  assert.equal(talk?.href, 'https://allay-talk.vercel.app')
+  assert.equal(talk?.description, 'Learn a new language by talking with Allay. Pick your language and level, follow short lessons on everyday topics, and practice out loud while Allay listens, corrects your pronunciation and tracks your progress.')
+  assert.equal(fitness?.tagline, 'Your personal AI trainer')
+  assert.equal(fitness?.href, 'https://allay-fitness-coach.vercel.app')
+  assert.equal(fitness?.description, 'Your personal AI trainer and meal planner. Allay builds your workouts with exercise clips, plans meals around how you really eat (takeout and work meals included), makes your grocery list, and checks in to keep you on track.')
 })
 
 test('the app store page is public, static, and free of paid voice calls', () => {
