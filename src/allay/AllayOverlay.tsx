@@ -84,7 +84,7 @@ export function AllayOverlay({
   const [lessonActive, setLessonActive] = useState(false);
   const pathname = usePathname();
   const demoPage = pathname === "/dashboard/demo" || pathname.startsWith("/dashboard/demo/");
-  const appStorePage = pathname === "/apps" || pathname === "/apps/study" || demoPage;
+  const appStorePage = pathname === "/apps" || pathname === "/apps/study" || pathname === "/apps/appearance" || pathname.startsWith("/apps/app/") || demoPage;
   const speakToken = useRef(0);
   const greetingTried = useRef("");
   const spokenGreetingRef = useRef(spokenGreeting);
@@ -155,7 +155,7 @@ export function AllayOverlay({
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
-    if (window.location.pathname !== "/apps" && window.location.pathname !== "/apps/study") void loadVoiceMode();
+    if (window.location.pathname !== "/apps" && window.location.pathname !== "/apps/study" && window.location.pathname !== "/apps/appearance" && !window.location.pathname.startsWith("/apps/app/")) void loadVoiceMode();
     const syncLesson = () => {
       const live = document.body.dataset.allayLesson === "live";
       setLessonActive(live);

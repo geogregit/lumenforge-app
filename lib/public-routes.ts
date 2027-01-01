@@ -42,7 +42,8 @@ export function isAllayPublicPath(pathname: string) {
 
 /** The public App Store is browse-only and does not require a sign-in. */
 export function isAppStorePath(pathname: string) {
-  return normalizePathname(pathname) === '/apps'
+  const path = normalizePathname(pathname)
+  return path === '/apps' || path === '/apps/appearance' || path.startsWith('/apps/app/')
 }
 
 /** The public study page and its two paid endpoints stay reachable with no sign-in. */
@@ -59,7 +60,7 @@ export function isGuestDemoPath(pathname: string) {
 /** App Store and study pages keep Allay quiet: no greeting voice load, wake word, or Hey Allay pill. */
 export function isQuietAllayPath(pathname: string) {
   const path = normalizePathname(pathname)
-  return path === '/apps' || path === '/apps/study'
+  return path === '/apps' || path === '/apps/study' || path === '/apps/appearance' || path.startsWith('/apps/app/')
 }
 
 /** Guest demo hides the Hey Allay pill and wake word, while Allay itself can still answer. */

@@ -126,6 +126,13 @@ export default function Settings() {
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <Card>
+          <h2 className="font-sans text-xl text-ink">Appearance</h2>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Choose the bright App Store look or the current dark theme.</p>
+          <div className="mt-4">
+            <Link href="/settings/appearance" className={buttonClass('secondary')}>Appearance</Link>
+          </div>
+        </Card>
+        <Card>
           <OutlookConnection />
         </Card>
         <Card>
