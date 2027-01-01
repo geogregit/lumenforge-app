@@ -5,7 +5,7 @@ import { AllayProvider } from '@/src/allay'
 import { SPEECH_VOICE } from '@/lib/allayVoice'
 import { demoAllayHelpReply } from '@/lib/allay-help'
 import { fetchAllaySpeech, loadVoiceMode } from '@/lib/client/voiceMode'
-import { isHomePath, isPublicPath } from '@/lib/public-routes'
+import { isHomePath, isPublicPath, isQuietAllayPath } from '@/lib/public-routes'
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 
@@ -22,6 +22,7 @@ const PAGE_HELP: Record<string, { title: string; summary: string }> = {
   '/settings': { title: 'Settings', summary: 'Account, sign-in, and connected apps.' },
   '/help': { title: 'Help', summary: 'Tour, guide, and where to go.' },
   '/apps': { title: 'App Store', summary: 'Browse the free ALLAYABODE apps.' },
+  '/apps/study': { title: 'Study lessons', summary: 'Build a short narrated study plan.' },
   '/apps/edit': { title: 'Edit apps', summary: 'Add or change the apps on the dashboard.' },
   '/branding': { title: 'Branding', summary: 'Business name, logo, and colors.' },
   '/owner': { title: 'Platform tools', summary: 'Create a workspace and invite its first admin.' },
@@ -43,7 +44,7 @@ export default function Allay() {
   const pathname = usePathname()
   const [homeSignedIn, setHomeSignedIn] = useState(false)
   useEffect(() => {
-    if (pathname === '/apps') return
+    if (isQuietAllayPath(pathname)) return
     void loadVoiceMode()
   }, [pathname])
   useEffect(() => {

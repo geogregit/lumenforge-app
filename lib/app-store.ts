@@ -12,8 +12,8 @@ export type StoreApp = {
 }
 
 export const APP_STORE_TITLE = 'ALLAYABODE AI App Store'
-export const PRIVATE_STORE_URL = 'https://vivy.apps.grok.bot'
-export const SIGN_IN_REQUIRED_NOTE = 'Sign in required'
+export const WORKDAY_SIM_URL = 'https://allay-datacenter-sim.vercel.app'
+export const STUDY_PAGE_PATH = '/apps/study'
 
 export const STORE_APPS: StoreApp[] = [
   {
@@ -77,20 +77,18 @@ export const STORE_APPS: StoreApp[] = [
     tagline: 'A day in the workplace',
     description: 'Interactive live-action "day in the workplace" shift simulator where you walk through a role\'s workday, make on-the-job decisions, and see the outcomes.',
     category: 'Learning',
-    href: PRIVATE_STORE_URL,
+    href: WORKDAY_SIM_URL,
     color: '#818cf8',
     icon: 'briefcase',
-    note: SIGN_IN_REQUIRED_NOTE,
   },
   {
     name: 'AI Study Video Generator',
     tagline: 'Narrated study lessons',
     description: 'Turn any topic, certification, or interview prep goal into a structured AI study plan with narrated visual lessons.',
     category: 'Learning',
-    href: PRIVATE_STORE_URL,
+    href: STUDY_PAGE_PATH,
     color: '#c084fc',
     icon: 'video',
-    note: SIGN_IN_REQUIRED_NOTE,
   },
 ]
 

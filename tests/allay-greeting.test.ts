@@ -363,7 +363,7 @@ test('a cancelled live speech request does not return audio', async () => {
 })
 
 test('public pages stay free of the signed-in greeting overlay', () => {
-  for (const file of ['components/PublicHome.tsx', 'components/LegalPage.tsx', 'app/login/page.tsx', 'app/privacy/page.tsx', 'app/terms/page.tsx', 'app/sms-consent/page.tsx']) {
+  for (const file of ['components/PublicHome.tsx', 'components/LegalPage.tsx', 'app/login/page.tsx', 'app/privacy/page.tsx', 'app/terms/page.tsx', 'app/sms-consent/page.tsx', 'app/apps/page.tsx', 'app/apps/study/page.tsx', 'components/StudyPage.tsx']) {
     const source = readFileSync(join(root, file), 'utf8')
     assert.equal(source.includes('AllayGreeting'), false, file)
     assert.equal(source.includes('allay-greeting'), false, file)
