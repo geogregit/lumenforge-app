@@ -75,6 +75,7 @@ export default function StudyPage() {
             <Link href="/apps" className="hover:text-ink">{business.name}</Link>
           </p>
           <p className="text-sm font-medium tracking-wide text-brand">{business.legalName}</p>
+          <p className="mt-3 inline-flex border border-[rgba(56,189,248,0.28)] px-2 py-0.5 text-xs font-medium text-brand">Guest demo</p>
           <h1 className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-5xl">Narrated study lessons</h1>
           <p className="mt-4 text-base leading-relaxed text-[#8ba7c7]">
             Type a topic, certification, or interview goal. Allay builds 3 to 5 short lessons you can play.

@@ -5,7 +5,7 @@ import { AllayProvider } from '@/src/allay'
 import { SPEECH_VOICE } from '@/lib/allayVoice'
 import { demoAllayHelpReply } from '@/lib/allay-help'
 import { fetchAllaySpeech, loadVoiceMode } from '@/lib/client/voiceMode'
-import { isHomePath, isPublicPath, isQuietAllayPath } from '@/lib/public-routes'
+import { isDemoAllayPath, isHomePath, isPublicPath, isQuietAllayPath } from '@/lib/public-routes'
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 
@@ -23,6 +23,7 @@ const PAGE_HELP: Record<string, { title: string; summary: string }> = {
   '/help': { title: 'Help', summary: 'Tour, guide, and where to go.' },
   '/apps': { title: 'App Store', summary: 'Browse the free ALLAYABODE apps.' },
   '/apps/study': { title: 'Study lessons', summary: 'Build a short narrated study plan.' },
+  '/dashboard/demo': { title: 'Guest demo', summary: 'Sample business dashboard for visitors.' },
   '/apps/edit': { title: 'Edit apps', summary: 'Add or change the apps on the dashboard.' },
   '/branding': { title: 'Branding', summary: 'Business name, logo, and colors.' },
   '/owner': { title: 'Platform tools', summary: 'Create a workspace and invite its first admin.' },
@@ -38,6 +39,25 @@ function pageContext(pathname: string) {
 
 async function synthesizeAllaySpeech(text: string): Promise<string | null> {
   return fetchAllaySpeech(text, 'English', 3)
+}
+
+async function synthesizeDemoSpeech(text: string): Promise<string | null> {
+  const clean = text.replace(/\s+/g, ' ').trim().slice(0, 700)
+  if (clean.length < 2) return null
+  try {
+    const response = await fetch('/api/demo/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: clean, voice: 'coral', language: 'English' }),
+    })
+    const type = response.headers.get('content-type') ?? ''
+    if (!response.ok || !type.includes('audio')) return null
+    const blob = await response.blob()
+    if (blob.size <= 16) return null
+    return URL.createObjectURL(blob)
+  } catch {
+    return null
+  }
 }
 
 export default function Allay() {
@@ -59,10 +79,13 @@ export default function Allay() {
       cancelled = true
     }
   }, [pathname])
-  const signedOut = (isPublicPath(pathname) && pathname !== '/api/health') || (isHomePath(pathname) && !homeSignedIn)
-  const context = signedOut
-    ? { view: 'signed-out', title: 'ALLAYABODE', summary: 'General app help for a signed-out visitor.' }
-    : pageContext(pathname)
+  const demoPage = isDemoAllayPath(pathname)
+  const signedOut = demoPage || (isPublicPath(pathname) && pathname !== '/api/health') || (isHomePath(pathname) && !homeSignedIn)
+  const context = demoPage
+    ? pageContext(pathname)
+    : signedOut
+      ? { view: 'signed-out', title: 'ALLAYABODE', summary: 'General app help for a signed-out visitor.' }
+      : pageContext(pathname)
   return (
     <AllayProvider
       contextKey={pathname}
@@ -71,7 +94,7 @@ export default function Allay() {
       screenContext={() => ({ view: context.view, title: `${context.title}. ${context.summary}`.slice(0, 80) })}
       onAsk={async (message, history) => {
         try {
-          const response = await fetch('/api/allay/help', {
+          const response = await fetch(demoPage ? '/api/demo/help' : '/api/allay/help', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
@@ -82,15 +105,15 @@ export default function Allay() {
               message,
             }),
           })
-          const data = (await response.json()) as { reply?: string }
-          const reply = data.reply?.trim() ?? ''
+          const data = (await response.json()) as { reply?: string; message?: string }
+          const reply = data.reply?.trim() || data.message?.trim() || ''
           if (reply) return reply
         } catch (error) {
           console.warn('[Allay speech] help request failed', error)
         }
         return demoAllayHelpReply({ title: context.title, message, signedIn: !signedOut })
       }}
-      synthesize={synthesizeAllaySpeech}
+      synthesize={demoPage ? synthesizeDemoSpeech : synthesizeAllaySpeech}
     />
   )
 }

@@ -20,7 +20,7 @@ export const STORE_APPS: StoreApp[] = [
     name: 'Allay Business Dashboard',
     tagline: "Your team's command center, powered by Allay",
     category: 'Business',
-    href: 'https://www.allayabode.com',
+    href: '/dashboard/demo',
     color: '#22d3ee',
     icon: 'grid',
   },

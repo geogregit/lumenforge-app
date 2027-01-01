@@ -37,6 +37,10 @@ test('the public app store lists nine free apps that a signed-out visitor can op
   assert.equal(study?.note, undefined)
   assert.equal(study?.href, STUDY_PAGE_PATH)
   assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.icon, 'grid')
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.href, '/dashboard/demo')
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.name, 'Allay Business Dashboard')
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.tagline, "Your team's command center, powered by Allay")
+  assert.equal(STORE_APPS.find((app) => app.name === 'Allay Business Dashboard')?.color, '#22d3ee')
   assert.equal(STORE_APPS.some((app) => app.note === 'Sign in required'), false)
 })
 

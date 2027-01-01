@@ -8,12 +8,21 @@ export const STUDY_VISITOR_PLAN_LIMIT = 2
 export const STUDY_VISITOR_NARRATION_LIMIT = 6
 export const STUDY_SITE_PLAN_LIMIT = 40
 export const STUDY_SITE_NARRATION_LIMIT = 150
+export const DEMO_VISITOR_CHAT_LIMIT = 3
+export const DEMO_VISITOR_TTS_LIMIT = 6
+export const DEMO_VISITOR_REALTIME_LIMIT = 1
+export const DEMO_SITE_CHAT_LIMIT = 60
+export const DEMO_SITE_TTS_LIMIT = 150
+export const DEMO_SITE_REALTIME_LIMIT = 10
+export const DEMO_REALTIME_MAX_SECONDS = 120
 export const STUDY_BURST_SECONDS = 5
 export const STUDY_DAY_TIMEZONE = 'America/Chicago'
 
 export const STUDY_LIMIT_MESSAGE = "Allay has reached today's free study limit. Please try again tomorrow."
 export const STUDY_BREAK_MESSAGE = 'Study lessons are taking a short break. Please try again soon.'
 export const STUDY_WAIT_MESSAGE = 'Please wait a few seconds and try again.'
+export const DEMO_LIMIT_MESSAGE = "Allay has reached today's free demo limit. Please try again tomorrow."
+export const DEMO_BREAK_MESSAGE = 'Allay is taking a short break. Please try again soon.'
 
 export const STUDY_COOKIE_NAME = 'allay_study_vid'
 

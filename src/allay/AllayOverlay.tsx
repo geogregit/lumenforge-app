@@ -83,7 +83,8 @@ export function AllayOverlay({
   const [openLink, setOpenLink] = useState("");
   const [lessonActive, setLessonActive] = useState(false);
   const pathname = usePathname();
-  const appStorePage = pathname === "/apps" || pathname === "/apps/study";
+  const demoPage = pathname === "/dashboard/demo" || pathname.startsWith("/dashboard/demo/");
+  const appStorePage = pathname === "/apps" || pathname === "/apps/study" || demoPage;
   const speakToken = useRef(0);
   const greetingTried = useRef("");
   const spokenGreetingRef = useRef(spokenGreeting);
@@ -420,12 +421,21 @@ export function AllayOverlay({
       let lastError: unknown = null;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const response = await fetch("/api/realtime/session", {
+          const response = await fetch(demoPage ? "/api/demo/realtime/session" : "/api/realtime/session", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(call),
           });
-          const grant = (await response.json()) as { value?: string; mode?: string; mock?: boolean; error?: string; reason?: string };
+          const grant = (await response.json()) as { value?: string; mode?: string; mock?: boolean; error?: string; reason?: string; message?: string; maxSeconds?: number };
+          if (grant.message) {
+            setNotice(grant.message);
+            const failure = new Error(grant.message) as Error & { reason?: string };
+            failure.reason = "demo";
+            throw failure;
+          }
+          if (grant.maxSeconds) {
+            window.setTimeout(() => endConversation(), grant.maxSeconds * 1000);
+          }
           if (grant.mode === "text" || grant.reason === "demo") {
             const failure = new Error("demo") as Error & { reason?: string };
             failure.reason = "demo";
