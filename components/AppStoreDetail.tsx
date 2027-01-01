@@ -28,14 +28,8 @@ export default function AppStoreDetail({ app }: { app: StoreApp }) {
         </header>
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-clip">
-          <h2 id="app-clip" className="text-lg font-semibold">Clip</h2>
-          {app.previewClip ? (
-            <video className="mt-3 w-full rounded-[16px]" src={app.previewClip} poster={app.previewPoster} muted loop playsInline controls />
-          ) : app.clip.endsWith('.gif') ? (
-            <img src={app.clip} alt={`${app.name} clip`} className="mt-3 w-full rounded-[16px]" />
-          ) : (
-            <img src={app.previewPoster || app.clip} alt={`${app.name} preview`} className="mt-3 w-full rounded-[16px]" />
-          )}
+          <h2 id="app-clip" className="text-lg font-semibold">Preview</h2>
+          <img src={app.previewPoster || app.screenshots[0]} alt={`${app.name} preview`} className="mt-3 w-full rounded-[16px]" />
         </section>
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-screenshots">

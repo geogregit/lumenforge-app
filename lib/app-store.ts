@@ -32,7 +32,6 @@ export type StoreApp = {
   featured?: boolean
   screenshots: string[]
   clip: string
-  previewClip?: string
   previewPoster: string
 }
 
@@ -64,9 +63,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#22d3ee',
     icon: 'grid',
     screenshots: ['/store/business-dashboard-1.png', '/store/business-dashboard-2.png'],
-    clip: '/store/business-dashboard.gif',
-    previewClip: '/store/clips/business.mp4',
-    previewPoster: '/store/clips/business.jpg',
+    clip: '/store/business-dashboard-1.png',
+    previewPoster: '/store/business-dashboard-1.png',
   },
   {
     slug: 'receptionist',
@@ -78,9 +76,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#f97316',
     icon: 'phone',
     screenshots: ['/store/receptionist-1.png', '/store/receptionist-2.png'],
-    clip: '/store/receptionist.gif',
-    previewClip: '/store/clips/receptionist.mp4',
-    previewPoster: '/store/clips/receptionist.jpg',
+    clip: '/store/receptionist-1.png',
+    previewPoster: '/store/receptionist-1.png',
   },
   {
     slug: 'property',
@@ -92,9 +89,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#22c55e',
     icon: 'building',
     screenshots: ['/store/property-1.png', '/store/property-2.png'],
-    clip: '/store/property.gif',
-    previewClip: '/store/clips/property.mp4',
-    previewPoster: '/store/clips/property.jpg',
+    clip: '/store/property-1.png',
+    previewPoster: '/store/property-1.png',
   },
   {
     slug: 'auto-service',
@@ -106,15 +102,19 @@ export const STORE_APPS: StoreApp[] = [
     color: '#ef4444',
     icon: 'wrench',
     screenshots: ['/store/auto-service-1.png', '/store/auto-service-2.png'],
-    clip: '/store/auto-service.gif',
-    previewClip: '/store/clips/auto-service.mp4',
-    previewPoster: '/store/clips/auto-service.jpg',
+    clip: '/store/auto-service-1.png',
+    previewPoster: '/store/auto-service-1.png',
   },
   {
     slug: 'workforce',
     name: 'Allay Workforce',
     tagline: 'Run your entire workforce with Allay',
     description: 'Time clocks, scheduling, time off, PTO, benefits, policies, inventory and equipment maintenance in one place, with Allay handling the busywork. She catches problems before they cost you, drafts what needs approving, and answers your team\'s questions.',
+    whatItDoes: [
+      'AI HR: time clock, schedules, time off, PTO, benefits and policies in one place',
+      'AI Logistics: inventory tracking with drafted reorders',
+      'AI Predictive Maintenance: warns before equipment breaks down',
+    ],
     category: 'Business',
     topic: 'Business',
     href: 'https://allay-monitor.vercel.app',
@@ -122,9 +122,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'people',
     featured: true,
     screenshots: ['/store/workforce-1.png', '/store/workforce-2.png'],
-    clip: '/store/workforce.gif',
-    previewClip: '/store/clips/monitor.mp4',
-    previewPoster: '/store/clips/monitor.jpg',
+    clip: '/store/workforce-1.png',
+    previewPoster: '/store/workforce-1.png',
   },
   {
     slug: 'talk',
@@ -137,9 +136,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#ec4899',
     icon: 'chat',
     screenshots: ['/store/talk-1.png', '/store/talk-2.png'],
-    clip: '/store/talk.gif',
-    previewClip: '/store/clips/talk.mp4',
-    previewPoster: '/store/clips/talk.jpg',
+    clip: '/store/talk-1.png',
+    previewPoster: '/store/talk-1.png',
   },
   {
     slug: 'fitness',
@@ -152,9 +150,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#84cc16',
     icon: 'heart',
     screenshots: ['/store/fitness-1.png', '/store/fitness-2.png'],
-    clip: '/store/fitness.gif',
-    previewClip: '/store/clips/fitness.mp4',
-    previewPoster: '/store/clips/fitness.jpg',
+    clip: '/store/fitness-1.png',
+    previewPoster: '/store/fitness-1.png',
   },
   {
     slug: 'workday',
@@ -167,9 +164,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#818cf8',
     icon: 'briefcase',
     screenshots: ['/store/workday-1.png', '/store/workday-2.png'],
-    clip: '/store/workday.gif',
-    previewClip: '/store/clips/workday.mp4',
-    previewPoster: '/store/clips/workday.jpg',
+    clip: '/store/workday-1.png',
+    previewPoster: '/store/workday-1.png',
   },
   {
     slug: 'study',
@@ -182,9 +178,8 @@ export const STORE_APPS: StoreApp[] = [
     color: '#c084fc',
     icon: 'video',
     screenshots: ['/store/study-1.png', '/store/study-2.png'],
-    clip: '/store/study.gif',
-    previewClip: '/store/clips/study.mp4',
-    previewPoster: '/store/clips/study.jpg',
+    clip: '/store/study-1.png',
+    previewPoster: '/store/study-1.png',
   },
   {
     slug: 'markets',

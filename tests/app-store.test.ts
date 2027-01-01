@@ -64,6 +64,12 @@ test('the public app store lists ten free apps that a signed-out visitor can ope
   const fitness = STORE_APPS.find((app) => app.name === 'Allay Fitness Trainer')
   assert.equal(STORE_APPS.some((app) => app.name === 'Allay Monitor'), false)
   assert.equal(workforce?.tagline, 'Run your entire workforce with Allay')
+  assert.equal(workforce?.description, 'Time clocks, scheduling, time off, PTO, benefits, policies, inventory and equipment maintenance in one place, with Allay handling the busywork. She catches problems before they cost you, drafts what needs approving, and answers your team\'s questions.')
+  assert.deepEqual(workforce?.whatItDoes, [
+    'AI HR: time clock, schedules, time off, PTO, benefits and policies in one place',
+    'AI Logistics: inventory tracking with drafted reorders',
+    'AI Predictive Maintenance: warns before equipment breaks down',
+  ])
   assert.equal(workforce?.href, 'https://allay-monitor.vercel.app')
   assert.equal(talk?.tagline, 'Learn a language with Allay')
   assert.equal(talk?.href, 'https://allay-talk.vercel.app')
@@ -73,15 +79,18 @@ test('the public app store lists ten free apps that a signed-out visitor can ope
   assert.equal(markets?.href, MARKETS_URL)
   assert.equal(markets?.topic, 'Money')
   assert.equal(markets?.color, '#14b8a6')
-  assert.equal(markets?.previewClip, undefined)
+  assert.equal(markets?.description, 'Watch ten AI agents trade live stock and crypto prices with practice money. Allay runs the team, ranks who\'s winning and gives you a spoken recap of the day. Practice mode only. Not financial advice.')
   assert.deepEqual(markets?.whatItDoes, [...MARKETS_WHAT_IT_DOES])
   assert.equal(storeAppBySlug('markets')?.slug, 'markets')
   assert.equal(new Set(STORE_APPS.map((app) => app.slug)).size, 10)
   assert.equal(new Set(STORE_APPS.map((app) => app.icon)).size, 10)
   for (const app of STORE_APPS) {
-    if (app.previewClip) assert.equal(readFileSync(join(root, 'public', app.previewClip)).byteLength > 1000, true)
+    assert.equal('previewClip' in app, false)
+    assert.equal(app.previewPoster.endsWith('.mp4'), false)
+    assert.equal(app.clip.endsWith('.gif'), false)
     assert.equal(readFileSync(join(root, 'public', app.previewPoster)).byteLength > 1000, true)
   }
+  assert.equal(STORE_APPS.some((app) => app.previewPoster.includes('/store/clips/')), false)
   const knowledge = storeKnowledgeText()
   assert.match(knowledge, /Ten AI traders, one Allay/)
   assert.match(knowledge, /Practice mode only\. Not financial advice\./)
@@ -133,6 +142,10 @@ test('the app store page is public, static, and free of paid voice calls', () =>
   assert.equal(store.includes('fetch('), false)
   assert.equal(store.includes('/api/tts'), false)
   assert.equal(store.includes('speechSynthesis'), false)
+  assert.equal(store.includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/StorePreview.tsx'), 'utf8').includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/AppStoreDetail.tsx'), 'utf8').includes('<video'), false)
+  assert.equal(readFileSync(join(root, 'components/AppStoreDetail.tsx'), 'utf8').includes('.gif'), false)
   assert.match(open, /rel="noopener"/)
   assert.match(open, /target="_blank"/)
   assert.match(store, /PublicFooter/)
