@@ -85,7 +85,7 @@ export function createUnavailableStudyStore(): StudyCounterStore {
 export function createSupabaseStudyStore(): StudyCounterStore {
   return {
     async consume(input) {
-      const { createAdminSupabase } = await import('../supabase-server.ts')
+      const { createAdminSupabase } = await import('../supabase-server')
       const admin = createAdminSupabase()
       if (!admin) return { ok: false, reason: 'unavailable' }
       try {
