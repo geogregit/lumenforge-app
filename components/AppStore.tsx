@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import PublicFooter from '@/components/PublicFooter'
 import { business } from '@/config/business'
-import { APP_STORE_TITLE, STORE_APPS, STORE_CATEGORIES, type StoreApp } from '@/lib/app-store'
+import { APP_STORE_TITLE, STORE_APPS, STORE_CATEGORIES, STORE_COUNT_LINE, type StoreApp } from '@/lib/app-store'
 
 function StoreIcon({ app }: { app: StoreApp }) {
   return (
@@ -46,7 +46,7 @@ export default function AppStore() {
           </p>
           <p className="text-sm font-medium tracking-wide text-brand">{business.legalName}</p>
           <h1 className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{APP_STORE_TITLE}</h1>
-          <p className="mt-4 text-base leading-relaxed text-[#8ba7c7]">Nine free apps from Allay Abode LLC</p>
+          <p className="mt-4 text-base leading-relaxed text-[#8ba7c7]">{STORE_COUNT_LINE}</p>
         </header>
 
         {STORE_CATEGORIES.map((category) => (
@@ -63,6 +63,28 @@ export default function AppStore() {
                     </div>
                     {app.tagline ? <p className="mt-1 text-sm leading-relaxed text-[#8ba7c7]">{app.tagline}</p> : null}
                     {app.description ? <p className="mt-1 text-sm leading-relaxed text-[#8ba7c7]">{app.description}</p> : null}
+                    {app.whatItDoes?.length ? (
+                      <div className="mt-2">
+                        <p className="text-xs font-semibold tracking-wide text-brand">What it does</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-relaxed text-[#8ba7c7]">
+                          {app.whatItDoes.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    {app.screenshots?.length ? (
+                      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                        {app.screenshots.map((src) => (
+                          <img
+                            key={src}
+                            src={src}
+                            alt=""
+                            className="h-28 w-auto shrink-0 border border-[rgba(56,189,248,0.28)] object-cover"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                     {app.note ? <p className="mt-1 text-xs font-medium text-brand">{app.note}</p> : null}
                     <p className="mt-2 text-xs tracking-wide text-[#8ba7c7]">{app.category}</p>
                     <p className="mt-3">

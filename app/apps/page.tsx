@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import AppStore from '@/components/AppStore'
-import { APP_STORE_TITLE } from '@/lib/app-store'
+import { APP_STORE_TITLE, STORE_COUNT_LINE } from '@/lib/app-store'
 
 export const metadata: Metadata = {
   title: APP_STORE_TITLE,
-  description: 'Nine free apps from Allay Abode LLC. Browse the public ALLAYABODE AI App Store.',
+  description: `${STORE_COUNT_LINE}. Browse the public ALLAYABODE AI App Store.`,
   robots: {
     index: true,
     follow: true,
