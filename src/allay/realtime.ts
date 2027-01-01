@@ -218,7 +218,10 @@ export async function connectRealtime(options: {
   await pc.setLocalDescription(offer);
   await waitForIce(pc);
   const localSdp = pc.localDescription?.sdp || offer.sdp || "";
-  const response = await fetch("/api/realtime/call", {
+  const callPath = typeof window !== "undefined" && (window.location.pathname === "/dashboard/demo" || window.location.pathname.startsWith("/dashboard/demo/"))
+    ? "/api/demo/realtime/call"
+    : "/api/realtime/call";
+  const response = await fetch(callPath, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ...options.call, sdp: localSdp }),

@@ -66,14 +66,23 @@ export default function AppStore() {
                     {app.note ? <p className="mt-1 text-xs font-medium text-brand">{app.note}</p> : null}
                     <p className="mt-2 text-xs tracking-wide text-[#8ba7c7]">{app.category}</p>
                     <p className="mt-3">
-                      <a
-                        href={app.href}
-                        target="_blank"
-                        rel="noopener"
-                        className="inline-flex items-center justify-center bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90"
-                      >
-                        Open
-                      </a>
+                      {app.href.startsWith('/') ? (
+                        <Link
+                          href={app.href}
+                          className="inline-flex items-center justify-center bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90"
+                        >
+                          Open
+                        </Link>
+                      ) : (
+                        <a
+                          href={app.href}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex items-center justify-center bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90"
+                        >
+                          Open
+                        </a>
+                      )}
                     </p>
                   </div>
                 </li>
