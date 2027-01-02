@@ -29,6 +29,7 @@ test('the homepage is reachable signed out and still serves the dashboard when s
   assert.equal(allowsSignedOut('/apps'), true)
   assert.equal(allowsSignedOut('/store/business/business.mp4'), true)
   assert.equal(allowsSignedOut('/store/markets/markets.mp4'), true)
+  assert.equal(allowsSignedOut('/store/workforce/workforce.mp4'), true)
   assert.equal(allowsSignedOut('/apps/study'), true)
   assert.equal(allowsSignedOut('/dashboard/demo'), true)
   assert.equal(allowsSignedOut('/api/study/plan'), true)

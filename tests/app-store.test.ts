@@ -85,7 +85,7 @@ test('the public app store lists ten free apps that a signed-out visitor can ope
   assert.equal(STORE_APPS.find((app) => app.slug === 'property')?.tagline, 'All residential needs, one easy tap')
   assert.equal(new Set(STORE_APPS.map((app) => app.slug)).size, 10)
   assert.equal(new Set(STORE_APPS.map((app) => app.icon)).size, 10)
-  const commercialSlugs = ['talk', 'fitness', 'markets', 'receptionist', 'auto-service', 'workday', 'property', 'business-dashboard']
+  const commercialSlugs = ['talk', 'fitness', 'markets', 'receptionist', 'auto-service', 'workday', 'property', 'business-dashboard', 'workforce']
   for (const app of STORE_APPS) {
     assert.equal(app.previewPoster.endsWith('.mp4'), false)
     assert.equal(app.clip.endsWith('.gif'), false)
@@ -132,6 +132,7 @@ test('the app store page is public, static, and free of paid voice calls', () =>
   assert.equal(allowsSignedOut('/apps/app/markets'), true)
   assert.equal(allowsSignedOut('/store/property/property.mp4'), true)
   assert.equal(allowsSignedOut('/store/talk/talk.mp4'), true)
+  assert.equal(allowsSignedOut('/store/workforce/workforce.mp4'), true)
   assert.equal(allowsSignedOut('/clients'), false)
   assert.equal(isQuietAllayPath('/apps/app/talk'), true)
   assert.equal(isStudyPublicPath('/apps/study'), true)

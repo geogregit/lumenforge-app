@@ -128,7 +128,8 @@ export const STORE_APPS: StoreApp[] = [
     featured: true,
     screenshots: ['/store/workforce-1.png', '/store/workforce-2.png'],
     clip: '/store/workforce-1.png',
-    previewPoster: '/store/workforce-1.png',
+    previewPoster: '/store/workforce/workforce.jpg',
+    previewClip: '/store/workforce/workforce.mp4',
   },
   {
     slug: 'talk',
