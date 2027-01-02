@@ -154,6 +154,41 @@ html[data-store-theme='dark'] .store-page {
   opacity: 1;
 }
 
+.store-detail-preview {
+  position: relative;
+}
+
+.store-detail-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #111827;
+}
+
+.store-play,
+.store-unmute {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: var(--store-brand);
+  color: var(--store-brand-ink);
+  padding: 0 16px;
+  font-weight: 650;
+}
+
+.store-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.store-unmute {
+  margin-top: 8px;
+}
+
 .store-confetti {
   position: fixed;
   inset: 0;
