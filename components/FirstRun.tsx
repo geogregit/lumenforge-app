@@ -49,7 +49,7 @@ export const TOUR_STEPS = [
   },
 ]
 
-type Phase = 'loading' | 'hidden' | 'welcome' | 'tour' | 'offer' | 'guide'
+type Phase = 'loading' | 'hidden' | 'welcome' | 'tour' | 'offer' | 'guide' | 'setup'
 
 export default function FirstRun({ children }: { children: ReactNode }) {
   const { workspace, isPlatformOwner, name, apps, categories } = useWorkspace()
@@ -98,7 +98,9 @@ export default function FirstRun({ children }: { children: ReactNode }) {
         setGreetingOpen(false)
         return
       }
-      setGreetingOpen(!hasSeenGreeting(window.sessionStorage))
+      let off = false
+      try { off = window.localStorage.getItem('allay_disabled_v1') === '1' } catch {}
+      setGreetingOpen(!off && !hasSeenGreeting(window.sessionStorage))
     })
     return () => window.cancelAnimationFrame(frame)
   }, [pathname])
@@ -118,7 +120,9 @@ export default function FirstRun({ children }: { children: ReactNode }) {
     void save({ tourStatus: next })
     markGreetingSeen(window.sessionStorage)
     setGreetingOpen(false)
-    setPhase('hidden')
+    let off = false
+    try { off = window.localStorage.getItem('allay_disabled_v1') === '1' } catch {}
+    setPhase(off ? 'hidden' : 'setup')
   }
 
   function declineGuide() {
@@ -161,6 +165,21 @@ export default function FirstRun({ children }: { children: ReactNode }) {
           onDone={() => { cancelGreetingSpeech(); finishTour('completed') }}
         />
       )}
+
+      {phase === 'setup' && !greetingOpen ? (
+        <div
+          role="dialog"
+          aria-label="Want help setting up services?"
+          data-testid="setup-offer"
+          className="fixed inset-x-4 bottom-6 z-[75] mx-auto max-w-md rounded-2xl border border-[rgba(56,189,248,0.28)] bg-[rgba(8,18,34,0.94)] p-5 shadow-xl"
+        >
+          <p className="font-medium text-ink">Want help setting up services?</p>
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setPhase('hidden')}>Not now</Button>
+            <Button type="button" onClick={() => { setGuideStep(0); setPhase('guide') }}>Yes, show me</Button>
+          </div>
+        </div>
+      ) : null}
 
       <Modal
         open={phase === 'offer'}

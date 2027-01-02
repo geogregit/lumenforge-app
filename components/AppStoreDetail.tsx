@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import PublicFooter from '@/components/PublicFooter'
 import StoreIcon from '@/components/StoreIcon'
+import StoreDetailPreview from '@/components/StoreDetailPreview'
 import StoreOpenLink from '@/components/StoreOpenLink'
 import { storeAppBlurb, type StoreApp } from '@/lib/app-store'
 
@@ -29,7 +30,7 @@ export default function AppStoreDetail({ app }: { app: StoreApp }) {
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-clip">
           <h2 id="app-clip" className="text-lg font-semibold">Preview</h2>
-          <img src={app.previewPoster || app.screenshots[0]} alt={`${app.name} preview`} className="mt-3 w-full rounded-[16px]" />
+          <StoreDetailPreview app={app} />
         </section>
 
         <section className="store-card mt-8 p-4" aria-labelledby="app-screenshots">

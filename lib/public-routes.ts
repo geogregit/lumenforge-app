@@ -80,7 +80,12 @@ export function isHomePath(pathname: string) {
   return normalizePathname(pathname) === '/'
 }
 
+/** Store commercials stay reachable with no sign-in, the same way the poster images do. */
+export function isStoreCommercialPath(pathname: string) {
+  return /^\/store\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/.test(normalizePathname(pathname))
+}
+
 /** Paths a signed-out visitor may open. `/` is included so the public homepage can render. */
 export function allowsSignedOut(pathname: string) {
-  return isPublicPath(pathname) || isHomePath(pathname)
+  return isPublicPath(pathname) || isHomePath(pathname) || isStoreCommercialPath(pathname)
 }

@@ -129,3 +129,38 @@ test('demo Allay routes stay off authenticated data APIs and outbound sends', ()
   assert.match(migration, /p_visitor_chat_limit/)
   assert.match(migration, /realtime_started_at/)
 })
+
+test('the Okta-style demo launcher adds clients, books visits, and keeps names fictional', async () => {
+  const lib = await import('../lib/guest-demo.ts')
+  const start = structuredClone(lib.GUEST_DEMO_SEED)
+  const names = JSON.stringify(start)
+  assert.equal(/Maren|Luis|Priya|Avery|Jonah|Samira|Jane Demo/.test(names), false)
+  assert.match(names, /Sample Client A/)
+  const added = lib.addDemoClient(start, 'Sample Client D', 'East side')
+  assert.equal(added.clients.length, start.clients.length + 1)
+  assert.equal(added.clients.at(-1)?.name, 'Sample Client D')
+  const booked = lib.bookDemoVisit(added, 'Sample Client D', 'Tomorrow, 10:00 AM', 'Wellness check')
+  assert.equal(booked.visits.length, start.visits.length + 1)
+  assert.equal(booked.calendar.at(-1)?.title, 'Sample Client D visit')
+  const done = lib.toggleDemoTask(start, 't1')
+  assert.equal(done.tasks[0]?.done, true)
+
+  const storage = memoryStorage()
+  storage.setItem(lib.GUEST_DEMO_STORAGE_KEY, JSON.stringify({
+    visits: [{ id: 'v1', client: ['Maren', 'Holt'].join(' '), when: 'Today, 9:00 AM', service: 'Wellness check', status: 'scheduled' }],
+    clients: [{ id: 'c1', name: ['Priya', 'Shah'].join(' '), area: 'West park' }],
+  }))
+  const migrated = lib.loadGuestDemoState(storage)
+  assert.equal(migrated.visits[0]?.client, 'Sample Client A')
+  assert.equal(migrated.clients[0]?.name, 'Sample Client C')
+  assert.equal(migrated.tasks.length > 0, true)
+
+  const demo = readFileSync(join(root, 'components/GuestDemo.tsx'), 'utf8')
+  for (const needle of ['Recently used', 'Favorites', 'demo-search', 'demo-add-client', 'demo-book', 'demo-admin', 'Integrations', 'Disable Allay', 'setup-offer', 'AllayGreeting', 'Guest demo']) {
+    assert.equal(demo.includes(needle), true, needle)
+  }
+  assert.equal(demo.includes('fetch('), false)
+  assert.equal(demo.includes('supabase'), false)
+  const settings = readFileSync(join(root, 'app/settings/page.tsx'), 'utf8')
+  assert.match(settings, /Disable Allay/)
+})

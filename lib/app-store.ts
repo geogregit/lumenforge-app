@@ -33,6 +33,7 @@ export type StoreApp = {
   screenshots: string[]
   clip: string
   previewPoster: string
+  previewClip?: string
 }
 
 export const APP_STORE_TITLE = 'ALLAYABODE AI App Store'
@@ -64,7 +65,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'grid',
     screenshots: ['/store/business-dashboard-1.png', '/store/business-dashboard-2.png'],
     clip: '/store/business-dashboard-1.png',
-    previewPoster: '/store/business-dashboard-1.png',
+    previewPoster: '/store/business/business.jpg',
+    previewClip: '/store/business/business.mp4',
   },
   {
     slug: 'receptionist',
@@ -77,12 +79,13 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'phone',
     screenshots: ['/store/receptionist-1.png', '/store/receptionist-2.png'],
     clip: '/store/receptionist-1.png',
-    previewPoster: '/store/receptionist-1.png',
+    previewPoster: '/store/receptionist/receptionist.jpg',
+    previewClip: '/store/receptionist/receptionist.mp4',
   },
   {
     slug: 'property',
     name: 'Allay Property',
-    tagline: 'AI receptionist for property managers',
+    tagline: 'All residential needs, one easy tap',
     category: 'Business',
     topic: 'Business',
     href: 'https://allay-property.vercel.app',
@@ -90,7 +93,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'building',
     screenshots: ['/store/property-1.png', '/store/property-2.png'],
     clip: '/store/property-1.png',
-    previewPoster: '/store/property-1.png',
+    previewPoster: '/store/property/property.jpg',
+    previewClip: '/store/property/property.mp4',
   },
   {
     slug: 'auto-service',
@@ -103,7 +107,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'wrench',
     screenshots: ['/store/auto-service-1.png', '/store/auto-service-2.png'],
     clip: '/store/auto-service-1.png',
-    previewPoster: '/store/auto-service-1.png',
+    previewPoster: '/store/auto-service/auto-service.jpg',
+    previewClip: '/store/auto-service/auto-service.mp4',
   },
   {
     slug: 'workforce',
@@ -137,7 +142,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'chat',
     screenshots: ['/store/talk-1.png', '/store/talk-2.png'],
     clip: '/store/talk-1.png',
-    previewPoster: '/store/talk-1.png',
+    previewPoster: '/store/talk/talk.jpg',
+    previewClip: '/store/talk/talk.mp4',
   },
   {
     slug: 'fitness',
@@ -151,7 +157,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'heart',
     screenshots: ['/store/fitness-1.png', '/store/fitness-2.png'],
     clip: '/store/fitness-1.png',
-    previewPoster: '/store/fitness-1.png',
+    previewPoster: '/store/fitness/fitness.jpg',
+    previewClip: '/store/fitness/fitness.mp4',
   },
   {
     slug: 'workday',
@@ -165,7 +172,8 @@ export const STORE_APPS: StoreApp[] = [
     icon: 'briefcase',
     screenshots: ['/store/workday-1.png', '/store/workday-2.png'],
     clip: '/store/workday-1.png',
-    previewPoster: '/store/workday-1.png',
+    previewPoster: '/store/workday/workday.jpg',
+    previewClip: '/store/workday/workday.mp4',
   },
   {
     slug: 'study',
@@ -201,7 +209,8 @@ export const STORE_APPS: StoreApp[] = [
       '/store/markets/desktop-leaderboard-log.png',
     ],
     clip: '/store/markets/phone-dashboard.png',
-    previewPoster: '/store/markets/desktop-dashboard.png',
+    previewPoster: '/store/markets/markets.jpg',
+    previewClip: '/store/markets/markets.mp4',
   },
 ]
 
