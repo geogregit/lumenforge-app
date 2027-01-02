@@ -21,6 +21,21 @@ export default function Settings() {
   const router = useRouter()
   const { isPlatformOwner } = useWorkspace()
   const { replayTour, openGuide } = useOnboarding()
+  const [allayOff, setAllayOff] = useState(false)
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try { setAllayOff(window.localStorage.getItem('allay_disabled_v1') === '1') } catch {}
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  function toggleAllay() {
+    const next = !allayOff
+    setAllayOff(next)
+    try { window.localStorage.setItem('allay_disabled_v1', next ? '1' : '0') } catch {}
+    setStatus(next ? 'Allay is disabled on this device.' : 'Allay is enabled on this device.')
+  }
 
   useEffect(() => {
     loadProfile()
@@ -134,6 +149,15 @@ export default function Settings() {
         </Card>
         <Card>
           <OutlookConnection />
+        </Card>
+        <Card>
+          <h2 className="font-sans text-xl text-ink">Allay</h2>
+          <p className="mt-1 text-sm text-[#8ba7c7]">Disable Allay turns off her greeting, the tour, and the setup offer on this device.</p>
+          <div className="mt-4">
+            <Button type="button" variant="secondary" data-testid="disable-allay" onClick={toggleAllay}>
+              {allayOff ? 'Enable Allay' : 'Disable Allay'}
+            </Button>
+          </div>
         </Card>
         <Card>
           <h2 className="font-sans text-xl text-ink">Help</h2>
